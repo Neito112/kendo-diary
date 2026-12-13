@@ -12,6 +12,26 @@ var idle_t := 0.0
 var skeleton: Skeleton3D
 var arm_l := -1
 var arm_r := -1
+var bones := {}
+var pose_cur := {}
+var bogu: Node3D
+var hair_nodes := {}
+var orig_hair: Node3D
+var wardrobe: PanelContainer
+var action_name := "breath"
+var action_t := 0.0
+var action_dur := 3.0
+var forced_action := ""
+var rng := RandomNumberGenerator.new()
+var skirt_node: Node3D
+var orig_mats := {}
+var outfit_mode := "keikogi"  # keikogi | casual
+var walk_state := "idle"  # idle | leaving | away | returning
+var walk_t := 0.0
+var next_change := 28.0
+var walk_from := Vector3(0, 0, 0.4)
+var walk_to := Vector3(-5.4, 0, -2.8)
+const ACTIONS := ["breath", "look", "hakama", "wipe", "swing", "seiza", "bow", "shoulders", "kote", "admire"]
 
 const TOON := """
 shader_type spatial;
@@ -25,6 +45,27 @@ void fragment() {
 	ALBEDO = mix(albedo.rgb, t.rgb, tex_mix);
 	ROUGHNESS = 0.9;
 	SPECULAR = 0.15;
+}
+"""
+
+const CLIP_TOON := """
+shader_type spatial;
+render_mode diffuse_toon, specular_toon, cull_disabled;
+uniform vec4 albedo : source_color = vec4(1.0);
+uniform sampler2D tex : source_color, filter_linear_mipmap, repeat_enable;
+uniform float tex_mix : hint_range(0.0, 1.0) = 0.0;
+uniform vec2 uv_scale = vec2(1.0);
+uniform float y_min = -10.0;
+uniform float y_max = 10.0;
+uniform float x_max = 10.0;
+varying vec3 local_pos;
+void vertex() { local_pos = VERTEX; }
+void fragment() {
+	if (local_pos.y < y_min || local_pos.y > y_max || abs(local_pos.x) > x_max) discard;
+	vec4 t = texture(tex, UV * uv_scale);
+	ALBEDO = mix(albedo.rgb, t.rgb, tex_mix);
+	ROUGHNESS = 0.85;
+	SPECULAR = 0.2;
 }
 """
 
@@ -85,11 +126,23 @@ func _ready() -> void:
 	fill.light_energy = 0.7
 	add_child(fill)
 
+	rng.randomize()
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--action="):
+			forced_action = arg.trim_prefix("--action=")
 	_build_dojo()
 	_load_character()
+	_dress_character()
 	_build_outfit_displays()
 	_build_camera()
 	_build_ui()
+	for arg in OS.get_cmdline_user_args():
+		if arg == "--wardrobe":
+			wardrobe.visible = true
+		if arg.begins_with("--hair="):
+			set_hair(arg.trim_prefix("--hair="))
+		if arg == "--outfit-cycle":
+			next_change = 0.5
 	_maybe_capture()
 
 func _build_dojo() -> void:
@@ -223,19 +276,345 @@ func _load_character() -> void:
 	if skeleton:
 		for i in range(skeleton.get_bone_count()):
 			var n := skeleton.get_bone_name(i)
+			bones[n] = i
 			if n.ends_with("L_UpperArm"):
 				arm_l = i
 			if n.ends_with("R_UpperArm"):
 				arm_r = i
-		_pose_arms(0.0)
+	for node in character.find_children("*", "MeshInstance3D", true, false):
+		if (node as Node).name.begins_with("Hair"):
+			orig_hair = node
 
-func _pose_arms(breath: float) -> void:
+
+
+
+func clip_mat(color: Color, tex_path: String, y_min: float, y_max: float, x_max: float, uv := Vector2(3, 3), mix_amt := 0.35) -> ShaderMaterial:
+	var sh := Shader.new()
+	sh.code = CLIP_TOON
+	var m := ShaderMaterial.new()
+	m.shader = sh
+	m.set_shader_parameter("albedo", color)
+	m.set_shader_parameter("tex", load(tex_path))
+	m.set_shader_parameter("tex_mix", mix_amt)
+	m.set_shader_parameter("uv_scale", uv)
+	m.set_shader_parameter("y_min", y_min)
+	m.set_shader_parameter("y_max", y_max)
+	m.set_shader_parameter("x_max", x_max)
+	return m
+
+func _worn_piece(path: String, pos: Vector3, scl: float, mat: Material, parent: Node3D, yaw := 0.0) -> Node3D:
+	var scene: PackedScene = load(path)
+	var inst: Node3D = scene.instantiate()
+	inst.position = pos
+	inst.scale = Vector3.ONE * scl
+	inst.rotation_degrees.y = yaw
+	parent.add_child(inst)
+	for node in inst.find_children("*", "MeshInstance3D", true, false):
+		var mi := node as MeshInstance3D
+		if mi.mesh:
+			for s in range(mi.mesh.get_surface_count()):
+				mi.set_surface_override_material(s, mat)
+	return inst
+
+func _bone_attach(bone_name: String) -> BoneAttachment3D:
+	var ba := BoneAttachment3D.new()
+	ba.bone_name = bone_name
+	skeleton.add_child(ba)
+	return ba
+
+func _dress_character() -> void:
+	# Mặc định ngay khi vào sảnh: keikogi chàm sashiko + hakama, không hoodie/quần dài.
+	# Đổi vật liệu đúng bề mặt áo/quần của model thư viện, bỏ texture gốc.
+	var keikogi := toon_mat(Color(0.20, 0.27, 0.52), "res://textures/keikogi.png", Vector2(4, 4), 0.45)
+	var hakama := toon_mat(Color(0.13, 0.17, 0.38), "res://textures/hakama.png", Vector2(3, 2), 0.55)
+	var skin := toon_mat(Color(0.96, 0.80, 0.68))
+	for node in character.find_children("*", "MeshInstance3D", true, false):
+		var mi := node as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		for s in range(mi.mesh.get_surface_count()):
+			var base := mi.get_surface_override_material(s)
+			var nm := ""
+			if base:
+				nm = base.resource_name
+			if nm.contains("Tops") or nm.contains("Bottoms") or nm.contains("Shoes"):
+				orig_mats[str(mi.get_instance_id()) + ":" + str(s)] = [mi, s, base]
+			if nm.contains("Tops"):
+				mi.set_surface_override_material(s, keikogi)
+			elif nm.contains("Bottoms"):
+				mi.set_surface_override_material(s, hakama)
+			elif nm.contains("Shoes"):
+				mi.set_surface_override_material(s, skin)
+	# Vạt hakama xòe từ kimono thư viện (cắt phần dưới, bỏ tay áo), phủ nếp chàm riêng
+	var skirt_mat := clip_mat(Color(0.14, 0.18, 0.40), "res://textures/hakama.png", -1.0, 0.42, 0.46, Vector2(4, 3), 0.55)
+	skirt_node = _worn_piece("res://outfits/japanese-kimono.glb", Vector3(0, 0.56, 0), 0.95, skirt_mat, character)
+	# Bogu: do + tare từ giáp samurai thư viện, men từ kabuto, sơn mài riêng
+	bogu = Node3D.new()
+	character.add_child(bogu)
+	var lacquer := clip_mat(Color(0.13, 0.07, 0.09), "res://textures/do.png", 0.12, 0.90, 0.44, Vector2(2, 2), 0.30)
+	var do_node := _worn_piece("res://outfits/samurai-armor.glb", Vector3(0, 0.58, 0), 0.98, lacquer, bogu)
+	do_node.scale.x = 1.12
+	var tare_mat := clip_mat(Color(0.16, 0.20, 0.42), "res://textures/keikogi.png", -0.62, 0.10, 0.40, Vector2(3, 3), 0.35)
+	_worn_piece("res://outfits/samurai-armor.glb", Vector3(0, 0.62, 0), 0.84, tare_mat, bogu)
+	var men_mat := toon_mat(Color(0.18, 0.22, 0.44), "res://textures/keikogi.png", Vector2(3, 3), 0.35)
+	var men_clip := clip_mat(Color(0.18, 0.22, 0.44), "res://textures/keikogi.png", -1.0, 0.52, 0.62, Vector2(3, 3), 0.35)
+	var men := _worn_piece("res://outfits/samurai-helmet.glb", Vector3(0, 1.62, 0), 0.27, men_clip, bogu)
+	men.name = "Men"
+	# Mengane lưới trước mặt + men-dare hai bên
+	var steel := toon_mat(Color(0.55, 0.58, 0.62))
+	for i in range(7):
+		var bar := MeshInstance3D.new()
+		var cyl := CylinderMesh.new()
+		cyl.top_radius = 0.004
+		cyl.bottom_radius = 0.004
+		cyl.height = 0.24
+		cyl.material = steel
+		bar.mesh = cyl
+		bar.position = Vector3(-0.075 + i * 0.025, 1.58, -0.165)
+		bogu.add_child(bar)
+	for sx in [-1.0, 1.0]:
+		var flap := box(bogu, Vector3(sx * 0.20, 1.42, 0.02), Vector3(0.05, 0.34, 0.30), men_mat)
+		flap.rotation_degrees.z = sx * 14.0
+	# Kote gắn tay + shinai tay phải
+	if skeleton:
+		for side in ["L", "R"]:
+			var ba := _bone_attach("J_Bip_" + side + "_Hand")
+			var kote := MeshInstance3D.new()
+			var sph := SphereMesh.new()
+			sph.radius = 0.075
+			sph.height = 0.15
+			sph.material = men_mat
+			kote.mesh = sph
+			kote.scale = Vector3(1.0, 1.35, 1.0)
+			ba.add_child(kote)
+			bogu.set_meta("kote_" + side, ba)
+		var hand_r := _bone_attach("J_Bip_R_Hand")
+		var shinai := MeshInstance3D.new()
+		var sc := CylinderMesh.new()
+		sc.top_radius = 0.014
+		sc.bottom_radius = 0.018
+		sc.height = 1.18
+		sc.material = toon_mat(Color(0.84, 0.68, 0.42))
+		shinai.mesh = sc
+		shinai.position = Vector3(0, 0.45, 0)
+		hand_r.add_child(shinai)
+	# Tóc tùy chọn gắn xương đầu
+	if skeleton:
+		var head_ba := _bone_attach("J_Bip_C_Head")
+		var hair_defs := {"buoc": "man-with-ponytail", "dung": "anime-boy-spiky-hairstyle", "ngan": "short-male-hairstyle"}
+		for key in hair_defs:
+			var holder := Node3D.new()
+			head_ba.add_child(holder)
+			var inst := _worn_piece("res://outfits/" + hair_defs[key] + ".glb", Vector3.ZERO, 1.0, toon_mat(Color(0.16, 0.12, 0.10)), holder)
+			var aabb := AABB()
+			var first := true
+			for node in inst.find_children("*", "MeshInstance3D", true, false):
+				var mi := node as MeshInstance3D
+				var local: AABB = mi.global_transform * mi.get_aabb()
+				aabb = local if first else aabb.merge(local)
+				first = false
+			if aabb.size.y > 0.01:
+				var k := 0.40 / aabb.size.y
+				inst.scale = Vector3.ONE * k
+				inst.position = -Vector3(aabb.get_center().x, aabb.position.y, aabb.get_center().z) * k + Vector3(0, -0.06, 0.02)
+			holder.visible = false
+			hair_nodes[key] = holder
+
+func set_hair(key: String) -> void:
+	if orig_hair:
+		orig_hair.visible = key == "goc"
+	for k in hair_nodes:
+		hair_nodes[k].visible = k == key
+
+
+func set_outfit(mode: String) -> void:
+	outfit_mode = mode
+	var keikogi := toon_mat(Color(0.20, 0.27, 0.52), "res://textures/keikogi.png", Vector2(4, 4), 0.45)
+	var hakama := toon_mat(Color(0.13, 0.17, 0.38), "res://textures/hakama.png", Vector2(3, 2), 0.55)
+	var skin := toon_mat(Color(0.96, 0.80, 0.68))
+	for key in orig_mats:
+		var rec: Array = orig_mats[key]
+		var mi: MeshInstance3D = rec[0]
+		var s: int = rec[1]
+		if mode == "casual":
+			mi.set_surface_override_material(s, rec[2])
+		else:
+			var nm: String = (rec[2] as Material).resource_name
+			mi.set_surface_override_material(s, keikogi if nm.contains("Tops") else hakama if nm.contains("Bottoms") else skin)
+	if skirt_node:
+		skirt_node.visible = mode == "keikogi"
+	if bogu:
+		bogu.visible = mode == "keikogi"
+
+func _update_walk(delta: float) -> bool:
+	# Thỉnh thoảng đi khuất sau cửa hông thay đồ rồi quay lại, không đổi tức thì.
+	if walk_state == "idle":
+		next_change -= delta
+		if next_change <= 0.0:
+			walk_state = "leaving"
+			walk_t = 0.0
+			walk_from = character.position
+		return false
+	walk_t += delta
+	if walk_state == "away":
+		character.visible = false
+		if skirt_node: skirt_node.visible = false
+		if bogu: bogu.visible = false
+		if walk_t > 2.2:
+			set_outfit("casual" if outfit_mode == "keikogi" else "keikogi")
+			character.visible = true
+			walk_state = "returning"
+			walk_t = 0.0
+		return true
+	var dur := 3.2
+	var ph: float = clamp(walk_t / dur, 0.0, 1.0)
+	var ease := ph * ph * (3.0 - 2.0 * ph)
+	var a := walk_from if walk_state == "leaving" else walk_to
+	var b := walk_to if walk_state == "leaving" else walk_from
+	character.position = a.lerp(b, ease)
+	character.position.y = abs(sin(walk_t * 7.0)) * 0.03
+	var dir := (b - a).normalized()
+	character.rotation.y = lerp_angle(character.rotation.y, atan2(dir.x, dir.z) + PI, 1.0 - exp(-delta * 4.0))
+	# Dáng đi: chân tay vung ngược pha
+	if skeleton:
+		var sw := sin(walk_t * 7.0) * 26.0
+		var walk_pose := {
+			"J_Bip_L_UpperLeg": Vector3(sw, 0, 2), "J_Bip_R_UpperLeg": Vector3(-sw, 0, -2),
+			"J_Bip_L_LowerLeg": Vector3(max(0.0, -sw) * 0.7, 0, 0), "J_Bip_R_LowerLeg": Vector3(max(0.0, sw) * 0.7, 0, 0),
+			"J_Bip_L_UpperArm": Vector3(-sw * 0.6, 0, 62), "J_Bip_R_UpperArm": Vector3(sw * 0.6, 0, -62),
+			"J_Bip_C_Spine": Vector3(3, 0, 0), "J_Bip_C_Head": Vector3(0, 0, 0),
+		}
+		var k := 1.0 - exp(-delta * 10.0)
+		for bone_name in walk_pose:
+			if bones.has(bone_name):
+				var e: Vector3 = walk_pose[bone_name]
+				var q := Quaternion.from_euler(Vector3(deg_to_rad(e.x), deg_to_rad(e.y), deg_to_rad(e.z)))
+				var cur: Quaternion = pose_cur.get(bone_name, Quaternion.IDENTITY)
+				cur = cur.slerp(q, k)
+				pose_cur[bone_name] = cur
+				skeleton.set_bone_pose_rotation(bones[bone_name], cur)
+	if ph >= 1.0:
+		if walk_state == "leaving":
+			walk_state = "away"
+			walk_t = 0.0
+		else:
+			walk_state = "idle"
+			character.rotation.y = 0.0
+			character.position = walk_from
+			next_change = rng.randf_range(26.0, 48.0)
+	return true
+
+func _target_pose() -> Dictionary:
+	# Tư thế đích theo hành động chờ; pha dùng sin để chuyển động mượt, không cứng.
+	var ph: float = clamp(action_t / action_dur, 0.0, 1.0)
+	var env := sin(ph * PI)  # vào/ra mềm
+	var breath := sin(idle_t * 1.7) * 2.0
+	var p := {
+		"J_Bip_L_UpperArm": Vector3(0, 0, 68 + breath),
+		"J_Bip_R_UpperArm": Vector3(0, 0, -68 - breath),
+		"J_Bip_L_LowerArm": Vector3(-8, 0, 6),
+		"J_Bip_R_LowerArm": Vector3(-8, 0, -6),
+		"J_Bip_C_Head": Vector3(0, 0, 0),
+		"J_Bip_C_Neck": Vector3(0, 0, 0),
+		"J_Bip_C_Spine": Vector3(breath * 0.4, 0, 0),
+		"J_Bip_C_Chest": Vector3(0, 0, 0),
+		"J_Bip_L_Shoulder": Vector3(0, 0, 0),
+		"J_Bip_R_Shoulder": Vector3(0, 0, 0),
+		"J_Bip_L_UpperLeg": Vector3(0, 0, 2),
+		"J_Bip_R_UpperLeg": Vector3(0, 0, -2),
+		"J_Bip_L_LowerLeg": Vector3(0, 0, 0),
+		"J_Bip_R_LowerLeg": Vector3(0, 0, 0),
+	}
+	match action_name:
+		"look":
+			var yaw := sin(ph * TAU * 1.5) * 34.0 * env
+			p["J_Bip_C_Head"] = Vector3(2, yaw, sin(ph * TAU) * 4.0 * env)
+			p["J_Bip_C_Neck"] = Vector3(0, yaw * 0.4, 0)
+		"hakama":
+			p["J_Bip_C_Spine"] = Vector3(16 * env, 0, 0)
+			p["J_Bip_C_Head"] = Vector3(22 * env, 0, 0)
+			p["J_Bip_L_UpperArm"] = Vector3(-38 * env, 0, 34)
+			p["J_Bip_R_UpperArm"] = Vector3(-38 * env, 0, -34)
+			p["J_Bip_L_LowerArm"] = Vector3(-20 - 14 * sin(ph * TAU * 2.0) * env, 0, 0)
+			p["J_Bip_R_LowerArm"] = Vector3(-20 + 14 * sin(ph * TAU * 2.0) * env, 0, 0)
+		"wipe":
+			p["J_Bip_R_UpperArm"] = Vector3(-52 * env, 0, -18)
+			p["J_Bip_R_LowerArm"] = Vector3(-24 * env, 0, 0)
+			p["J_Bip_L_UpperArm"] = Vector3(-46 * env, 0, 22)
+			p["J_Bip_L_LowerArm"] = Vector3((-30 - 26 * sin(ph * TAU * 3.0)) * env, 0, 0)
+			p["J_Bip_C_Head"] = Vector3(16 * env, -8 * env, 0)
+		"swing":
+			var sw := sin(ph * TAU * 2.0) * env
+			p["J_Bip_R_UpperArm"] = Vector3(-70 * env - 34 * sw, 0, -14)
+			p["J_Bip_L_UpperArm"] = Vector3(-64 * env - 30 * sw, 0, 16)
+			p["J_Bip_R_LowerArm"] = Vector3(-18 - 22 * sw, 0, 0)
+			p["J_Bip_L_LowerArm"] = Vector3(-18 - 22 * sw, 0, 0)
+			p["J_Bip_C_Spine"] = Vector3(6 * sw, 0, 0)
+		"seiza":
+			p["J_Bip_L_UpperLeg"] = Vector3(-82 * env, 0, 6)
+			p["J_Bip_R_UpperLeg"] = Vector3(-82 * env, 0, -6)
+			p["J_Bip_L_LowerLeg"] = Vector3(118 * env, 0, 0)
+			p["J_Bip_R_LowerLeg"] = Vector3(118 * env, 0, 0)
+			p["J_Bip_L_UpperArm"] = Vector3(-24 * env, 0, 40)
+			p["J_Bip_R_UpperArm"] = Vector3(-24 * env, 0, -40)
+			p["J_Bip_C_Head"] = Vector3(6 * env, 0, 0)
+		"bow":
+			p["J_Bip_C_Spine"] = Vector3(30 * env, 0, 0)
+			p["J_Bip_C_Chest"] = Vector3(14 * env, 0, 0)
+			p["J_Bip_C_Head"] = Vector3(10 * env, 0, 0)
+			p["J_Bip_L_UpperArm"] = Vector3(0, 0, 58)
+			p["J_Bip_R_UpperArm"] = Vector3(0, 0, -58)
+		"shoulders":
+			var roll := ph * TAU * 2.0
+			p["J_Bip_L_Shoulder"] = Vector3(sin(roll) * 14 * env, 0, cos(roll) * 10 * env)
+			p["J_Bip_R_Shoulder"] = Vector3(sin(roll + PI) * 14 * env, 0, -cos(roll + PI) * 10 * env)
+			p["J_Bip_L_UpperArm"] = Vector3(sin(roll) * 12 * env, 0, 66)
+			p["J_Bip_R_UpperArm"] = Vector3(sin(roll + PI) * 12 * env, 0, -66)
+		"kote":
+			p["J_Bip_L_UpperArm"] = Vector3(-44 * env, 0, 26)
+			p["J_Bip_L_LowerArm"] = Vector3(-96 * env, 0, 0)
+			p["J_Bip_C_Head"] = Vector3(20 * env, 14 * env, 6 * env)
+			p["J_Bip_R_UpperArm"] = Vector3(-30 * env, 0, -30)
+			p["J_Bip_R_LowerArm"] = Vector3(-52 * env, 0, 0)
+		"admire":
+			p["J_Bip_R_UpperArm"] = Vector3(-58 * env, 0, -20)
+			p["J_Bip_R_LowerArm"] = Vector3(-38 * env, 0, 0)
+			p["J_Bip_L_UpperArm"] = Vector3(-40 * env, 0, 30)
+			p["J_Bip_L_LowerArm"] = Vector3(-64 * env, 0, 0)
+			p["J_Bip_C_Head"] = Vector3(-8 * env, -12 * env, 5 * env)
+	return p
+
+func _update_idle(delta: float) -> void:
+	action_t += delta
+	if action_t >= action_dur:
+		action_t = 0.0
+		if forced_action != "":
+			action_name = forced_action
+			action_dur = 4.0
+		else:
+			var next: String = ACTIONS[rng.randi() % ACTIONS.size()]
+			if next == action_name:
+				next = "breath"
+			action_name = next
+			action_dur = rng.randf_range(2.6, 5.2)
 	if skeleton == null:
 		return
-	if arm_l >= 0:
-		skeleton.set_bone_pose_rotation(arm_l, Quaternion(Vector3(0, 0, 1), deg_to_rad(72.0 + breath)))
-	if arm_r >= 0:
-		skeleton.set_bone_pose_rotation(arm_r, Quaternion(Vector3(0, 0, 1), deg_to_rad(-72.0 - breath)))
+	var target := _target_pose()
+	var k := 1.0 - exp(-delta * 5.5)
+	for bone_name in target:
+		if not bones.has(bone_name):
+			continue
+		var e: Vector3 = target[bone_name]
+		var q := Quaternion.from_euler(Vector3(deg_to_rad(e.x), deg_to_rad(e.y), deg_to_rad(e.z)))
+		var cur: Quaternion = pose_cur.get(bone_name, Quaternion.IDENTITY)
+		cur = cur.slerp(q, k)
+		pose_cur[bone_name] = cur
+		skeleton.set_bone_pose_rotation(bones[bone_name], cur)
+	# Seiza hạ thân, còn lại thở nhẹ
+	var ph: float = clamp(action_t / action_dur, 0.0, 1.0)
+	var drop: float = 0.52 * sin(ph * PI) if action_name == "seiza" else 0.0
+	if character:
+		character.position.y = -drop + sin(idle_t * 1.7) * 0.008
 
 func _build_camera() -> void:
 	cam_pivot = Node3D.new()
@@ -246,24 +625,44 @@ func _build_camera() -> void:
 	cam.fov = 46.0
 	cam_pivot.add_child(cam)
 	cam.look_at(Vector3(0, 1.25, 0.2), Vector3.UP)
+	for arg in OS.get_cmdline_user_args():
+		if arg == "--front":
+			character.rotation.y = PI
+
+		if arg == "--wardrobe" and wardrobe:
+			wardrobe.visible = true
 	cam.current = true
 
 func _build_ui() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
+	var panel := PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.05, 0.07, 0.13, 0.72)
+	sb.corner_radius_top_left = 12
+	sb.corner_radius_top_right = 12
+	sb.corner_radius_bottom_left = 12
+	sb.corner_radius_bottom_right = 12
+	sb.content_margin_left = 16
+	sb.content_margin_right = 16
+	sb.content_margin_top = 10
+	sb.content_margin_bottom = 10
+	panel.add_theme_stylebox_override("panel", sb)
+	panel.position = Vector2(14, 12)
+	layer.add_child(panel)
+	var vbox := VBoxContainer.new()
+	panel.add_child(vbox)
 	var title := Label.new()
 	title.text = "Nhật ký Kendo · Kendo Diary"
 	title.add_theme_font_size_override("font_size", 30)
 	title.add_theme_color_override("font_color", Color(0.98, 0.95, 0.88))
 	title.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.7))
-	title.position = Vector2(24, 16)
-	layer.add_child(title)
+	vbox.add_child(title)
 	var sub := Label.new()
-	sub.text = "Sảnh chính — Godot 4 · nhân vật thư viện VRoid CC0 · kéo để xoay camera"
+	sub.text = "Sảnh chính — keikogi chàm, hakama, bogu · kéo để xoay camera"
 	sub.add_theme_font_size_override("font_size", 17)
 	sub.add_theme_color_override("font_color", Color(0.90, 0.86, 0.76))
-	sub.position = Vector2(24, 56)
-	layer.add_child(sub)
+	vbox.add_child(sub)
 	var rooms := HBoxContainer.new()
 	rooms.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	rooms.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -275,7 +674,37 @@ func _build_ui() -> void:
 		var b := Button.new()
 		b.text = r
 		b.custom_minimum_size = Vector2(150, 44)
+		if r == "Phòng thay đồ":
+			b.pressed.connect(func() -> void: wardrobe.visible = not wardrobe.visible)
 		rooms.add_child(b)
+	# Bảng phòng thay đồ: chọn tóc, bật/tắt bogu
+	wardrobe = PanelContainer.new()
+	wardrobe.add_theme_stylebox_override("panel", sb)
+	wardrobe.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
+	wardrobe.position = Vector2(-305, -170)
+	wardrobe.visible = false
+	layer.add_child(wardrobe)
+	var wv := VBoxContainer.new()
+	wardrobe.add_child(wv)
+	var wh := Label.new()
+	wh.text = "Phòng thay đồ"
+	wh.add_theme_font_size_override("font_size", 20)
+	wh.add_theme_color_override("font_color", Color(0.98, 0.95, 0.88))
+	wv.add_child(wh)
+	for pair in [["goc", "Tóc gốc"], ["buoc", "Tóc buộc"], ["dung", "Tóc dựng"], ["ngan", "Tóc ngắn"]]:
+		var hb := Button.new()
+		hb.text = pair[1]
+		hb.custom_minimum_size = Vector2(210, 42)
+		var key: String = pair[0]
+		hb.pressed.connect(func() -> void: set_hair(key))
+		wv.add_child(hb)
+	var bogu_btn := Button.new()
+	bogu_btn.text = "Bogu: đang mặc"
+	bogu_btn.custom_minimum_size = Vector2(210, 42)
+	bogu_btn.pressed.connect(func() -> void:
+		bogu.visible = not bogu.visible
+		bogu_btn.text = "Bogu: đang mặc" if bogu.visible else "Bogu: đã tháo")
+	wv.add_child(bogu_btn)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
@@ -291,9 +720,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	idle_t += delta
-	_pose_arms(sin(idle_t * 1.6) * 1.6)
-	if character:
-		character.position.y = sin(idle_t * 1.6) * 0.008
+	if not _update_walk(delta):
+		_update_idle(delta)
 	if cam_pivot:
 		cam_pivot.rotation = Vector3(cam_pitch, cam_yaw, 0)
 
@@ -349,7 +777,11 @@ func _maybe_capture() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--shot="):
 			var path := arg.trim_prefix("--shot=")
-			await get_tree().create_timer(2.5).timeout
+			var delay := 2.5
+			for a2 in OS.get_cmdline_user_args():
+				if a2.begins_with("--shot-delay="):
+					delay = float(a2.trim_prefix("--shot-delay="))
+			await get_tree().create_timer(delay).timeout
 			await RenderingServer.frame_post_draw
 			var img := get_viewport().get_texture().get_image()
 			img.save_png(path)
