@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=Noto+Serif+JP:wght@600;700;900&display=swap" rel="stylesheet" />
 <script src="https://cdn.babylonjs.com/babylon.js"></script>
+<script src="https://cdn.babylonjs.com/loaders/babylonjs.loaders.min.js"></script>
 <style>
 :root{
   --ink:#0d1020; --ink2:#161b36; --panel:rgba(16,20,44,.92); --panel2:rgba(24,30,64,.92);
@@ -362,6 +363,27 @@ button{font-family:inherit;min-height:2.6rem;cursor:pointer}
     <div class="slot-tabs" id="slot-tabs"></div>
     <div class="sec-title" id="item-title">Áo Keikogi</div>
     <div class="item-list" id="item-list"></div>
+    <div class="sec-title">Trang phục nền thư viện</div>
+    <div class="btn-row3" id="outfit-styles">
+      <button class="btn gold" data-outfit="none">Keikogi võ đường</button>
+      <button class="btn" data-outfit="japanese-kimono">Kimono</button>
+      <button class="btn" data-outfit="japanese-gakuran-uniform">Gakuran</button>
+      <button class="btn" data-outfit="samurai-armor">Giáp samurai</button>
+      <button class="btn" data-outfit="samurai-helmet">Kabuto</button>
+    </div>
+    <div class="sec-title">Kiểu tóc</div>
+    <div class="btn-row3" id="hair-styles">
+      <button class="btn gold" data-hair="sample">Tóc mẫu</button>
+      <button class="btn" data-hair="anime-boy-spiky-hairstyle">Dựng anime</button>
+      <button class="btn" data-hair="short-male-hairstyle">Ngắn nam</button>
+      <button class="btn" data-hair="man-with-ponytail">Buộc đuôi</button>
+      <button class="btn" data-hair="bun-hairstyle">Búi</button>
+      <button class="btn" data-hair="anime-girl-long-hairstyle">Dài nữ</button>
+      <button class="btn" data-hair="anime-girl-twin-tails-hairstyle">Hai đuôi</button>
+      <button class="btn" data-hair="none">Không tóc</button>
+    </div>
+    <div class="sec-title">Màu tóc</div>
+    <div class="chip-row" id="hair-colors"></div>
     <div class="sec-title">Đang mặc bogu</div>
     <div id="bogu-toggles"></div>
     <div class="sec-title">Góc nhìn nhân vật</div>
@@ -945,6 +967,140 @@ const npcA = buildKendoka('npcA', PALETTES.npc1, { kanji:'心', zekName:'HẠC',
 const npcB = buildKendoka('npcB', PALETTES.npc2, { kanji:'技', zekName:'SÓI', zekBg:'#274b52' });
 npcA.root.position.set(-1.7,0,0.4); npcA.root.rotation.y = 0.5;
 npcB.root.position.set(1.7,0,0.4); npcB.root.rotation.y = -0.5;
+
+/* ===== Nhân vật thư viện VRoid CC0 (HairSample_Male) thay nhân vật tự vẽ =====
+   Model: VRoid Project, CC0. Nén texture 512px: 18,07MB -> 4,7MB.
+   Lớp keikogi/hakama/bogu/shinai giữ làm trang phục mặc lên model. */
+hero.torsoMesh.scaling.set(1.45,1.12,1.0);
+hero.doMesh.scaling.set(1.32,1.1,0.9);
+hero.hakamaMesh.scaling.set(1.18,1.02,1.18);
+const LIB = { root:null, hairMeshes:[], hairMats:[], bones:{}, ready:false };
+(function hideProceduralBody(){
+  const hideNames = ['face','hair','hairTop','pony','hairTie','eye','brow','ear','nose','mouth','neck'];
+  hero.root.getChildMeshes().forEach(m=>{ if(hideNames.includes(m.name)) m.setEnabled(false); });
+})();
+(async()=>{ for(let i=0;i<4;i++) await new Promise((res,rej)=>{ const sc=document.createElement('script'); sc.src='models/hairsample-male-'+i+'.js'; sc.onload=res; sc.onerror=rej; document.head.appendChild(sc); });
+  const bin=atob(window.HAIRSAMPLE_PARTS.join('')); const bytes=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+  const url=URL.createObjectURL(new Blob([bytes],{type:'model/gltf-binary'}));
+  return BABYLON.SceneLoader.ImportMeshAsync('', url, '', scene, null, '.glb'); })().then(res=>{
+  const root = new BABYLON.TransformNode('libHero', scene);
+  root.parent = hero.root;
+  res.meshes.forEach(m=>{ if(!m.parent) m.parent = root; });
+  res.transformNodes.forEach(n=>{ if(!n.parent) n.parent = root; });
+  root.scaling.setAll(0.98);
+  root.position.set(0,0,0);
+  res.meshes.forEach(m=>{
+    const mn = (m.material && m.material.name) || '';
+    if(/Tops|Bottoms|Shoes|Body_00_SKIN/.test(mn)) m.setEnabled(false); /* bỏ hoodie/quần/giày, mặc keikogi+hakam a */
+    if(/Hair/.test(mn) || /Hair/.test(m.name)){ LIB.hairMeshes.push(m); if(m.material && !LIB.hairMats.includes(m.material)) LIB.hairMats.push(m.material); }
+    if(m.material){
+      const mat=m.material;
+      if(mat.albedoTexture){ mat.albedoTexture.anisotropicFilteringLevel=4; }
+      if('metallic' in mat) mat.metallic=0;
+      if('roughness' in mat) mat.roughness=0.92;
+      if(mat.emissiveColor && mat.albedoColor) mat.emissiveColor = mat.albedoColor.scale(0.18);
+      mat.backFaceCulling=false;
+    }
+    shadowGen.addShadowCaster(m);
+  });
+  scene.transformNodes.concat(res.meshes).forEach(n=>{ if(n.name && n.name.startsWith('J_Bip_')) LIB.bones[n.name]=n; });
+  LIB.skelBones={};
+  (res.skeletons||[]).forEach(sk=>sk.bones.forEach(b=>{ LIB.skelBones[b.name]=b; }));
+  console.log('[lib] skel bones', Object.keys(LIB.skelBones).length);
+  LIB.root=root; LIB.ready=true; if(window.OUTFIT && OUTFIT.hairName!=='sample') LIB.hairMeshes.forEach(m=>m.setEnabled(false));
+  poseLibraryHero(0);
+  console.log('[lib] loaded', res.meshes.length, Object.keys(LIB.bones).length);
+}).catch(e=>console.error('[lib] load failed', e));
+function boneRot(name,x,y,z){
+  const b=LIB.bones[name]; if(b){ b.rotationQuaternion = BABYLON.Quaternion.FromEulerAngles(x,y,z); }
+}
+function poseLibraryHero(t){
+  if(!LIB.ready) return;
+  const br=Math.sin(t*1.7)*0.02;
+  boneRot('J_Bip_C_Spine',0.05+br,0,0);
+  boneRot('J_Bip_C_Chest',0.04,0,0);
+  boneRot('J_Bip_C_Head',Math.sin(t*1.3)*0.03,Math.sin(t*0.5)*0.06,0);
+  /* T-pose -> kamae: hạ tay xuống và đưa ra trước ôm chuôi shinai */
+  boneRot('J_Bip_L_UpperArm',-0.55,0,1.12);
+  boneRot('J_Bip_L_LowerArm',-0.55,0,0.15);
+  boneRot('J_Bip_R_UpperArm',-0.75,0,-1.08);
+  boneRot('J_Bip_R_LowerArm',-0.65,0,-0.12);
+  boneRot('J_Bip_L_UpperLeg',0.04,0,0.03);
+  boneRot('J_Bip_R_UpperLeg',-0.05,0,-0.03);
+}
+/* Tùy chọn tóc: kiểu + màu, đổi trực tiếp */
+const HAIR_COLORS=[['Đen chàm','#232742'],['Nâu hạt dẻ','#6e4526'],['Xám bạc','#b9bcc8'],['Đỏ đô','#8e2f28'],['Xanh rêu','#3f6248'],['Vàng rơm','#c9a35a']];
+function setHairStyle(style){
+  LIB.hairMeshes.forEach(m=>m.setEnabled(style!=='none'));
+  if(LIB.root){ /* buộc gọn: thu tóc về sau gáy bằng scale/offset nhẹ trên mesh tóc */ }
+  LIB.hairMeshes.forEach(m=>{ if(style==='tied'){ m.scaling.set(0.92,0.96,0.9); m.position.z=-0.03; } else { m.scaling.setAll(1); m.position.z=0; } });
+  document.querySelectorAll('#hair-styles .btn').forEach(b=>b.classList.toggle('gold',b.dataset.hair===style));
+}
+function setHairColor(hex){ OUTFIT.hairColor=hex; if(OUTFIT.hairCurrent) OUTFIT.hairCurrent.getChildMeshes().forEach(m=>m.material=outfitMaterial('hair'));
+  LIB.hairMats.forEach(mat=>{ if(mat.albedoColor) mat.albedoColor=BABYLON.Color3.FromHexString(hex); if(mat.diffuseColor) mat.diffuseColor=BABYLON.Color3.FromHexString(hex); });
+}
+
+(function(){
+  const w=document.getElementById('hair-colors'); if(!w) return;
+  HAIR_COLORS.forEach(([name,hex])=>{
+    const b=document.createElement('button'); b.className='chip'; b.textContent=name;
+    b.style.borderColor=hex; b.addEventListener('click',()=>setHairColor(hex)); w.appendChild(b);
+  });
+})();
+
+/* Trang phục/tóc CC0 Mint: bỏ texture gốc, phủ vật liệu riêng của đội */
+const OUTFIT = { current:null, hairCurrent:null, hairColor:'#232742', hairName:'sample' };
+function loadOutfitGLB(name){
+  return new Promise((res,rej)=>{
+    const done=()=>{
+      const bin=atob(window.OUTFIT_GLB[name]); const bytes=new Uint8Array(bin.length);
+      for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+      const url=URL.createObjectURL(new Blob([bytes],{type:'model/gltf-binary'}));
+      BABYLON.SceneLoader.ImportMeshAsync('',url,'',scene,null,'.glb').then(res,rej);
+    };
+    if(window.OUTFIT_GLB && window.OUTFIT_GLB[name]) done();
+    else { const sc=document.createElement('script'); sc.src='outfits/'+name+'.js'; sc.onload=done; sc.onerror=rej; document.head.appendChild(sc); }
+  });
+}
+function outfitMaterial(name){
+  if(name==='japanese-kimono') return hero.pal.gi;
+  if(name==='samurai-armor') return hero.pal.do;
+  if(name==='samurai-helmet') return hero.pal.men;
+  if(name==='japanese-gakuran-uniform') return std('gakuranMat','#232c4e',{spec:0.12,shine:36});
+  return std('hairLibMat',OUTFIT.hairColor,{spec:0.3,shine:64});
+}
+async function setOutfit(name){
+  if(OUTFIT.current){ OUTFIT.current.dispose(); OUTFIT.current=null; }
+  document.querySelectorAll('#outfit-styles .btn').forEach(b=>b.classList.toggle('gold',b.dataset.outfit===name));
+  if(name==='none') return;
+  const res=await loadOutfitGLB(name);
+  const root=new BABYLON.TransformNode('outfit_'+name,scene); root.parent=hero.root;
+  res.meshes.forEach(m=>{ if(!m.parent) m.parent=root; m.material=outfitMaterial(name); shadowGen.addShadowCaster(m); });
+  res.transformNodes.forEach(n=>{ if(!n.parent) n.parent=root; });
+  if(name==='samurai-helmet'){ root.scaling.setAll(0.22); root.position.set(0,1.58,0); }
+  else { root.scaling.set(0.96,0.94,0.96); root.position.set(0,0.92,0); }
+  OUTFIT.current=root;
+}
+async function setLibraryHair(name){ OUTFIT.hairName=name;
+  if(OUTFIT.hairCurrent){ OUTFIT.hairCurrent.dispose(); OUTFIT.hairCurrent=null; }
+  LIB.hairMeshes.forEach(m=>m.setEnabled(name==='sample'));
+  document.querySelectorAll('#hair-styles .btn').forEach(b=>b.classList.toggle('gold',b.dataset.hair===name));
+  if(name==='sample'||name==='none') return;
+  const res=await loadOutfitGLB(name);
+  const root=new BABYLON.TransformNode('hair_'+name,scene); root.parent=hero.root;
+  res.meshes.forEach(m=>{ if(!m.parent) m.parent=root; m.material=outfitMaterial(name); shadowGen.addShadowCaster(m); });
+  res.transformNodes.forEach(n=>{ if(!n.parent) n.parent=root; });
+  root.scaling.setAll(0.23); root.position.set(0,1.66,-0.02);
+  OUTFIT.hairCurrent=root;
+}
+document.querySelectorAll('#outfit-styles .btn').forEach(b=>b.addEventListener('click',()=>setOutfit(b.dataset.outfit)));
+document.querySelectorAll('#hair-styles .btn').forEach(b=>b.addEventListener('click',()=>setLibraryHair(b.dataset.hair)));
+const _qs=new URLSearchParams(location.search);
+if(_qs.get('outfit')) setOutfit(_qs.get('outfit'));
+if(_qs.get('hair')) setLibraryHair(_qs.get('hair'));
+
+
 
 /* Tư thế kamae / idle dùng chung: tay ôm chuôi, kensen hướng trước */
 function poseKamae(R, t, opts){
@@ -1588,7 +1744,8 @@ $('set-cam-side').addEventListener('click', ()=> flyCam(2.6,1.22,5.4, 0,1.05,0.9
 
 /* ================= VÒNG LẶP RENDER ================= */
 hero.root.setEnabled(true);
-setRoom('lobby');
+setRoom(new URLSearchParams(location.search).get('room')||'lobby');
+if(new URLSearchParams(location.search).get('men')==='off'){ hero.bogu.men.setEnabled(false); hero.bogu.tenugui.setEnabled(false); }
 let lastTs = performance.now();
 scene.registerBeforeRender(()=>{
   const now = performance.now();
@@ -1608,6 +1765,7 @@ scene.registerBeforeRender(()=>{
   else if(S.room === 'lobby' || S.room === 'settings' || S.room === 'learn' || S.room === 'diary' || S.room === 'watch') poseRelaxed(hero, t);
   else if(S.room === 'dress' || S.room === 'profile') poseKamae(hero, t, { spin:S.spin && S.room==='dress' });
   else poseKamae(hero, t);
+  poseLibraryHero(t);
   if(S.room !== 'train' && S.drill.active) stopDrill();
   if(S.room !== 'train' && S.dummy.active) stopDummy();
   /* cọc rơm: rung khi trúng đòn + vòng dấu trúng điểm nở ra rồi tan */
