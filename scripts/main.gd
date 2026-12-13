@@ -133,7 +133,7 @@ func _ready() -> void:
 	_build_dojo()
 	_load_character()
 	_dress_character()
-	_build_outfit_displays()
+	# trưng bày giáp bỏ: gây rối cảnh
 	_build_camera()
 	_build_ui()
 	for arg in OS.get_cmdline_user_args():
@@ -325,8 +325,8 @@ func _bone_attach(bone_name: String) -> BoneAttachment3D:
 func _dress_character() -> void:
 	# Mặc định ngay khi vào sảnh: keikogi chàm sashiko + hakama, không hoodie/quần dài.
 	# Đổi vật liệu đúng bề mặt áo/quần của model thư viện, bỏ texture gốc.
-	var keikogi := toon_mat(Color(0.20, 0.27, 0.52), "res://textures/keikogi.png", Vector2(4, 4), 0.45)
-	var hakama := toon_mat(Color(0.13, 0.17, 0.38), "res://textures/hakama.png", Vector2(3, 2), 0.55)
+	var keikogi := toon_mat(Color(0.12, 0.16, 0.32), "res://textures/keikogi.png", Vector2(4, 4), 0.18)
+	var hakama := toon_mat(Color(0.10, 0.13, 0.29), "res://textures/hakama.png", Vector2(3, 2), 0.35)
 	var skin := toon_mat(Color(0.96, 0.80, 0.68))
 	for node in character.find_children("*", "MeshInstance3D", true, false):
 		var mi := node as MeshInstance3D
@@ -345,36 +345,78 @@ func _dress_character() -> void:
 				mi.set_surface_override_material(s, hakama)
 			elif nm.contains("Shoes"):
 				mi.set_surface_override_material(s, skin)
-	# Vạt hakama xòe từ kimono thư viện (cắt phần dưới, bỏ tay áo), phủ nếp chàm riêng
-	var skirt_mat := clip_mat(Color(0.14, 0.18, 0.40), "res://textures/hakama.png", -1.0, 0.42, 0.46, Vector2(4, 3), 0.55)
-	skirt_node = _worn_piece("res://outfits/japanese-kimono.glb", Vector3(0, 0.56, 0), 0.95, skirt_mat, character)
-	# Bogu: do + tare từ giáp samurai thư viện, men từ kabuto, sơn mài riêng
+	# Hakama xòe gọn: frustum nếp chàm từ eo tới cổ chân, đúng tỉ lệ người
+	skirt_node = Node3D.new()
+	character.add_child(skirt_node)
+	var hakama_mat := toon_mat(Color(0.11, 0.14, 0.31), "res://textures/hakama.png", Vector2(6, 2), 0.35)
+	var skirt := MeshInstance3D.new()
+	var frustum := CylinderMesh.new()
+	frustum.top_radius = 0.19
+	frustum.bottom_radius = 0.30
+	frustum.height = 0.86
+	frustum.radial_segments = 28
+	frustum.material = hakama_mat
+	skirt.mesh = frustum
+	skirt.position = Vector3(0, 0.55, 0)
+	skirt.scale = Vector3(1.0, 1.0, 0.72)
+	skirt_node.add_child(skirt)
+	# Bogu gọn đúng vị trí: do sơn mài ôm ngực, tare ba vạt, men ôm đầu
 	bogu = Node3D.new()
 	character.add_child(bogu)
-	var lacquer := clip_mat(Color(0.13, 0.07, 0.09), "res://textures/do.png", 0.12, 0.90, 0.44, Vector2(2, 2), 0.30)
-	var do_node := _worn_piece("res://outfits/samurai-armor.glb", Vector3(0, 0.58, 0), 0.98, lacquer, bogu)
-	do_node.scale.x = 1.12
-	var tare_mat := clip_mat(Color(0.16, 0.20, 0.42), "res://textures/keikogi.png", -0.62, 0.10, 0.40, Vector2(3, 3), 0.35)
-	_worn_piece("res://outfits/samurai-armor.glb", Vector3(0, 0.62, 0), 0.84, tare_mat, bogu)
-	var men_mat := toon_mat(Color(0.18, 0.22, 0.44), "res://textures/keikogi.png", Vector2(3, 3), 0.35)
-	var men_clip := clip_mat(Color(0.18, 0.22, 0.44), "res://textures/keikogi.png", -1.0, 0.52, 0.62, Vector2(3, 3), 0.35)
-	var men := _worn_piece("res://outfits/samurai-helmet.glb", Vector3(0, 1.62, 0), 0.27, men_clip, bogu)
-	men.name = "Men"
-	# Mengane lưới trước mặt + men-dare hai bên
-	var steel := toon_mat(Color(0.55, 0.58, 0.62))
-	for i in range(7):
+	var lacquer := toon_mat(Color(0.10, 0.09, 0.13))
+	var do_mesh := MeshInstance3D.new()
+	var do_sph := SphereMesh.new()
+	do_sph.radius = 0.24
+	do_sph.height = 0.48
+	do_sph.material = lacquer
+	do_mesh.mesh = do_sph
+	do_mesh.scale = Vector3(0.95, 1.05, 0.58)
+	do_mesh.position = Vector3(0, 1.22, 0)
+	bogu.add_child(do_mesh)
+	var tare_mat := toon_mat(Color(0.13, 0.17, 0.36), "res://textures/keikogi.png", Vector2(3, 3), 0.30)
+	for i in range(3):
+		var flap := box(bogu, Vector3(-0.17 + i * 0.17, 0.86, 0.15), Vector3(0.15, 0.30, 0.035), tare_mat)
+		flap.rotation_degrees.x = 8.0
+	for sx in [-1.0, 1.0]:
+		var side_flap := box(bogu, Vector3(sx * 0.24, 0.88, 0.02), Vector3(0.035, 0.28, 0.24), tare_mat)
+		side_flap.rotation_degrees.z = sx * 6.0
+	var men_mat := toon_mat(Color(0.14, 0.18, 0.37), "res://textures/keikogi.png", Vector2(3, 3), 0.30)
+	var men_shell := MeshInstance3D.new()
+	var men_sph := SphereMesh.new()
+	men_sph.radius = 0.155
+	men_sph.height = 0.31
+	men_sph.material = men_mat
+	men_shell.mesh = men_sph
+	men_shell.scale = Vector3(1.0, 1.12, 1.05)
+	men_shell.position = Vector3(0, 1.66, 0.01)
+	bogu.add_child(men_shell)
+	# Mengane lưới thép mặt trước (phía -Z), khung đỏ ôm lưới
+	var steel := toon_mat(Color(0.38, 0.40, 0.45))
+	for i in range(9):
 		var bar := MeshInstance3D.new()
 		var cyl := CylinderMesh.new()
-		cyl.top_radius = 0.004
-		cyl.bottom_radius = 0.004
-		cyl.height = 0.24
+		cyl.top_radius = 0.0035
+		cyl.bottom_radius = 0.0035
+		cyl.height = 0.22
 		cyl.material = steel
 		bar.mesh = cyl
-		bar.position = Vector3(-0.075 + i * 0.025, 1.58, -0.165)
+		bar.position = Vector3(-0.08 + i * 0.02, 1.64, -0.155)
 		bogu.add_child(bar)
+	for i in range(5):
+		var hbar := MeshInstance3D.new()
+		var hcyl := CylinderMesh.new()
+		hcyl.top_radius = 0.003
+		hcyl.bottom_radius = 0.003
+		hcyl.height = 0.17
+		hcyl.material = steel
+		hbar.mesh = hcyl
+		hbar.rotation_degrees.z = 90.0
+		hbar.position = Vector3(0, 1.55 + i * 0.045, -0.158)
+		bogu.add_child(hbar)
+	# Men-dare xòe hai vai
 	for sx in [-1.0, 1.0]:
-		var flap := box(bogu, Vector3(sx * 0.20, 1.42, 0.02), Vector3(0.05, 0.34, 0.30), men_mat)
-		flap.rotation_degrees.z = sx * 14.0
+		var dare := box(bogu, Vector3(sx * 0.21, 1.46, 0.01), Vector3(0.16, 0.04, 0.30), men_mat)
+		dare.rotation_degrees.z = sx * -18.0
 	# Kote gắn tay + shinai tay phải
 	if skeleton:
 		for side in ["L", "R"]:
@@ -429,8 +471,8 @@ func set_hair(key: String) -> void:
 
 func set_outfit(mode: String) -> void:
 	outfit_mode = mode
-	var keikogi := toon_mat(Color(0.20, 0.27, 0.52), "res://textures/keikogi.png", Vector2(4, 4), 0.45)
-	var hakama := toon_mat(Color(0.13, 0.17, 0.38), "res://textures/hakama.png", Vector2(3, 2), 0.55)
+	var keikogi := toon_mat(Color(0.12, 0.16, 0.32), "res://textures/keikogi.png", Vector2(4, 4), 0.18)
+	var hakama := toon_mat(Color(0.10, 0.13, 0.29), "res://textures/hakama.png", Vector2(3, 2), 0.35)
 	var skin := toon_mat(Color(0.96, 0.80, 0.68))
 	for key in orig_mats:
 		var rec: Array = orig_mats[key]
@@ -621,7 +663,7 @@ func _build_camera() -> void:
 	cam_pivot.position = Vector3(0, 1.45, 0.4)
 	add_child(cam_pivot)
 	var cam := Camera3D.new()
-	cam.position = Vector3(0.55, 0.42, 4.1)
+	cam.position = Vector3(0.45, 0.35, 3.3)
 	cam.fov = 46.0
 	cam_pivot.add_child(cam)
 	cam.look_at(Vector3(0, 1.25, 0.2), Vector3.UP)
