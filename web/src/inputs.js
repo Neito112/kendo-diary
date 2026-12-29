@@ -4,7 +4,7 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { KEY } from "./core.js";
 
 const KEY_PX = 192, MOUSE_PX = 320, STEPS = 6, MSTEPS = 4;
-const IVORY = "#efe6d3";
+const IVORY = "#ddd0b4";
 
 // ---------- Dựng hình
 // Mặt tròn xoay theo tiết diện vuông bo góc: profile là các cặp [độ rộng, độ cao] từ dưới lên vào tâm.
@@ -56,7 +56,7 @@ function shell(s0, s1, z0, z1, k = 1) {
 function legend(letter) {
   const size = 512, make = () => { const c = document.createElement("canvas"); c.width = c.height = size; return [c, c.getContext("2d")]; };
   const [base, b] = make(), [glow, g] = make();
-  b.fillStyle = "#35363a"; b.fillRect(0, 0, size, size);
+  b.fillStyle = "#26262a"; b.fillRect(0, 0, size, size);
   // vết xước và chỗ mòn nhỏ, để mặt kim loại không phẳng lì
   let seed = letter.charCodeAt(0) * 7919;
   const rnd = () => ((seed = (seed * 48271) % 2147483647) / 2147483647);
@@ -89,7 +89,7 @@ export function buildInputs() {
   const scene = new THREE.Scene();
   const pm = new THREE.PMREMGenerator(r);
   scene.environment = pm.fromScene(new RoomEnvironment(), 0.03).texture;
-  scene.environmentIntensity = 0.75;
+  scene.environmentIntensity = 0.55;
   const key = new THREE.DirectionalLight(0xffdcae, 3.2); key.position.set(-3, 5, 1.5);
   const rim = new THREE.DirectionalLight(0xbcd2ff, 1.4); rim.position.set(3, 2.5, -3);
   scene.add(key, rim);
@@ -103,8 +103,8 @@ export function buildInputs() {
   };
 
   // Phím
-  const steel = new THREE.MeshStandardMaterial({ metalness: 0.72, roughness: 0.40, emissive: 0xff8a1e });
-  const brass = new THREE.MeshStandardMaterial({ color: 0x8a6a3a, metalness: 0.95, roughness: 0.42 });
+  const steel = new THREE.MeshStandardMaterial({ metalness: 0.78, roughness: 0.50, emissive: 0xff8a1e });
+  const brass = new THREE.MeshStandardMaterial({ color: 0x5f4a2c, metalness: 0.95, roughness: 0.55 });
   const gap = new THREE.MeshBasicMaterial({ color: 0x000000, toneMapped: false });
   const cap = new THREE.Mesh(loft([[0.99, -0.30], [1.0, 0.0], [0.985, 0.08], [0.90, 0.46], [0.865, 0.57], [0.80, 0.625], [0.70, 0.625], [0.45, 0.60], [0.2, 0.585], [0, 0.58]]), steel);
   const frame = new THREE.Mesh(loft([[1.15, -0.22], [1.19, -0.10], [1.185, 0.02], [1.15, 0.07], [1.10, 0.07], [1.07, 0.03], [1.06, -0.12]], 6.5), brass);
@@ -118,7 +118,7 @@ export function buildInputs() {
       const p = i / (STEPS - 1);
       cap.position.y = -0.34 * p;
       steel.emissiveIntensity = 0.05 + 1.5 * p;
-      gap.color.setRGB(0.9 * p, 0.46 * p, 0.12 * p);
+      gap.color.setRGB(0.85 * p, 0.33 * p, 0.06 * p);
       return snap(KEY_PX);
     });
     map.dispose(); light.dispose();
@@ -144,10 +144,10 @@ export function buildInputs() {
   cam.position.set(0, 4.6, 2.1); cam.lookAt(0, 0.05, 0.02);
   mouseFrames = [];
   for (let l = 0; l < MSTEPS; l++) for (let q = 0; q < MSTEPS; q++) {
-    tilt(left, l / (MSTEPS - 1), 0xd67a14, 0.78); tilt(right, q / (MSTEPS - 1), 0x4a86c8, 0.62);
+    tilt(left, l / (MSTEPS - 1), 0xc9620c, 0.72); tilt(right, q / (MSTEPS - 1), 0x4a86c8, 0.62);
     mouseFrames.push(snap(MOUSE_PX));
   }
-  lockFrames = [0, 1].map((l) => { tilt(left, l, 0xd67a14, 0.78); tilt(right, 1, 0xb01a12, 0.70); return snap(MOUSE_PX); });
+  lockFrames = [0, 1].map((l) => { tilt(left, l, 0xc9620c, 0.72); tilt(right, 1, 0xb01a12, 0.70); return snap(MOUSE_PX); });
   scene.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); });
   pm.dispose(); r.dispose(); r.forceContextLoss();
 }

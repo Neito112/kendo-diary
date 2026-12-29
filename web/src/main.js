@@ -247,7 +247,6 @@ function drawHud(s, dt) {
   const denied = p.lock > 0 || (p.exhausted && p.act === ACT.Seme);
   hud.lock.classList.toggle("on", !watch && denied);
   inputs.box.hidden = !opt.keys;
-  inputs.box.dataset.side = opt.first ? "mid" : opt.side > 0 ? "right" : "left";
   $("#who").hidden = !watch;
   inputs.update(dt, core.input(), denied);
   const choose = p.act === ACT.Choice && !watch;

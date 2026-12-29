@@ -116,6 +116,8 @@ assert.equal(await on("#ring"), false);
 assert.equal(await on("#tick"), true, "hiện một vạch đúng hướng");
 assert.deepEqual(await cap("W"), { seen: 1, down: true, call: false }, "giữ W thì phím W lún xuống");
 assert.equal((await cap("A")).seen, 0, "chỉ hiện phím đang bấm");
+const mid = (q) => page.$eval(q, (e) => { const r = e.getBoundingClientRect(); return (r.left + r.right) / 2 / innerWidth; });
+assert.ok(await mid("#keys") < 0.25 && await mid("#mouse") > 0.75, "phím di chuyển bên trái, chuột bên phải");
 await shot("03b-keo-men");
 await go(0.30); await shot("04-men-gio-kiem");
 await go(0.32); await shot("05-men-cham");
