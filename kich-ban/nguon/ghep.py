@@ -46,7 +46,7 @@ def ve(I,c,t,d,goi=None):
             x0,x1,y=230,730,478; tx((x0,y-20),'Muỗi, Kẻ Không Ai Thấy',fn('t',22),GIAY,o,'lm'); D.rectangle((x0-1,y-1,x1+1,y+7),fill=(10,8,6,int(200*o)),outline=(120,95,60,int(200*o))); D.rectangle((x0,y,x0+(x1-x0)*lag,y+6),fill=(*DONG,int(150*o))); 
             if hp>0: D.rectangle((x0,y,x0+(x1-x0)*hp,y+6),fill=(*DO,int(255*o)))
         o=mo(t,11.5,14.1,.5)
-        if o>0: D.rectangle((0,225,960,315),fill=(0,0,0,int(130*o))); tx((480,268),'Muỗi đã hạ',fn('t',54),DONG,o); tx((480,302),'nhưng không phải bạn hạ',fn('i',19),CU,mo(t,12.2,14.1,.4))
+        if o>0: D.rectangle((0,222,960,326),fill=(0,0,0,int(130*o))); tx((480,268),'Muỗi đã hạ',fn('t',54),DONG,o); tx((480,308),'nhưng không phải bạn hạ',fn('i',22),GIAY,mo(t,12.2,14.1,.4))
     k=min(mo(t,-1/24,d+.0,.18),1); I=I.convert('RGBA'); I.alpha_composite(L); I=I.convert('RGB'); return Image.blend(Image.new('RGB',I.size),I,k) if k<1 else I
 def khung(c,k):
     p=lambda i:f'{O}{c}/{i:04d}.jpg'
