@@ -261,7 +261,7 @@ export async function taiKho({ THREE, GLTFLoader, MeshoptDecoder, goc = "./", ng
         const f = h.clone().multiplyScalar(f0[0]).addScaledVector(p, cs), Rh = xoayKhung(f, h, t.F0, t.F1);
         const co = g.clone().sub(t.lech.clone().applyQuaternion(Rh));
         const sh = v[J[s === "l" ? "ShL" : "ShR"]], mid = new V().addVectors(sh, v[J[s === "l" ? "HaL" : "HaR"]]).multiplyScalar(0.5);
-        const cuc = v[J[El]].clone().sub(mid).multiplyScalar(3).addScaledVector(trai, s === "l" ? 0.22 : -0.22);
+        const cuc = v[J[El]].clone().sub(mid).multiplyScalar(3).addScaledVector(trai, s === "l" ? 0.06 : -0.06).addScaledVector(Y, -0.45); // khuỷu xuôi xuống sát sườn
         const hut = this.chi("upperarm_" + s, "lowerarm_" + s, "hand_" + s, co, cuc); this.lech = Math.max(this.lech, hut); keo.addScaledVector(co.clone().sub(this.T["upperarm_" + s]).normalize(), hut * 0.75); this.co["hand_" + s] = Rh;
         for (const n in t.ngon) this.co[n] = Rh.clone().multiply(t.ngon[n]);
       }
@@ -278,7 +278,7 @@ export async function taiKho({ THREE, GLTFLoader, MeshoptDecoder, goc = "./", ng
         vp.setXYZ(i * 2, e[0].x, e[0].y, e[0].z); vp.setXYZ(i * 2 + 1, e[1].x, e[1].y, e[1].z); vc.setXYZW(i * 2, 1, 0.95, 0.85, a); vc.setXYZW(i * 2 + 1, 1, 0.95, 0.85, a * 0.15);
       }
       vp.needsUpdate = vc.needsUpdate = true;
-      if (this.dai) { this.dai.position.copy(this.T.spine_02).addScaledVector(fwd, -0.135); this.dai.quaternion.setFromAxisAngle(Y, Math.atan2(-fwd.x, -fwd.z)); }
+      if (this.dai) { this.dai.position.copy(this.T.spine_02).addScaledVector(fwd, -0.122); this.dai.quaternion.setFromAxisAngle(Y, Math.atan2(-fwd.x, -fwd.z)); }
       // góc nhìn thứ nhất: giấu đầu
       if (this.nhin !== firstPerson) { this.nhin = firstPerson; for (const o of this.luoi) if (["men", "tenugui", "toc", "mat", "mi", "long_may", "rang"].includes(o.userData.ten)) o.layers.set(firstPerson ? 1 : 0); }
     }

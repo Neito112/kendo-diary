@@ -15,3 +15,11 @@
 Giấy phép CC BY-SA 3.0: https://creativecommons.org/licenses/by-sa/3.0/
 
 Không có mô hình quét, mô hình mua hay ảnh do AI vẽ. Chưa rõ người vẽ ảnh da của MakeHuman có dựa trên ảnh chụp hay không; nguồn không ghi.
+
+## Ảnh dùng để đo dáng (chỉ đo, không để trong repo)
+
+| Góc | Tác giả, trang | Giấy phép |
+|---|---|---|
+| Trước, sau | Peachykeen103, "剣道 Kendo", https://www.flickr.com/photos/tommy103/9464802274 | CC BY 2.0 |
+| Chếch sau | Zicarlo van Aalderen, "Jodan vs. Chudan", https://www.flickr.com/photos/zimujova/15597684448 | CC BY 2.0 |
+| Bên | cohærence *, "Kendo (剣道)", https://www.flickr.com/photos/altman/39761924262 | CC BY-SA 2.0 |

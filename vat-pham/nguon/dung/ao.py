@@ -44,9 +44,9 @@ def keikogi(r,tint=None,name='keikogi',tx='sashiko'):
     # tay áo
     for sd,sg in(('l',1),('r',-1)):
         S,E,H=P.T['upperarm_'+sd],P.T['lowerarm_'+sd],P.T['hand_'+sd]; ua=nrmz(E-S); st=S-ua*1.0*k+np.array([-sg*5.5*k,1.0,.6*k]); C=spline([st,S+ua*6*k,E-ua*4*k+[0,0,-.4],E+(H-E)*.22,E+(H-E)*.50],44); t,_,_=frames(C); dn=np.array([0,0,-1.]); dn=nrmz(dn-(t@dn)[:,None]*t); dn=nrmz(g1(dn,4,axis=0)); b=np.cross(t,dn)
-        a=np.linspace(0,2*np.pi,49); q=np.linspace(0,1,44); up=np.interp(q,[0,.25,.6,1],[6.0,6.3,5.6,6.0])*k; lo=np.interp(q,[0,.2,.6,1],[10.5,11.8,12.8,13.6])*k; wd=np.interp(q,[0,.25,.6,1],[7.4,7.3,7.6,8.6])*k
+        a=np.linspace(0,2*np.pi,49); q=np.linspace(0,1,44); up=np.interp(q,[0,.25,.6,1],[5.3,5.2,4.7,4.6])*k; lo=np.interp(q,[0,.2,.6,1],[10.,11.4,12.6,13.6])*k; wd=np.interp(q,[0,.25,.6,1],[6.0,5.4,5.0,4.9])*k
         c,s_=np.cos(a),np.sin(a); hh=np.where(c>0,lo[:,None],up[:,None])*c; T=C[:,None]+dn[:,None]*hh[...,None]+b[:,None]*(wd[:,None]*s_)[...,None]
-        o=mesh('ao_tay_'+sd,T.reshape(-1,3),faces(44,49),(guv(T,4)).reshape(-1,2),M1); weldseam(o); O.append(('tay_'+sd,o))
+        o=mesh('ao_tay_'+sd,T.reshape(-1,3),faces(44,49),(guv(T,4)).reshape(-1,2),M1); weldseam(o); r.setdefault('truc_tay',{})[sd]=(C,ua); O.append(('tay_'+sd,o))
     return O
 def vat_ao(r,name='keikogi'):
     """vạt áo dưới eo, chỉ hiện khi không mặc hakama"""
@@ -74,6 +74,9 @@ def sim(o,cols,pin,frames_=45,mass=.35,bend=2.,ten=25,shrink=0):
     m.collision_settings.distance_min=.004; m.collision_settings.collision_quality=3; m.point_cache.frame_end=frames_
     for f in range(1,frames_+1): s.frame_set(f)
     e=o.evaluated_get(bpy.context.evaluated_depsgraph_get()); a=np.zeros(len(e.data.vertices)*3); e.data.vertices.foreach_get('co',a); V=a.reshape(-1,3)*100; o.modifiers.remove(m); o.vertex_groups.remove(g); s.frame_set(1); setco(o,V)
+def muot(o,n=6):
+    """là phẳng nếp vụn sau khi thả vải"""
+    m=o.modifiers.new('m','SMOOTH'); m.factor=.5; m.iterations=n; bpy.context.view_layer.objects.active=o; bpy.ops.object.modifier_apply(modifier='m')
 def solid(o,th):
     m=o.modifiers.new('s','SOLIDIFY'); m.thickness=th*.01; m.offset=-1; m.use_even_offset=False; bpy.context.view_layer.objects.active=o; bpy.ops.object.modifier_apply(modifier='s')
 def poseddummy(r):
@@ -82,18 +85,22 @@ def poly_at(H,th,c):
     """bán kính bao lồi H (n,2) theo góc th quanh c"""
     e=ConvexHull(H).equations; d=np.stack([np.cos(th),np.sin(th)],-1); a=e[:,:2]@d.T; b=-(e[:,:2]@c+e[:,2])[:,None]; return np.where(a>1e-6,b/np.maximum(a,1e-6),1e9).min(0)
 def hakama(r,tint=None,name='hakama'):
-    k=r['k']; V=r['P1']; O=[]; Mh=mat('vai_hakama'+name,tex='hakama',sheen=.04,tint=tint); P=r['pose']; zt=P.T['spine_01'][2]+6.5*k; zb=5.0*k; zcr=50*k
-    L=wsum(r,('thigh_l','calf_l','foot_l','ball_l')); R=wsum(r,('thigh_r','calf_r','foot_r','ball_r')); T=wsum(r,TOR); nz=66; zs=np.linspace(zt,zb,nz); nth=201; rg=np.random.default_rng(11); parts=[]
+    k=r['k']; V=r['P1']; O=[]; Mh=mat('vai_hakama'+name,tex='hakama',sheen=.04,tint=tint); P=r['pose']; zt=P.T['spine_01'][2]+6.5*k; zb=4.4*k; zcr=50*k
+    L=wsum(r,('thigh_l','calf_l','foot_l','ball_l')); R=wsum(r,('thigh_r','calf_r','foot_r','ball_r')); T=wsum(r,TOR); nz=66; zs=np.linspace(zt,zb,nz); nth=321; rg=np.random.default_rng(11); parts=[]
     RR={}; 
     for sd,sg,w in(('l',1,L),('r',-1,R)):
         sel=np.where((w>.35)|((T>.4)&(V[:,0]*sg>-.3)&(V[:,2]>zcr)))[0]; S=V[sel]; prev=None; rings=[]
         for z in zs:
             q=S[np.abs(S[:,2]-z)<2.2*k][:,:2]
             if len(q)<4: q=prev/1.0
-            ease=(2.0+1.6*min(max(zt-8*k-z,0)/(30*k),1))*k; a=np.linspace(0,2*np.pi,13)[:-1]; q=(q[:,None]+ease*np.stack([np.cos(a),np.sin(a)],-1)[None]).reshape(-1,2)
+            ease=(1.4+.6*min(max(zt-8*k-z,0)/(30*k),1))*k; a=np.linspace(0,2*np.pi,13)[:-1]; q=(q[:,None]+ease*np.stack([np.cos(a),np.sin(a)],-1)[None]).reshape(-1,2)
+            if z<13*k and prev is not None: q=prev.copy()
+            u_=min(max((zt-9*k-z)/(zt-9*k-zb),0),1); mx=q[:,0].mean(); hw=(q[:,0].max()-q[:,0].min())/2
+            if u_<=0: yr0=q[:,1].max(); yh=S[S[:,2]<14*k][:,1].max()+(7 if sd=='l' else 15)*k
+            else: q=np.concatenate([q,[[mx+a_*hw*.72,yr0+(yh-yr0)*u_] for a_ in(-1,0,1)]])
             if z>zcr: q=np.concatenate([q[q[:,0]*sg>-.2],[[0,q[:,1].min()],[0,q[:,1].max()]]])
             if prev is not None:
-                c=prev.mean(0); q=np.concatenate([q,c+(prev-c)*1.004])
+                c=prev.mean(0); q=np.concatenate([q,c+(prev-c)*1.0012])
             h=ConvexHull(q); prev=q[h.vertices]; rings.append(prev)
         RR[sd]=rings
     th=np.linspace(-np.pi/2,np.pi/2,nth)   # mặt trước giữa -> hông -> sau giữa
@@ -113,10 +120,10 @@ def hakama(r,tint=None,name='hakama'):
         q=(zt-zs)[:,None]/(zt-zb); pos=[.05,.155,.26] if sd=='r' else [.10,.205]; D=np.zeros_like(s); wd=.105
         # răng cưa: gấp ngả ra ngoài
         for j,p0 in enumerate(pos):
-            u=(s-p0)/wd; D+=np.where((u>=0)&(u<1),(1-u)**1.0,0)*np.where(u<.05,u/.05,1)*(1.0+1.5*q)*k
+            u=(s-p0)/wd; D+=np.where((u>=0)&(u<1),(1-u)**1.0,0)*np.where(u<.035,u/.035,1)*(1.1+.9*q)*k
         for p0 in(.80,.90):
-            u=(p0-s)/.09; D+=np.where((u>=0)&(u<1),(1-u),0)*np.where(u<.05,u/.05,1)*(.8+1.2*q)*k
-        wave=gf(rg.standard_normal((nz,nth)),(16,5))*13*q**1.4*k; flare=np.sin(s*np.pi*9+sg)*q**2*1.0*k*np.sin(np.pi*s)**.5
+            u=(p0-s)/.09; D+=np.where((u>=0)&(u<1),(1-u),0)*np.where(u<.035,u/.035,1)*(.9+.8*q)*k
+        wave=gf(rg.standard_normal((nz,nth)),(16,5))*2.2*q**1.6*k; flare=np.sin(s*np.pi*9+sg)*q**2*.25*k*np.sin(np.pi*s)**.5
         lowr=np.where(q>.0,1,1); A2=A+N*(D+wave+flare)[...,None]; 
         # gấu trước cao hơn sau
         hem=np.interp(s,[0,.4,1],[2.2,.6,-1.6])*k; A2[...,2]+=hem*q**3

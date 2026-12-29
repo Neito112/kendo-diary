@@ -62,16 +62,16 @@ def chudan(J,k=1.):
     P.solve=lambda: shift(np.array([0,-1.0,dz]))
     P.fix['spine_01']=rot([1,0,0],math.radians(2)); P.solve()
     fr=nrmz(J['ball_r'][0]-J['foot_r'][0]); 
-    for sd,tx,ty,heel in(('r',-7.5*k,-19*k,0.6),('l',7.5*k,17*k,5.2)):
+    for sd,tx,ty,heel in(('r',-6.2*k,-20*k,0.6),('l',6.2*k,19*k,5.2)):
         a0=J['foot_'+sd][0]; f=(J['ball_'+sd][0]-a0)*[1,1,0]; yaw=math.atan2(f[0],-f[1]); Rz=rot([0,0,1],-yaw) if 1 else np.eye(3)
         # hướng thẳng trước
         ff=Rz@nrmz(f); Rz=rot([0,0,1],math.atan2(-ff[0],-ff[1])*-1)@Rz if abs(ff[0])>.02 else Rz
         L=np.linalg.norm((J['ball_'+sd][0]-a0)[:2]); pit=math.asin(min(heel/(L+4),.9)); Rf=rot([1,0,0],pit)@Rz
         tgt=np.array([tx,ty,a0[2]+heel]); P.limb('thigh_'+sd,'calf_'+sd,'foot_'+sd,tgt,np.array([.12*(1 if sd=='l' else -1),-1,0.])); P.fix['foot_'+sd]=Rf; P.fix['ball_'+sd]=rot([1,0,0],pit*.05)@Rz; P.solve()
     # kiếm: nắm trái trước rốn một nắm tay, mũi hướng cổ họng
-    nav=(J['spine_01'][0][2]+J['spine_02'][0][2])/2+dz-1; el=math.radians(21); h=np.array([0,-math.cos(el),math.sin(el)])
+    nav=(J['spine_01'][0][2]+J['spine_02'][0][2])/2+dz-6; el=math.radians(21); h=np.array([0,-math.cos(el),math.sin(el)])
     gl=np.array([.3,-23.5*k**.5-.5,nav+1]); gr=gl+h*25.5
-    for sd,g,pole in(('l',gl,[.95,.25,-.75]),('r',gr,[-.95,.35,-.85])):
+    for sd,g,pole in(('l',gl,[.12,.1,-1.]),('r',gr,[-.05,.15,-1.])):
         sg=1 if sd=='l' else -1; inn=-sg
         f=nrmz(np.array([inn*.18,-.66,-.62] if sd=='r' else [inn*.30,-.60,-.66])); s1=nrmz(h-(h@f)*f+np.array([0,0,.0])); H=handframe(P,sd); G=basis(f,s1); Rh=G@H.T
         c0=J['hand_'+sd][0]+H[:,0]*(8.3*k)+(-sg)*0; nrm_=H[:,2]; 
