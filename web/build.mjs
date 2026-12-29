@@ -1,7 +1,7 @@
 // Biên dịch lõi C++ sang WebAssembly rồi gói trang chơi thử vào thư mục /choi.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
@@ -29,6 +29,8 @@ await build({
   bundle: true, minify: true, format: "esm", target: "es2022",
   outfile: join(out, "game.js"), legalComments: "eof", logLevel: "info",
 });
+// Chữ: EB Garamond và Shippori Mincho, giấy phép OFL, bản chép ở docs/giay-phep.
+cpSync(join(here, "fonts"), join(out, "chu"), { recursive: true });
 // Gắn dấu phiên bản vào địa chỉ tệp để trình duyệt không ghép trang mới với mã cũ còn trong bộ đệm.
 const mark = createHash("sha256");
 for (const f of ["game.js", "kendo.wasm"]) mark.update(readFileSync(join(out, f)));

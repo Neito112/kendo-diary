@@ -186,6 +186,8 @@ addEventListener("mouseup", (e) => { if (e.button === 0) core.key(KEY.Lmb, 0); i
 addEventListener("mousemove", (e) => { if (playing() && !watching()) core.mouse(e.movementX / innerHeight, -e.movementY / innerHeight); });
 canvas.addEventListener("wheel", (e) => { e.preventDefault(); opt.zoom = Math.min(1.45, Math.max(0.9, opt.zoom + Math.sign(e.deltaY) * 0.05)); saveOpt(); applyCam(); }, { passive: false });
 
+// Chữ trên phím vẽ bằng EB Garamond, nên chờ chữ tải xong rồi mới dựng phím.
+await Promise.race([document.fonts.load('400 40px "EB Garamond"', "WASDQE").catch(() => {}), new Promise((ok) => setTimeout(ok, 3000))]);
 buildInputs();
 const inputs = new InputView();
 
@@ -193,9 +195,9 @@ const inputs = new InputView();
 const SPECIAL = ["", "Debana", "Hikibana", "Nuki", "Hiki"];
 const hud = {
   over: false, noteT: 0, tickT: 0, bigT: 0, pick: -1, pickT: 0,
-  pair: [-1, -1], pull: $("#pull"), rim: $("#rim"), ring: $("#ring"), arc: $("#arc"), dot: $("#dot"), tick: $("#tick"), tickName: $("#tick-name"), lock: $("#locked"), choice: $("#choice"),
+  pair: [-1, -1], pull: $("#pull"), rim: $("#rim"), ring: $("#ring"), arc: $("#arc"), dot: $("#dot"), tick: $("#tick"), tickName: $("#tick-name"), lock: $("#locked"), shade: $("#shade"), marks: [[], []], choice: $("#choice"),
   note: $("#note"), big: $("#big"), hint: $("#cue"),
-  reset() { this.over = false; this.noteT = this.tickT = this.bigT = this.pickT = 0; this.pick = -1; inputs.reset(); $("#over").hidden = true; this.note.className = ""; this.big.className = ""; },
+  reset() { this.over = false; this.noteT = this.tickT = this.bigT = this.pickT = 0; this.pick = -1; this.marks = [[], []]; this.shade.className = ""; inputs.reset(); $("#over").hidden = true; this.note.className = ""; this.big.className = ""; },
   strokeName(line, tech, special) {
     const n = tech > 0 ? core.counterName(tech - 1) : core.callName(line);
     return special ? `${SPECIAL[special]}-${n.toLowerCase()}` : n;
@@ -210,9 +212,16 @@ const hud = {
     this.tickT = kind === "guard" ? 0.30 : 0.50;
   },
   say(text, tone, t = 2.6) { this.note.textContent = text; this.note.className = "on " + tone; this.noteT = t; },
-  shout(text, sub, side, t = 1.9) { $("#big-main").textContent = text; $("#big-sub").textContent = sub ?? ""; this.big.className = `on ${side}`; this.bigT = t; },
+  shout(text, sub, side, t = 1.9, five = []) {
+    $("#big-main").textContent = text; $("#big-sub").textContent = sub ?? "";
+    $("#five").replaceChildren(...five.map((n) => { const e = document.createElement("span"); e.textContent = n; return e; }));
+    this.big.className = `on ${side}`; this.shade.className = "on"; this.bigT = t;
+  },
 };
 const me = 0;
+// Lời trọng tài hô và ký hiệu trên bảng điểm. Hô theo chỗ trúng, không theo tên kỹ thuật.
+const CALL = ["", "Men", "Kote", "Kote", "Dou", "Dou", "Tsuki"], MARK = ["ハ", "メ", "コ", "コ", "ド", "ド", "ツ"];
+const FIVE = ["đúng chỗ", "đúng phần kiếm", "đúng hướng lưỡi", "khí, kiếm, thân cùng lúc", "zanshin"];
 function reason(j) {
   if (j.result === RESULT.Whiff) return j.flags & FLAG.Blade ? "Hụt, mũi kiếm lệch khỏi đối thủ" : "Hụt, kiếm chưa tới";
   if (j.result === RESULT.Blocked) return "Bị đỡ";
@@ -262,7 +271,9 @@ function onEvent(e) {
     case EV.Ippon: {
       const j = core.judge(e.who);
       const side = e.who === 0 ? "red" : "white";
-      hud.shout("Ippon", e.a ? hud.strokeName(e.a, e.b, j.special) : "Đối thủ phạm lỗi hai lần", side);
+      const base = CALL[e.a], name = e.a ? hud.strokeName(e.a, e.b, j.special) : "";
+      hud.marks[e.who].push(MARK[e.a]);
+      hud.shout(`${base || "Ippon"} ari`, e.a ? (name === base ? "Đủ cả năm điều kiện" : `${name}, đủ cả năm điều kiện`) : "Đối thủ phạm lỗi hai lần", side, 2.1, e.a ? FIVE : []);
       sound.whistle();
       break;
     }
@@ -278,7 +289,7 @@ function onEvent(e) {
   }
 }
 
-const CIRC = 2 * Math.PI * 47;
+const CIRC = 2 * Math.PI * 49.8;
 function drawHud(s, dt) {
   const p = s.f[me], o = s.f[1 - me], watch = mode === "xem";
   const practice = mode === "do" || mode === "danh";
@@ -286,24 +297,27 @@ function drawHud(s, dt) {
   $("#clock").textContent = practice ? "Tập" : s.phase === PHASE.Encho ? "Encho" : `${m}:${String(sec).padStart(2, "0")}`;
   for (const [id, f] of [["#red", p], ["#white", o]]) {
     const el = $(id);
-    const key = `${f.ippon}/${f.hansoku}`;
-    if (el.dataset.k !== key) { el.dataset.k = key; el.replaceChildren(...Array.from({ length: practice ? 1 : 2 }, (_, i) => { const d = document.createElement("i"); if (practice) d.textContent = f.ippon; else if (i < f.ippon) d.className = "got"; return d; }), ...Array.from({ length: f.hansoku }, () => { const d = document.createElement("b"); return d; })); }
+    const marks = hud.marks[id === "#red" ? 0 : 1], key = `${f.ippon}/${f.hansoku}/${practice}`;
+    if (el.dataset.k !== key) {
+      el.dataset.k = key;
+      const add = (tag, cls, text) => { const d = document.createElement(tag); d.className = cls; d.textContent = text; return d; };
+      el.replaceChildren(...Array.from({ length: f.hansoku }, () => add("b", "", "")), ...(practice ? [add("i", "count", f.ippon)] : [...marks.map((m) => add("em", "", m)), ...[0, 1].map((n) => add("i", n < f.ippon ? "got" : "", ""))]));
+    }
   }
   const h = innerHeight, tune = now.ringRadius;
   const seme = p.act === ACT.Seme && !watch;
   hud.ring.classList.toggle("on", seme);
   hud.ring.classList.toggle("spent", p.exhausted);
   if (seme) {
-    const d = tune * h * 2 * (50 / 44);
+    const d = tune * h * 2 * (50 / 45);
     hud.ring.style.width = hud.ring.style.height = d + "px";
     hud.arc.style.strokeDasharray = `${CIRC * p.sta / 100} ${CIRC}`;
     hud.dot.style.transform = `translate(${p.ringX * h}px,${-p.ringY * h}px)`;
-    hud.pull.setAttribute("x2", 50 + p.ringX / tune * 44); hud.pull.setAttribute("y2", 50 - p.ringY / tune * 44);
+    hud.pull.setAttribute("x2", 50 + p.ringX / tune * 45); hud.pull.setAttribute("y2", 50 - p.ringY / tune * 45);
     hud.rim.style.opacity = (0.55 + 0.45 * Math.min(1, Math.hypot(p.ringX, p.ringY) / tune)).toFixed(2); // vành sáng dần khi sắp kéo ra khỏi vòng
   }
   const denied = p.lock > 0 || (p.exhausted && p.act === ACT.Seme);
   hud.lock.classList.toggle("on", !watch && denied);
-  inputs.box.hidden = !opt.keys;
   $("#who").hidden = !watch;
   inputs.update(dt, core.input(), denied);
   const choose = p.act === ACT.Choice && !watch;
@@ -312,7 +326,7 @@ function drawHud(s, dt) {
   const picked = !choose && hud.pickT > 0 ? hud.pick : -1; // vừa chọn xong: phím đã chọn lún xuống, phím kia mờ đi
   hud.choice.classList.toggle("on", choose || picked >= 0);
   hud.choice.dataset.pick = picked;
-  hud.choice.style.marginLeft = opt.first ? 0 : `${opt.side * 9}vh`; // né sang phía trống, không che người chơi
+  inputs.box.hidden = !opt.keys || choose || picked >= 0; // lúc chọn phản đòn thì chỉ còn Q và E
   if (choose) {
     hud.pair = [core.counterIndex(p.guard, 0), core.counterIndex(p.guard, 1)];
     $("#cq").textContent = core.counterName(hud.pair[0]);
@@ -321,7 +335,7 @@ function drawHud(s, dt) {
   }
   hud.tickT -= dt; hud.tick.classList.toggle("on", hud.tickT > 0 && !choose); hud.tickName.classList.toggle("on", hud.tickT > 0 && !choose);
   hud.noteT -= dt; if (hud.noteT <= 0) hud.note.classList.remove("on");
-  hud.bigT -= dt; if (hud.bigT <= 0) hud.big.classList.remove("on");
+  hud.bigT -= dt; if (hud.bigT <= 0) hud.big.classList.remove("on"), hud.shade.classList.remove("on");
 
   // Gợi ý khi tập đỡ: hướng đòn đang tới, sáng lên đúng lúc nên ấn.
   let cue = false;

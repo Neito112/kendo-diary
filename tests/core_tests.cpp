@@ -668,6 +668,49 @@ static void T21_DemoPlaysEveryMove() {
   }
 }
 
+// Hai người không bao giờ chồng lên nhau: đo khoảng cách hai trục thân, từ hông tới ngực.
+static float TrunkGap(const Match& m) {
+  V3 j[2][kJointCount];
+  for (int i = 0; i < 2; ++i) SolveSkeleton(m.f[i], j[i]);
+  float best = 9.0f;
+  for (int p = 0; p <= 8; ++p) {
+    for (int q = 0; q <= 8; ++q) {
+      const V3 a = LerpV(j[0][jPelvis], j[0][jChest], p / 8.0f), b = LerpV(j[1][jPelvis], j[1][jChest], q / 8.0f);
+      best = std::fmin(best, Len(a - b));
+    }
+  }
+  return best;
+}
+
+static void T23_BodiesNeverMerge() {
+  float demo = 9.0f, fight = 9.0f;
+  for (int k = 2; k < DemoCount(); ++k) {
+    Match m;
+    Demo d;
+    d.Start(m, k);
+    while (!d.Done()) {
+      Input a, b;
+      d.Think(m, a, b);
+      m.Tick(a, b);
+      demo = std::fmin(demo, TrunkGap(m));
+    }
+  }
+  for (unsigned int seed = 1; seed <= 8; ++seed) {
+    Match m;
+    Ai a, b;
+    a.rank = 4 + static_cast<int>(seed % 5); b.rank = 8;
+    a.Reset(seed * 7u); b.Reset(seed * 13u);
+    m.Reset(false);
+    for (int t = 0; t < 120 * 60 && m.phase != Phase::Over; ++t) {
+      m.Tick(a.Think(m, 0), b.Think(m, 1));
+      fight = std::fmin(fight, TrunkGap(m));
+    }
+  }
+  std::printf("  hai than gan nhau nhat: tung dong tac %.0f cm, may dau may %.0f cm\n", demo * 100.0f, fight * 100.0f);
+  CHECK(demo > 0.45f);
+  CHECK(fight > 0.40f);
+}
+
 static void T22_JogaiNeedsWholeFoot() {
   Rig r(2.4f);
   const float half = r.m.tune.courtHalf;
@@ -748,6 +791,7 @@ int main() {
       {"hình thể: đòn, chân và zanshin đúng giáo trình", T20_StrikeForm},
       {"trình diễn đủ mọi động tác", T21_DemoPlaysEveryMove},
       {"jogai khi cả bàn chân ra ngoài", T22_JogaiNeedsWholeFoot},
+      {"đi qua nhau không chồng lên nhau", T23_BodiesNeverMerge},
   };
   int bad = 0;
   for (const auto& t : all) {

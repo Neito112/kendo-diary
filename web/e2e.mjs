@@ -7,7 +7,7 @@ import puppeteer from "puppeteer-core";
 
 const root = new URL("../choi/", import.meta.url).pathname, out = process.env.OUT ?? "anh";
 mkdirSync(join(out, "clip"), { recursive: true });
-const types = { ".html": "text/html", ".js": "text/javascript", ".wasm": "application/wasm" };
+const types = { ".html": "text/html", ".js": "text/javascript", ".wasm": "application/wasm", ".woff2": "font/woff2" };
 const server = createServer((q, r) => {
   const f = q.url.split("?")[0].replace(/\/$/, "/index.html").slice(1);
   try { const b = readFileSync(join(root, f)); r.writeHead(200, { "content-type": types[extname(f)] ?? "application/octet-stream" }); r.end(b); } catch { r.writeHead(404); r.end(); }
@@ -171,6 +171,7 @@ await shot("13-do");
 for (let i = 0; i < 20 && (await st()).f[0].act !== 6; i++) await go(1 / 60);
 assert.equal((await st()).f[0].act, 6, "đỡ đúng lúc phải mở phản đòn");
 assert.equal(await on("#choice"), true, "hiện Q và E");
+assert.equal(await page.$eval("#inputs", (e) => e.hidden), true, "lúc chọn phản đòn thì mọi thứ khác ẩn");
 await shot("14-chon-phan-don");
 await page.mouse.up({ button: "right" });
 await page.keyboard.down("KeyE"); await go(0.1);

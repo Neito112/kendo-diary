@@ -12,6 +12,7 @@ constexpr float kZanshinOji = 0.25f;   // sau đòn đáp trả thì zanshin ch�
 constexpr float kStepTime = 0.24f;
 constexpr float kPassTime = 1.30f;     // lướt qua bằng okuri-ashi rồi mới quay lại
 constexpr float kPassTurn = 0.72f;
+constexpr float kPassWide = 0.62f;     // hai thân lệch nhau chừng này thì đi ngang qua mà không chạm vai
 constexpr float kMaxStride = 0.98f;    // hai chân xa nhau nhất
 
 // Chỗ đứng của hai bàn chân: song song, cách nhau một bàn chân, mũi chân trái ngang gót chân phải.
@@ -140,6 +141,24 @@ PoseParam GuardPose(Line line) {
     case Line::DouHidari: return Pose(0.0f, 1.09f, 0.29f, 3.0f, -30.0f, 0.03f, 0.0f);
     default: return Pose(0.0f, 1.07f, 0.33f, 36.0f, 11.0f, 0.02f, 0.0f);
   }
+}
+
+// Áp sát: tsubazeriai, hai nắm tay hạ ngang bụng, kiếm dựng chếch sang phải mình, tsuba chạm tsuba.
+PoseParam CloseKamae() { return Pose(0.02f, 0.99f, 0.27f, 68.0f, 9.0f, 0.02f, 0.0f); }
+
+// Kiếm không xuyên người: thân đối thủ đứng trên đường kiếm thì mũi kiếm bị gạt sang bên trống.
+void AvoidBody(PoseParam& p, const Fighter& me, const Fighter& op, float sgn) {
+  constexpr float R = 0.23f;
+  const V3 butt = Local(me, p.butt.x, 0.0f, p.butt.z);
+  V3 v = BodyOrigin(op) - butt;
+  v.y = 0.0f;
+  const float r = Len(v), run = Cos(p.el) * kShinaiLen;
+  if (r > run + R || p.butt.y + r * Sin(p.el) / MaxF(0.05f, Cos(p.el)) > 1.90f) return;
+  const float at = Atan2(Dot(v, Right(me.yaw)), Dot(v, Forward(me.yaw)));
+  if (Abs(at) > 2.0f) return;
+  const float open = r > R ? Atan2(R, Sqrt(r * r - R * R)) : kPi * 0.5f;
+  const float edge = at + sgn * open;
+  if ((p.az - edge) * sgn < 0.0f) p.az = Lerp(p.az, ClampF(edge, -1.25f, 1.25f), Smooth((run + R - r) / 0.18f));
 }
 
 // Men, kote, dou đánh tới thì đi thẳng qua. Tsuki thì rút về chudan rồi lùi giữ khoảng cách.
@@ -743,6 +762,11 @@ void Match::UpdateAct(int i, const Input& in) {
         }
         StartStep(i, StepKind::Fumikomi, go, dur, 0.0f);
         me.step.side = side;
+        // Người bị đánh nhường nửa bước sang bên kia để người đánh đi qua.
+        Fighter& foe = f[1 - i];
+        if (Passes(me) && foe.act == Act::Stun && foe.step.kind == StepKind::None) {
+          StartStep(1 - i, StepKind::Small, side * (-0.30f / kPassWide), 0.26f, 0.0f);
+        }
       }
       const float need = s.counter ? kZanshinOji : kZanshinCheck;
       if (me.sinceContact < need) {
@@ -820,7 +844,7 @@ void Match::UpdateBody(int i) {
   if (st.kind != StepKind::None) {
     st.t += kDt;
     const float s = Ease(st.t / st.dur, st.v0, st.v1);
-    const float d = Smooth((st.t / st.dur - 0.08f) / 0.40f);
+    const float d = Smooth((st.t / st.dur - 0.01f) / 0.30f);
     me.pos = me.pos + st.delta * (s - st.done) + st.side * (d - st.doneSide);
     st.done = s;
     st.doneSide = d;
@@ -907,8 +931,26 @@ void Match::UpdateBody(int i) {
 void Match::Separate() {
   Fighter& a = f[0];
   Fighter& b = f[1];
+  // Đang đi qua nhau: càng gần thì hai thân càng phải lệch ngang, để đi cạnh chứ không đi xuyên.
+  for (int i = 0; i < 2; ++i) {
+    Fighter& me = f[i];
+    Fighter& op = f[1 - i];
+    if (me.act != Act::Zanshin || !Passes(me) || me.step.kind != StepKind::Fumikomi || Len(me.step.side) < 0.1f) continue;
+    const V3 out = me.step.side * (1.0f / Len(me.step.side));
+    V3 go = me.step.delta;
+    go = go * (1.0f / MaxF(0.01f, Len(go)));
+    V3 v = me.pos - op.pos;
+    v.y = 0.0f;
+    const float along = Abs(Dot(v, go)), lat = Dot(v, out);
+    const float lack = kPassWide * Smooth((1.05f - along) / 0.70f) - lat;
+    if (lack <= 0.0f) continue;
+    const float move = MinF(lack, 3.2f * kDt);
+    const float share = op.act == Act::Zanshin ? 0.5f : 0.65f;
+    me.pos = me.pos + out * (move * share);
+    op.pos = op.pos - out * (move * (1.0f - share));
+  }
   const bool passing = a.act == Act::Zanshin || b.act == Act::Zanshin;
-  const float need = passing ? 0.44f : kMinGap;
+  const float need = passing ? 0.56f : kMinGap;
   V3 d = a.pos - b.pos;
   d.y = 0.0f;
   const float dist = Len(d);
@@ -967,6 +1009,9 @@ void Match::UpdatePose(int i) {
   const float eye = 1.63f - kamae.butt.y;
   kamae.el = ClampF(Atan2(eye, MaxF(0.8f, DistXZ(me.pos, op.pos) - kamae.butt.z)), 18.0f * kDeg, 23.0f * kDeg);
   kamae.az = swordOff;
+  if (me.act != Act::Zanshin && op.act != Act::Zanshin) {
+    kamae = Mix(kamae, CloseKamae(), Smooth((1.12f - DistXZ(me.pos, op.pos)) / 0.26f));
+  }
   kamae.butt.y += 0.004f * Sin(me.breath + 0.6f);
   if (me.exhausted) kamae.el -= 6.0f * kDeg;
 
@@ -1035,6 +1080,14 @@ void Match::UpdatePose(int i) {
       break;
     }
     default: break;
+  }
+  // Lúc áp sát hoặc đi ngang qua nhau, kiếm của cả hai bị gạt sang phía không có người.
+  if (me.act != Act::Strike && me.act != Act::Guard && me.act != Act::Choice && (me.act != Act::Zanshin || me.sinceContact > 0.05f)) {
+    const Fighter* goer = me.act == Act::Zanshin && Passes(me) ? &me : (op.act == Act::Zanshin && Passes(op) ? &op : nullptr);
+    float sgn = 1.0f;
+    if (goer != nullptr && Len(goer->step.side) > 0.1f && Dot(goer->step.side, Right(goer->yaw)) < 0.0f) sgn = -1.0f;
+    if (goer == nullptr && op.act == Act::Strike && (op.strike.line == Line::DouHidari || op.strike.move == Move::Left)) sgn = -1.0f;
+    AvoidBody(me.pose, me, op, sgn);
   }
   // Cổ tay người không thể giật tức thì, kể cả khi đối thủ lướt qua sau lưng.
   const float turn = 24.0f * kDt;

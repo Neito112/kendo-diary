@@ -4,7 +4,7 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { KEY } from "./core.js";
 
 const KEY_PX = 192, MOUSE_PX = 320, STEPS = 6, MSTEPS = 4;
-const IVORY = "#ddd0b4";
+const IVORY = "#e6cf9c";
 
 // ---------- Dựng hình
 // Mặt tròn xoay theo tiết diện vuông bo góc: profile là các cặp [độ rộng, độ cao] từ dưới lên vào tâm.
@@ -68,7 +68,7 @@ function legend(letter) {
   }
   g.fillStyle = "#000"; g.fillRect(0, 0, size, size);
   for (const [ctx, col] of [[b, IVORY], [g, "#fff"]]) {
-    ctx.font = `400 230px "Palatino Linotype","Book Antiqua",Palatino,"Noto Serif",serif`;
+    ctx.font = `400 270px "EB Garamond","Palatino Linotype","Book Antiqua",Palatino,"Noto Serif",serif`;
     ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
     const m = ctx.measureText(letter), y = size / 2 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
     ctx.fillStyle = col; ctx.fillText(letter, size / 2, y);
