@@ -51,7 +51,7 @@ const finish = async () => {
 const seen = (id) => page.$eval(id, (e) => +getComputedStyle(e).opacity);
 const cap = (k) => page.$eval(`#keys [data-key=${k}]`, (e) => ({ seen: +e.style.opacity, down: e.classList.contains("down"), call: e.classList.contains("call") }));
 const tap = async (k, hold = 0.05, after = 0.08) => { await page.keyboard.down(k); await go(hold); await page.keyboard.up(k); await go(after); };
-const home = async () => { mx = 640; my = 360; await page.mouse.move(mx, my); };
+const home = async () => { mx = 640; my = 360; await page.mouse.move(mx, my); await go(1 / 60); };
 const DIR = { men: [0, -62], kote: [-46, -46], trai: [-62, 0], phai: [62, 0], tsuki: [0, 62] };
 const cutTo = async (name, seme = 0.35, foot = "KeyW") => {
   await home(); await page.mouse.down(); await go(seme);
@@ -81,13 +81,13 @@ if (process.env.CLIP) {
   }
   if (what === "do") while (!full()) { const s = await st(); if (incoming(s)) { await parry(s, clip % 2 ? "KeyQ" : "KeyE"); await go(0.5); } else await go(1 / 30); }
   if (what === "dau") {
-    const plan = ["kote", "men", "phai", "men", "tsuki", "trai"];
+    const plan = ["men", "phai", "kote", "men", "trai"];
     for (let n = 0, wait = 0.5; !full();) {
       const s = await st();
       if (s.phase !== 1) { await go(1 / 30); continue; }
       if (incoming(s) && s.f[0].act < 2) { await parry(s, n % 2 ? "KeyQ" : "KeyE"); wait = 0.4; continue; }
       if (s.f[0].act !== 0 || wait > 0) { wait -= 1 / 30; await go(1 / 30); continue; }
-      if (s.gap > 2.7) { await tap("KeyW", 0.1, 0.12); continue; }
+      if (s.gap > 2.5) { await tap("KeyW", 0.1, 0.12); continue; }
       if (n % 3 === 1) { await tap("KeyA"); await tap("KeyA", 0.05, 0.2); }
       await cutTo(plan[n++ % plan.length], 0.3); wait = 0.7;
     }

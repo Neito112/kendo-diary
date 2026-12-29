@@ -103,7 +103,7 @@ export function buildInputs() {
   };
 
   // Phím
-  const steel = new THREE.MeshStandardMaterial({ metalness: 0.72, roughness: 0.40, emissive: 0xffb04a });
+  const steel = new THREE.MeshStandardMaterial({ metalness: 0.72, roughness: 0.40, emissive: 0xff8a1e });
   const brass = new THREE.MeshStandardMaterial({ color: 0x8a6a3a, metalness: 0.95, roughness: 0.42 });
   const gap = new THREE.MeshBasicMaterial({ color: 0x000000, toneMapped: false });
   const cap = new THREE.Mesh(loft([[0.99, -0.30], [1.0, 0.0], [0.985, 0.08], [0.90, 0.46], [0.865, 0.57], [0.80, 0.625], [0.70, 0.625], [0.45, 0.60], [0.2, 0.585], [0, 0.58]]), steel);
@@ -117,7 +117,7 @@ export function buildInputs() {
     frames[L] = Array.from({ length: STEPS }, (_, i) => {
       const p = i / (STEPS - 1);
       cap.position.y = -0.34 * p;
-      steel.emissiveIntensity = 0.12 + 2.3 * p;
+      steel.emissiveIntensity = 0.05 + 1.5 * p;
       gap.color.setRGB(0.9 * p, 0.46 * p, 0.12 * p);
       return snap(KEY_PX);
     });
@@ -126,12 +126,12 @@ export function buildInputs() {
   scene.remove(g1);
 
   // Chuột sơn mài đen, viền đồng
-  const lacquer = (c) => new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.42, metalness: 0.15, clearcoat: 1, clearcoatRoughness: 0.16, side: THREE.DoubleSide });
+  const lacquer = (c) => new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.55, metalness: 0.0, clearcoat: 0.8, clearcoatRoughness: 0.34, envMapIntensity: 0.5, side: THREE.DoubleSide });
   const g2 = new THREE.Group();
   const inner = new THREE.Mesh(shell(-0.999, 0.999, -0.999, 0.999, 0.965).translate(0, -0.12, 0), new THREE.MeshStandardMaterial({ color: 0x0a0807, roughness: 0.9, side: THREE.DoubleSide }));
-  const back = new THREE.Mesh(shell(-0.999, 0.999, -0.02, 0.999), lacquer(0x2a1d17));
-  const left = new THREE.Mesh(shell(-0.999, -0.10, -0.999, -0.05).translate(0, 0, 0.03), lacquer(0x33241c));
-  const right = new THREE.Mesh(shell(0.10, 0.999, -0.999, -0.05).translate(0, 0, 0.03), lacquer(0x33241c));
+  const back = new THREE.Mesh(shell(-0.999, 0.999, -0.02, 0.999), lacquer(0x1c120d));
+  const left = new THREE.Mesh(shell(-0.999, -0.10, -0.999, -0.05).translate(0, 0, 0.03), lacquer(0x241811));
+  const right = new THREE.Mesh(shell(0.10, 0.999, -0.999, -0.05).translate(0, 0, 0.03), lacquer(0x241811));
   const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.085, 40).rotateZ(Math.PI / 2), brass);
   wheel.position.set(0, height(-0.5) - 0.06, -0.5);
   const edge = Array.from({ length: 96 }, (_, i) => { const t = (i / 96) * Math.PI * 2, z = 0.999 * Math.sin(t); return new THREE.Vector3(Math.sign(Math.cos(t)) * halfWidth(z), 0.0, z); });
@@ -144,10 +144,10 @@ export function buildInputs() {
   cam.position.set(0, 4.6, 2.1); cam.lookAt(0, 0.05, 0.02);
   mouseFrames = [];
   for (let l = 0; l < MSTEPS; l++) for (let q = 0; q < MSTEPS; q++) {
-    tilt(left, l / (MSTEPS - 1), 0xe08a24, 0.85); tilt(right, q / (MSTEPS - 1), 0x6f9ccb, 0.75);
+    tilt(left, l / (MSTEPS - 1), 0xc8690f, 0.50); tilt(right, q / (MSTEPS - 1), 0x3f78b8, 0.50);
     mouseFrames.push(snap(MOUSE_PX));
   }
-  lockFrames = [0, 1].map((l) => { tilt(left, l, 0xe08a24, 0.85); tilt(right, 1, 0xc0241a, 0.95); return snap(MOUSE_PX); });
+  lockFrames = [0, 1].map((l) => { tilt(left, l, 0xc8690f, 0.50); tilt(right, 1, 0xb01a12, 0.70); return snap(MOUSE_PX); });
   scene.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); });
   pm.dispose(); r.dispose(); r.forceContextLoss();
 }
@@ -220,7 +220,7 @@ export class InputView {
     this.idle = any ? 0 : this.idle + dt;
     if (any) {
       this.x += input.dx; this.y += input.dy;
-      const d = Math.hypot(this.x, this.y), max = 0.075;
+      const d = Math.hypot(this.x, this.y), max = 0.052;
       if (d > max) { this.x *= max / d; this.y *= max / d; }
     } else { const k = Math.exp(-dt * 9); this.x *= k; this.y *= k; }
     if (this.cut) { this.cut.t += dt; if (this.cut.t > 0.55) this.cut = null; }
@@ -240,7 +240,7 @@ export class InputView {
     this.drawTrail(dt, h);
   }
   drawTrail(dt, h) {
-    const px = Math.round(h * 0.34), c = this.tx;
+    const px = Math.round(h * 0.48), c = this.tx;
     if (this.trail.width !== px) this.trail.width = this.trail.height = px;
     c.clearRect(0, 0, px, px); this.drew = true;
     for (const p of this.path) p.t += dt;
@@ -255,7 +255,7 @@ export class InputView {
     }
     if (this.cut) { // nét bút theo hướng đòn hoặc hướng đỡ
       const { x, y, kind, t } = this.cut, grow = 1 - (1 - Math.min(1, t / 0.11)) ** 3, f = Math.min(1, (0.55 - t) / 0.3);
-      const n = Math.hypot(x, y) || 1, ux = x / n, uy = y / n, r0 = 0.02, r1 = r0 + 0.145 * grow, w = 0.0125;
+      const n = Math.hypot(x, y) || 1, ux = x / n, uy = y / n, r0 = 0.045, r1 = r0 + 0.165 * grow, w = 0.016;
       const P = (r, s) => at(ux * r - uy * s, uy * r + ux * s);
       const g = c.createLinearGradient(...at(ux * r0, uy * r0), ...at(ux * r1, uy * r1));
       const rgb = kind === "guard" ? "178,205,235" : "240,196,104";
