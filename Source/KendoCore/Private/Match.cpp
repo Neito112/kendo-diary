@@ -1007,6 +1007,8 @@ void UpdateCamera(Camera& cam, const Match& m, int viewer, float dt) {
   const Fighter& me = m.f[viewer];
   const Fighter& op = m.f[1 - viewer];
   const float want = Bearing(me.pos, op.pos);
+  // Hai bên về lại vạch thì máy quay nhảy theo, không quét ngang cả dojo.
+  if (m.phase == Phase::Ready && m.phaseT < 2.5f * Match::kDt) cam.started = false;
   if (!cam.started) {
     cam.yaw = want;
     cam.side = cam.sideGoal;
