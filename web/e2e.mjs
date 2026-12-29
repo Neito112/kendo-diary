@@ -85,12 +85,25 @@ if (process.env.CLIP) {
     }
     await finish();
   }
+  if (process.env.CLIP.startsWith("xemlai")) { // màn xem lại từng đòn, mở ở một đòn trúng mà không được tính
+    await page.select("#rank", "8"); await page.select("#rank2", "9");
+    await toReel(); await go(0.6); await page.keyboard.press("KeyF"); await go(0.6);
+    const lack = await page.evaluate(() => window.kendo.after.review.list.findIndex((m) => m.kind === 2));
+    assert.ok(lack >= 0, "trận này phải có đòn trúng mà không được tính");
+    filming = true; await go(3.5);
+    for (let i = 0; i < 9 && await page.evaluate(() => window.kendo.after.review.n) !== lack; i++) { await page.keyboard.press("KeyW"); await go(0.35); }
+    await go(5);
+    await page.evaluate(() => { const r = window.kendo.after.review; r.play = false; r.seek(0.1); });
+    for (let i = 0; i < 14; i++) { await page.keyboard.press("ArrowLeft"); await go(1 / 10); }
+    await shot("xem-lai-don-thieu");
+    await page.keyboard.press("KeyC"); await page.keyboard.press("Space"); await go(3);
+    filming = false;
+    await finish();
+  }
   if (process.env.CLIP.startsWith("tua")) { // chạy hết một trận máy đấu máy rồi chỉ quay phần tua lại
     await page.select("#rank", "8"); await page.select("#rank2", "9");
     await toReel(); filming = true;
     for (let n = 0; n < 1800 && await reeling(); n++) await go(1 / 30);
-    await go(5); await page.keyboard.press("KeyW"); await go(4);
-    for (let i = 0; i < 24; i++) { await page.keyboard.press("ArrowLeft"); await go(1 / 15); }
     await go(0.5); filming = false;
     await finish();
   }

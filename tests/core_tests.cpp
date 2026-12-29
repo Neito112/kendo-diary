@@ -763,6 +763,7 @@ static void T24_ReplayIsExact() {
       }
       CHECK(w.from <= w.ready && w.ready <= w.began && w.began < w.hit && w.hit < w.to);
       CHECK(w.bladeAt > 0.0f && w.bladeAt < 1.05f);
+      if (w.technique > 0) CHECK(Abs(w.aimErr) < 4.0f * kDeg);  // phản đòn đúng thì lưỡi phải đúng hướng
     }
   }
   std::printf("  tua lai %d ippon va %d don khac, %d khung khop het, may ghi nang %d KB\n", ippons, extras, frames, static_cast<int>(sizeof(Recorder) / 1024));

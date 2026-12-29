@@ -831,8 +831,11 @@ void Match::UpdateBody(int i) {
     bodyRate *= 0.05f;
   }
   if (me.act == Act::Strike && me.strike.contact - me.actT < 0.16f) {
-    swordRate *= 0.12f;
-    bodyRate *= 0.12f;
+    // Sát lúc chạm thì khó đổi hướng. Phản đòn là chính mình bước chéo ra, nên người vẫn xoay theo đối thủ:
+    // không thì men-kaeshi-dou luôn lệch 6 độ và không bao giờ được tính.
+    const float slow = me.strike.counter ? 0.6f : 0.12f;
+    swordRate *= slow;
+    bodyRate *= slow;
   }
   if (me.act == Act::Zanshin) {
     const bool past = me.sinceContact > (Passes(me) ? kPassTurn : 0.42f);

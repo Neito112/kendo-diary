@@ -28,6 +28,7 @@ jobs:
           - { phan: clip-do, clip: "do:8" }
           - { phan: clip-dau, clip: "dau:12" }
           - { phan: clip-tua, clip: "tua:40" }
+          - { phan: clip-xem-lai, clip: "xemlai" }
           # Quay lại một động tác thì thêm dòng như dưới, số là thứ tự trong danh sách từng động tác.
           - { phan: dong-tac-02, clip: "dongtac:2-2" }
           - { phan: dong-tac-07, clip: "dongtac:7-7" }

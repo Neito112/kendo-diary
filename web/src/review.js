@@ -46,9 +46,10 @@ export class Review {
     this.actions = actions;
     const some = this.list.length > 0;
     hints($("#rv-hints"), [
-      ...(some ? [["W S", "Chọn đòn"], ["← →", "Tua từng khung"], ["Space", "Chạy, dừng", () => this.key("Space")], ["C", "Đổi góc", () => this.key("KeyC")]] : []),
+      ...(some ? [["W S", "Chọn đòn"], ["← →", "Tua từng khung"]] : []),
       ["R", "Đấu lại", actions.again], ["F", "Về màn hình chính", actions.quit],
     ]);
+    hints($("#rv-play"), some ? [["Space", "Chạy, dừng", () => this.key("Space")], ["C", "Đổi góc", () => this.key("KeyC")]] : []);
     $("#review").hidden = false; document.body.classList.add("review");
     // Mở ở ippon cuối, vì đó là đòn vừa quyết trận
     const last = this.list.findLastIndex((m) => m.kind === 0);

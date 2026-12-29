@@ -137,7 +137,7 @@ body.show #hud,body.reel #hud,body.review #hud{opacity:0}
 .hints button:hover{color:var(--paper)}
 .hints kbd{min-width:calc(36*var(--u));height:calc(36*var(--u));padding:0 calc(9*var(--u));border-radius:calc(5*var(--u));font:400 calc(21*var(--u))/1 var(--serif);color:var(--paper);background:linear-gradient(180deg,#3a3836,#191817);border:1px solid #0b0a09;box-shadow:inset 0 1px 0 #ffffff33,0 1px 3px #000a}
 .hints kbd:last-of-type{margin-right:calc(4*var(--u))}
-#review{position:fixed;inset:0;text-shadow:0 1px 5px #000c;font-family:var(--serif);background:linear-gradient(90deg,#0e0b09e6,#0e0b0999 26%,#0e0b0900 44%,#0e0b0900 66%,#0e0b09b3 84%,#0e0b09d9),linear-gradient(0deg,#0e0b09f2,#0e0b0900 36%)}
+#review{position:fixed;inset:0;text-shadow:0 1px 5px #000c;font-family:var(--serif);background:linear-gradient(90deg,#0e0b09f0,#0e0b09b8 26%,#0e0b0900 44%,#0e0b0900 64%,#0e0b09c7 77%,#0e0b09eb),linear-gradient(0deg,#0e0b09f2,#0e0b0900 36%)}
 #review header{position:absolute;left:calc(96*var(--u));top:calc(62*var(--u))}
 #review header h2{font-size:calc(58*var(--u));line-height:1.1}#review header em{font:400 calc(28*var(--u))/1 "Shippori Mincho",var(--serif);color:var(--faint);margin-left:calc(8*var(--u))}
 #rv-sub{margin:calc(6*var(--u)) 0 0;font-size:calc(24*var(--u));line-height:1.3;color:var(--paper-dim)}
@@ -156,6 +156,7 @@ body.show #hud,body.reel #hud,body.review #hud{opacity:0}
 #rv-five b{font:400 calc(27*var(--u))/1.2 var(--serif)}#rv-five span{font-size:calc(22*var(--u));line-height:1.3;color:var(--paper-dim)}
 #rv-five .lack i,#rv-five .lack b{color:var(--red-lit)}
 #rv-time{position:absolute;left:calc(50% - 450*var(--u));width:calc(897*var(--u));top:calc(846*var(--u));height:calc(46*var(--u))}
+#rv-play{right:auto;bottom:auto;left:calc(50% + 480*var(--u));top:calc(851*var(--u));gap:calc(28*var(--u))}
 #rv-bar{position:absolute;inset:0;cursor:pointer;touch-action:none}
 #rv-bar>div{position:absolute;top:0;bottom:0;background:#3a332b}#rv-bar .calm{background:#6e6353}#rv-bar .act{background:#b38b48}#rv-bar .zan{background:var(--red)}
 #rv-bar span{position:absolute;left:0;top:calc(100% + 10*var(--u));font-size:calc(22*var(--u));line-height:1;color:var(--paper-dim);white-space:nowrap}#rv-bar .slim span{display:none}
@@ -244,6 +245,7 @@ body.play.reel #reel{opacity:1}
   <section id="rv-side"><p id="rv-head">Các đòn đã trúng</p><p id="rv-none">Trận này không có đòn nào trúng để xem lại.</p><div id="rv-list"></div></section>
   <section id="rv-why"><h2></h2><div id="rv-five"></div></section>
   <section id="rv-time"><div id="rv-bar"></div><i id="rv-hit"></i><i id="rv-now"><span></span></i></section>
+  <div class="hints" id="rv-play"></div>
   <div class="hints" id="rv-hints"></div>
 </div>
 <script type="module">
