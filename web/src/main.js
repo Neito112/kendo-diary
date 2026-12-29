@@ -33,7 +33,7 @@ function resize() {
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
 }
-addEventListener("resize", resize);
+addEventListener("resize", () => { resize(); if (manual) advance(0, true); });
 resize();
 
 // ---------- Cài đặt
@@ -45,7 +45,9 @@ const saveOpt = () => store.set("opt", opt);
 const defaults = core.tuning();
 const DEFAULTS = Object.fromEntries(defaults.map((t) => [t.key, t.value]));
 const saved = store.get("tune", {});
-for (const t of defaults) if (t.key in saved) core.setTuning(t.i, saved[t.key]);
+const now = { ...DEFAULTS }; // thông số đang dùng
+const setTune = (t, v) => { core.setTuning(t.i, v); now[t.key] = v; };
+for (const t of defaults) if (t.key in saved) setTune(t, saved[t.key]);
 
 const rankSel = $("#rank"), rank2Sel = $("#rank2");
 for (const sel of [rankSel, rank2Sel]) for (let r = 0; r < 12; r++) sel.append(new Option(core.rankName(r), r));
@@ -64,14 +66,14 @@ function buildTuning() {
     name.textContent = t.label;
     Object.assign(range, { type: "range", min: t.lo, max: t.hi, step: t.key === "swapDou" ? 1 : (t.hi - t.lo) / 100, value: t.value });
     const show = () => { val.textContent = (+range.value).toFixed(t.hi > 10 ? 0 : 2); };
-    range.oninput = () => { core.setTuning(t.i, +range.value); saved[t.key] = +range.value; store.set("tune", saved); show(); };
+    range.oninput = () => { setTune(t, +range.value); saved[t.key] = +range.value; store.set("tune", saved); show(); };
     show();
     row.append(name, val, range);
     return row;
   }));
 }
 buildTuning();
-$("#tune-reset").onclick = () => { for (const t of defaults) core.setTuning(t.i, DEFAULTS[t.key]); for (const k in saved) delete saved[k]; store.set("tune", saved); buildTuning(); };
+$("#tune-reset").onclick = () => { for (const t of defaults) setTune(t, DEFAULTS[t.key]); for (const k in saved) delete saved[k]; store.set("tune", saved); buildTuning(); };
 
 // ---------- Trạng thái chạy
 let mode = "dau", running = false, paused = true, freeze = 0;
@@ -80,7 +82,7 @@ const applyCam = () => core.camera(opt.side, opt.zoom, opt.first ? 1 : 0);
 function start(m) {
   mode = m;
   core.matchSeconds(opt.minutes * 60);
-  core.start(MODES[m].id, opt.rank, opt.rank2, manual ? 12345 : (Math.random() * 1e9) | 0, opt.nitou && m !== "xem" ? 1 : 0);
+  core.start(MODES[m].id, opt.rank, opt.rank2, manual ? +(params.get("hat") ?? 12345) : (Math.random() * 1e9) | 0, opt.nitou && m !== "xem" ? 1 : 0);
   applyCam();
   for (const f of figs) f.hist.length = 0;
   running = true; paused = false;
@@ -217,7 +219,7 @@ function drawHud(s, dt) {
     const key = `${f.ippon}/${f.hansoku}`;
     if (el.dataset.k !== key) { el.dataset.k = key; el.replaceChildren(...Array.from({ length: practice ? 1 : 2 }, (_, i) => { const d = document.createElement("i"); if (practice) d.textContent = f.ippon; else if (i < f.ippon) d.className = "got"; return d; }), ...Array.from({ length: f.hansoku }, () => { const d = document.createElement("b"); return d; })); }
   }
-  const h = innerHeight, tune = core.tuning().find((t) => t.key === "ringRadius").value;
+  const h = innerHeight, tune = now.ringRadius;
   const seme = p.act === ACT.Seme && !watch;
   hud.ring.classList.toggle("on", seme);
   hud.ring.classList.toggle("spent", p.exhausted);
@@ -233,7 +235,7 @@ function drawHud(s, dt) {
   if (choose) {
     $("#cq").textContent = core.counterName(core.counterIndex(p.guard, 0));
     $("#ce").textContent = core.counterName(core.counterIndex(p.guard, 1));
-    $("#choice-bar").style.transform = `scaleX(${Math.max(0, 1 - p.actT / 0.5)})`;
+    $("#choice-bar").style.transform = `scaleX(${Math.max(0, 1 - p.actT / now.tChoice)})`;
   }
   hud.tickT -= dt; hud.tick.classList.toggle("on", hud.tickT > 0 && !choose); hud.tickName.classList.toggle("on", hud.tickT > 0 && !choose);
   hud.noteT -= dt; if (hud.noteT <= 0) hud.note.classList.remove("on");
@@ -245,7 +247,7 @@ function drawHud(s, dt) {
     const left = o.contact - o.actT, rise = 0.08 * (1 + 1.5 * (1 - p.sta / 100));
     const [x, y] = core.drag(o.line);
     hud.hint.style.transform = `rotate(${Math.atan2(-y, x) * 180 / Math.PI}deg)`;
-    hud.hint.classList.toggle("now", left < rise + 0.17 && left > rise + 0.01);
+    hud.hint.classList.toggle("now", left < rise + now.tPerfect + 0.02 && left > rise + 0.01);
     cue = p.act !== ACT.Guard;
   }
   hud.hint.classList.toggle("on", cue);

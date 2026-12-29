@@ -21,7 +21,7 @@ const page = await browser.newPage();
 const errors = [];
 page.on("pageerror", (e) => errors.push(String(e)));
 page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
-await page.goto("http://localhost:8123/?kiem=1");
+await page.goto("http://localhost:8123/?kiem=1" + (process.env.CLIP ? `&hat=${process.env.HAT ?? 1}` : ""));
 await page.waitForSelector("#menu:not([hidden])", { timeout: 120000 });
 
 let clip = 0, filming = false;
@@ -50,6 +50,7 @@ const finish = async () => {
 };
 // Chỉ quay một đoạn hai máy đấu, chạy riêng để không bắt phần kiểm thử phải chờ
 if (process.env.CLIP) {
+  await page.select("#rank", "9"); await page.select("#rank2", "8");
   await begin("xem");
   filming = true; await go(+process.env.CLIP); filming = false;
   await finish();

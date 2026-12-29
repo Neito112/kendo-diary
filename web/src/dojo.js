@@ -50,7 +50,7 @@ export function buildDojo(scene, renderer) {
   scene.background = new THREE.Color(0x14100c);
   scene.fog = new THREE.Fog(0x1b140e, 14, 34);
 
-  const [fc, fr] = woodTexture(renderer, 2048, 16, 77, [27, 46, 40]);
+  const [fc, fr] = woodTexture(renderer, 2048, 16, 77, [25, 44, 33]);
   for (const t of [fc, fr]) t.repeat.set(9, 9);
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(18, 18), new THREE.MeshPhysicalMaterial({
     map: fc, roughnessMap: fr, bumpMap: fr, bumpScale: -0.6, roughness: 0.78, clearcoat: 0.28, clearcoatRoughness: 0.36, envMapIntensity: 0.9,
@@ -71,8 +71,8 @@ export function buildDojo(scene, renderer) {
   const [wc, wr] = woodTexture(renderer, 1024, 8, 5, [24, 40, 24]);
   const dark = new THREE.MeshStandardMaterial({ color: 0x4a2f1c, roughness: 0.62 });
   const panel = new THREE.MeshStandardMaterial({ map: wc, roughnessMap: wr, roughness: 0.8 });
-  const plaster = new THREE.MeshStandardMaterial({ color: 0xcfc3ab, roughness: 0.95 });
-  const paper = new THREE.MeshStandardMaterial({ color: 0xfff2d8, emissive: 0xffdfae, emissiveIntensity: 0.95, roughness: 1 });
+  const plaster = new THREE.MeshStandardMaterial({ color: 0x6f604a, roughness: 0.95 });
+  const paper = new THREE.MeshStandardMaterial({ color: 0xd9c8a4, emissive: 0xffd9a0, emissiveIntensity: 0.26, roughness: 1 });
   const box = (w, h, d, x, y, z, mat, ry = 0) => {
     const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
     m.position.set(x, y, z); m.rotation.y = ry; m.castShadow = m.receiveShadow = true; scene.add(m); return m;
@@ -115,7 +115,7 @@ export function buildDojo(scene, renderer) {
   const ceil = new THREE.Mesh(new THREE.PlaneGeometry(18, 18), new THREE.MeshStandardMaterial({ color: 0x33221a, roughness: 1 }));
   ceil.rotation.x = Math.PI / 2; ceil.position.y = 4.95; scene.add(ceil);
 
-  scene.add(new THREE.HemisphereLight(0xffeed6, 0x5a3a22, 0.75));
+  scene.add(new THREE.HemisphereLight(0xffe6c6, 0x4a2f1c, 0.55));
   const sun = new THREE.DirectionalLight(0xffdcae, 3.1);
   sun.position.set(-6.5, 7.5, 3.5);
   sun.castShadow = true;

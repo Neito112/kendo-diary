@@ -21,7 +21,7 @@ Mọi con số chỉnh được nằm trong một file: `Source/KendoCore/Public
 ## Tình trạng
 
 - `KendoCore`: đã biên dịch và chạy kiểm thử trên Linux.
-- Bản trình duyệt: chạy được, người mẫu xám và dojo là hình tạm.
+- Bản trình duyệt: chạy được, người mẫu xám và dojo là hình tạm. Mỗi lần đẩy mã, Chrome tự bấm phím và kéo chuột để kiểm, ảnh và clip nằm ở nhánh `anh-kiem-thu`.
 - Phần Unreal: **chưa biên dịch lần nào trong Unreal 5.9**, vì chưa có máy cài sẵn.
 - Danh sách nghiệm thu: chưa mục nào được duyệt, xem `docs/nghiem-thu.md`.
 
