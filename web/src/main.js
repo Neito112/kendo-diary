@@ -119,11 +119,11 @@ const moves = {
     const [a, b] = s.f, k = this.fresh ? 1 : Math.min(1, dt * 5);
     this.fresh = false;
     this.mid.lerp(new THREE.Vector3((a.x + b.x) / 2, 0, (a.z + b.z) / 2), k); this.at.lerp(new THREE.Vector3(a.x, 0, a.z), Math.min(1, k * 2));
-    const W = innerWidth, H = innerHeight, cut = Math.round(W * 0.6);
-    const wide = Math.max(3.1, Math.abs(a.z - b.z) + 1.5) / (cut / H), tall = 2.5;
+    const W = innerWidth, H = innerHeight, cut = Math.round(W * 0.6), list = $("#move-list").offsetWidth; // chừa chỗ cho danh sách bên trái
+    const wide = Math.max(3.1, Math.abs(a.z - b.z) + 1.5) / ((cut - list) / H), tall = 2.5;
     this.zoom = THREE.MathUtils.lerp(this.zoom ?? 5, Math.max(wide, tall) / 2 / Math.tan(Math.PI / 12), k);
     this.side.position.copy(this.mid).add(new THREE.Vector3(this.zoom, 1.25, 0)); this.side.aspect = cut / H;
-    this.side.lookAt(this.mid.x, 1.02, this.mid.z);
+    this.side.lookAt(this.mid.x, 1.02, this.mid.z); this.side.setViewOffset(cut, H, -list / 2, 0, cut, H);
     this.front.position.copy(this.at).add(new THREE.Vector3(0, 1.35, -4.7)); this.front.aspect = (W - cut) / H;
     this.front.lookAt(this.at.x, 1.02, this.at.z);
     renderer.setScissorTest(true);
