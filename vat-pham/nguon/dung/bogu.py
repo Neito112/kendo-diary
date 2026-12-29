@@ -2,30 +2,33 @@ from kb import *
 from ao import *
 import men as men_
 def mats_():
-    return dict(F=mat('futon',tex='futon',sheen=.03),D=mat('da_cham',tex='da_cham'),B=mat('da_den',tex='da_den'),K=mat('da_khoi',tex='da_khoi'),C=mat('day',tex='day'),S=mat('chi',color=(.016,.022,.055),rough=.8),L=mat('lot',tex='hakama'))
+    return dict(F=mat('futon',tex='futon',sheen=.03),D=mat('da_cham',tex='da_cham'),B=mat('da_den',tex='da_den'),K=mat('da_khoi',tex='da_khoi'),C=mat('day',tex='day'),S=mat('chi',color=(.016,.022,.055),rough=.8),L=mat('lot',tex='hakama'),N=mat('da_nhat',tex='da_trang',tint=(.036,.044,.082)),DD=mat('day_den',tex='day',tint=(.25,.25,.28)),W=mat('kim_trang',color=(.55,.53,.47),rough=.7),R=mat('kim_do',color=(.42,.014,.012),rough=.6))
 def edge_tube(nm,Q,N,off,r,mt,closed=False): return sweep(nm,Q+N*off,circ(r,9,.75),mt,up=N,closed=closed)
 def do_(r,mau=(.006,.006,.007),theu='mune_cham',name='do'):
-    k=r['k']; M=mats_(); G,cy,zc=torso(r); P=r['pose']; O=[]; Ml=mat('son_'+name,color=mau,rough=.13,coat=1.); Mm=mat('mune_'+theu,tex='/home/user/k/tex/'+theu+'_c.jpg',ntex='/home/user/k/tex/mune_n.png',rough=.75)
+    k=r['k']; M=mats_(); G,cy,zc=torso(r); P=r['pose']; O=[]; Ml=mat('son_'+name,color=mau,rough=.13,coat=1.); Mm=mat('mune_'+theu,tex='/home/user/k/tex/'+theu+'_c.jpg',ntex='/home/user/k/tex/mune_n.png',rough=.36)
     nk=P.T['neck_01'][2]; z0=P.T['spine_01'][2]-3.2*k; zm=z0+21.5*k; zt=min(zm+17.5*k,nk-6*k); g=G.reshape(-1,3); fr=g[(np.abs(g[:,0])<9*k)&(g[:,2]>z0)&(g[:,2]<zt)]; yf=fr[:,1].min()-1.6*k; c0=cy+.5*k; a=16.9*k; b=c0-yf
+    TT_=np.linspace(-.1,2.2,240); BG_=np.interp(TT_,[-.1,0,.1,.25,.45,.65,.85,1.05,1.4,1.9,2.2],[.88,.905,.95,1.005,1.055,1.075,1.07,1.045,1.0,.93,.88]); BG_=g1(BG_,6)
     def pt(th,z,off=0.):
-        t=(z-z0)/(zm-z0); bg=1+.045*np.sin(np.pi*np.clip(t,-.1,1.6)*.62)-.10*np.clip(t-1,0,2)**1.6; n=2.35; c,s=np.cos(th),np.sin(th); x=np.sign(s)*np.abs(s)**(2/n)*a*bg; y=-np.sign(c)*np.abs(c)**(2/n)*b*(bg+.03*np.clip(1-t,0,1)); 
+        t=(z-z0)/(zm-z0); bg=np.interp(t,TT_,BG_); n=2.25; c,s=np.cos(th),np.sin(th); x=np.sign(s)*np.abs(s)**(2/n)*a*bg; y=-np.sign(c)*np.abs(c)**(2/n)*b*(bg+.03*np.clip(1-t,0,1)); 
         p=np.stack([x,c0+y,z+0*x],-1); q=nrmz(np.stack([x/a**2,y/b**2,0*x],-1)); return p+q*off
     TH=np.linspace(-1,1,97)*math.radians(106)
     # dodai
-    ab=np.abs(TH)/math.radians(106); top=zm-7.5*k*np.clip((ab-.56)/.44,0,1)**1.3; bot=z0+2.4*k*np.clip((ab-.45)/.55,0,1)**2
-    Q=np.array([pt(TH,bot+(top-bot)*t) for t in np.linspace(0,1,40)]); fl=(gnormals(Q)[20,48]@np.array([0,-1,0]))<0; O.append(sheet('dodai',Q,.6,Ml,M['L'],flip=fl,cm=6)); N=gnormals(Q)*(-1 if fl else 1)
-    e=np.concatenate([Q[0],Q[1:-1,-1],Q[-1][::-1],Q[1:-1,0][::-1]]); en=np.concatenate([N[0],N[1:-1,-1],N[-1][::-1],N[1:-1,0][::-1]]); O.append(edge_tube('do_vien',e,en,-.3,.52,M['D'],True))
-    # mune: mép trên cổ khoét, hai vai nhô, nách khoét
-    wm=math.radians(66); t2=np.linspace(-1,1,97); T2=t2*wm; aa=np.abs(t2)*66; Hh=zt-zm
-    top2=zm+Hh*np.interp(aa,[0,10,22,34,40,47,55,62,66],[.80,.82,.92,1.0,.97,.70,.36,.10,.0]); top2=g1(top2,1.2); rows=[]
-    for t in np.linspace(0,1,44): rows.append(pt(T2*(1-.10*t),(zm-.8*k)+(top2-zm+.8*k)*t,.55))
-    Q=np.array(rows); arc=np.concatenate([np.zeros((44,1)),np.cumsum(np.linalg.norm(np.diff(Q,axis=1),axis=-1),1)],1); arc-=arc[:,48:49]; uv=np.stack([.5+arc/(34*k),(Q[...,2]-zm+1.2*k)/(18*k)],-1); fl=(gnormals(Q)[10,48]@np.array([0,-1,0]))<0; O.append(sheet('mune',Q,.8,Mm,M['L'],flip=fl,uv=uv)); N=gnormals(Q)*(-1 if fl else 1)
-    O.append(edge_tube('mune_vien',Q[-1],N[-1],-.35,.58,M['D'])); O.append(edge_tube('mune_vien2',Q[0],N[0],.05,.30,M['D']))
-    O.append(stitches('mune_chi',Q[-3]+N[-3]*.06,N[-3],M['S'],step=.7,ln=.5,r=.07,ang=.5))
+    ab=np.abs(TH)*180/np.pi; duoi=lambda q:g1(np.interp(q,[0,26,32,37,46,58,76,92,104],[0,.35,1.0,-.2,-1.9,-3.3,-3.5,-1.6,.4]),1.0)*k
+    tr=np.interp(ab,[0,30,60,80,95,106],[1.5,1.5,-1.4,-1.6,.6,1.2])*k; top=zm+tr; bot=z0+3.4*k*np.clip((ab-20)/86,0,1)**2
+    Q=np.array([pt(TH,bot+(top-bot)*t) for t in np.linspace(0,1,48)]); fl=(gnormals(Q)[20,48]@np.array([0,-1,0]))<0; O.append(sheet('dodai',Q,.6,Ml,M['L'],flip=fl,cm=6)); N=gnormals(Q)*(-1 if fl else 1)
+    e=np.concatenate([Q[0],Q[1:-1,-1],Q[-1][::-1],Q[1:-1,0][::-1]]); en=np.concatenate([N[0],N[1:-1,-1],N[-1][::-1],N[1:-1,0][::-1]]); O.append(edge_tube('do_vien',e,en,-.25,.62,M['B'],True)); O.append(stitches('kim_vien',Q[2]+N[2]*.05,N[2],M['W'],step=.85,ln=.55,r=.055))
+    # mune: hai sừng cao, nách khoét sâu, hai cánh ôm sườn, mép dưới gãy khúc
+    T2=np.linspace(-1,1,181)*math.radians(101); aa=np.abs(T2)*180/np.pi; Hh=min(zt-zm,17.5*k)
+    top2=zm+Hh*g1(np.interp(aa,[0,7,17,28,35,40,44,49,56,68,80,93,101],[.70,.72,.83,.96,1.0,.97,.80,.55,.37,.27,.25,.31,.35]),1.6); low2=zm+duoi(aa); rows=[]
+    co=np.interp(aa,[0,40,101],[.10,.10,.0])
+    for t in np.linspace(0,1,56): rows.append(pt(T2*(1-co*t),low2+(top2-low2)*t,.55))
+    Q=np.array(rows); arc=np.concatenate([np.zeros((56,1)),np.cumsum(np.linalg.norm(np.diff(Q,axis=1),axis=-1),1)],1); arc-=arc[:,90:91]; uv=np.stack([.5+arc/(66*k),(Q[...,2]-zm+5*k)/(24*k)],-1); fl=(gnormals(Q)[10,90]@np.array([0,-1,0]))<0; O.append(sheet('mune',Q,.75,Mm,M['L'],flip=fl,uv=uv)); N=gnormals(Q)*(-1 if fl else 1)
+    e=np.concatenate([Q[0],Q[1:-1,-1],Q[-1][::-1],Q[1:-1,0][::-1]]); en=np.concatenate([N[0],N[1:-1,-1],N[-1][::-1],N[1:-1,0][::-1]]); O.append(edge_tube('mune_vien',e,en,-.32,.50,M['B'],True))
+    O.append(stitches('kim_mune',Q[3]+N[3]*.06,N[3],M['W'],step=1.0,ln=.62,r=.065)); O.append(stitches('kim_mune2',Q[-4]+N[-4]*.06,N[-4],M['B'],step=.6,ln=.42,r=.07))
     # dây
-    N0=gnormals(G); N0*=np.sign((N0*(G-[0,cy,zc])).sum(-1).mean()); kd=surf(G[:,:-1],N0[:,:-1]); ymax=g[:,1].max(); hi=int(np.argmin(np.abs(aa[:48]-35)))
+    N0=gnormals(G); N0*=np.sign((N0*(G-[0,cy,zc])).sum(-1).mean()); kd=surf(G[:,:-1],N0[:,:-1]); ymax=g[:,1].max(); hi=int(np.argmin(np.abs(aa[:90]-36)))
     for sg in(1,-1):
-        h=Q[-3,96-hi] if sg>0 else Q[-3,hi]; h=h if h[0]*sg>0 else h*[-1,1,1]; O.append(tube('chichi',spline([h+[0,-1.0,-1.2],h+[0,-1.9,.4],h+[0,-1.2,1.8],h+[0,.2,.6]],16),.28,M['B']))
+        h=Q[-4,180-hi] if sg>0 else Q[-4,hi]; h=h if h[0]*sg>0 else h*[-1,1,1]; O.append(tube('chichi',spline([h+[-.5*sg,-.7,-1.0],h+[-1.1*sg,-1.2,1.2],h+[0,-.9,3.1],h+[1.1*sg,-1.2,1.2],h+[.5*sg,-.7,-1.0]],40),.30,M['B']))
         for d in(0,.75):
             sh=np.array([sg*(10.5*k+d),cy-1,nk-1.5*k]); C=spline([h+[d*sg,-.8,.8],h+[sg*(d+.2),1.0,5.0*k],sh+[0,-3,2],sh+[0,4*k,1],[sg*(7*k),ymax-1.5,nk-9*k],[0,ymax,nk-21*k-d],[-sg*9*k,ymax-1,z0+19*k],[-sg*15.2*k,cy+6*k,z0+14*k]],120)
             m=np.arange(120)>18; S,_=snap(kd,C,1.15,3); C[m]=S[m]; C=g1(C,2.2,axis=0,mode='nearest'); O.append(tube('do_himo',C,.36,M['C'],n=9,uvr=1.7))
@@ -47,21 +50,36 @@ def tare(r,theu=(.016,.022,.055),name='tare',ten=True):
         for q in np.linspace(0,1,n1)**.9:
             l=q*h; w=(w0+(w1-w0)*q)/2; dd=h-l; w=w-(rr-math.sqrt(max(rr*rr-(rr-dd)**2,0)) if dd<rr else 0); s=np.linspace(-w,w,n2); rows.append(P(sc+s,top-l,off+tilt*q))
         Q=np.array(rows); cen=np.array([c[0],c[1],0]); fl=(gnormals(Q)*(Q-cen)*[1,1,0]).sum()<0; X=np.array([np.linspace(-1,1,n2)*(w0+(w1-w0)*q)/2 for q in np.linspace(0,1,n1)]); Y=np.linspace(0,h,n1)[:,None]*np.ones(n2); uv=np.stack([X/6,-Y/6],-1) if uvf is None else uvf(X,Y); O.append(sheet(nm,Q,th,mt,M['L'],flip=fl,uv=uv)); return Q,gnormals(Q)*(-1 if fl else 1)
+    def vienda(Q,N,rad=.7):
+        e=np.concatenate([Q[:,0],Q[-1,1:-1],Q[:,-1][::-1]]); n=np.concatenate([N[:,0],N[-1,1:-1],N[:,-1][::-1]]); O.append(edge_tube('tare_vien',e,n,-.35,rad,M['N']))
     def bind(Q,N,rad=.5):
         e=np.concatenate([Q[:,0],Q[-1,1:-1],Q[:,-1][::-1]]); n=np.concatenate([N[:,0],N[-1,1:-1],N[:,-1][::-1]]); O.append(edge_tube('tare_vien',e,n,-.42,rad,M['D'])); O.append(stitches('tare_chi',np.concatenate([Q[2:-3,3],Q[-3,4:-4],Q[2:-3,-4][::-1]])+.05*np.concatenate([N[2:-3,3],N[-3,4:-4],N[2:-3,-4][::-1]]),np.concatenate([N[2:-3,3],N[-3,4:-4],N[2:-3,-4][::-1]]),M['S'],step=.75,ln=.55,r=.07,ang=.5))
-    for sg in(1,-1): Q,N=panel('kodare',15.5*k,16.5*k,22*k,sg*9.4*k,.9,zb0+1.0,M['F']); bind(Q,N)
-    for sc in(0,18.8*k,-18.8*k):
-        Q,N=panel('odare',17.6*k,18.6*k,24*k,sc,2.2 if sc else 2.4,zb0+1.2,M['F'],tilt=.6); bind(Q,N)
-        if sc or not ten:
-            for i in(5,7,16,18,27,29): O.append(stitches('tare_theu',Q[i,5:-5]+N[i,5:-5]*.05,N[i,5:-5],Mt,step=.62,ln=.55,r=.09,ang=.7))
+    def mieng(nm,sc,wf,h,off,top,tilt,mask,mt,lo=0.,n=130,nang=.10):
+        """miếng da đắp: chỉ giữ ô nằm trong mask(x,y), y tính từ mép trên"""
+        q=np.linspace(lo,1,n); rows=[P(sc+np.linspace(-1,1,n)*wf(u)/2,top-u*h,off+tilt*u+nang) for u in q]; Q=np.array(rows); X=np.array([np.linspace(-1,1,n)*wf(u)/2 for u in q]); Yy=(q*h)[:,None]*np.ones(n); cen=np.array([c[0],c[1],0]); fl=(gnormals(Q)*(Q-cen)*[1,1,0]).sum()<0; F=faces(n,n,flip=fl); xm=X.reshape(-1)[F].mean(1); ym=Yy.reshape(-1)[F].mean(1); F=F[mask(xm,ym)]
+        us,inv=np.unique(F,return_inverse=True); O.append(mesh(nm,Q.reshape(-1,3)[us],inv.reshape(F.shape),np.stack([X/6,-Yy/6],-1).reshape(-1,2)[us],mt))
+    def goc(w,h):
+        def f(x,y): dx=w/2-np.abs(x); dy=h-y; a=np.arctan2(dy,dx); rc=2.7*k; return (np.hypot(dx,dy)<(4.3+.75*np.abs(np.sin(a*3)))*k)&((dx>rc)|(dy>rc)|(np.hypot(rc-dx,rc-dy)<rc-.15))
+        return f
+    def may(w,y0):
+        return lambda x,y:(y>y0*k-1.5*k)&(y<y0*k+(.5+2.3*np.abs(np.cos(np.pi*1.5*x/w*2/1.0*.5))**.7)*k)
+    def cuon(sc,wf,h,off,top,tilt,ys):  # dây cuộn ngang trên vạt
+        for y in ys: u=y/h; w=wf(u)*.84; x=np.linspace(-w/2,w/2,46); O.append(tube('dan',P(sc+x,top-y,off+tilt*u+.16),np.interp(np.abs(x),[0,w/2-.5,w/2],[.44,.44,.2])*k,M['DD'],n=8,uvr=1.7))
+    for sg in(1,-1):
+        sc=sg*9.6*k; h=21*k; wf=lambda u:(12.6+3.0*u)*k; Q,N=panel('kodare',wf(0),wf(1),h,sc,.8,zb0+1.0,M['F'],rr=2.4*k); vienda(Q,N,.62); cuon(sc,wf,h,.8,zb0+1.0,0,np.array([3.2,4.5,5.8,7.1,8.4])*k); mieng('goc_da',sc,wf,h,.8,zb0+1.0,0,goc(wf(1),h),M['N'],.6); mieng('may_da',sc,wf,h,.8,zb0+1.0,0,may(wf(.5),11.6),M['N'],.35,)
+    for sc in(0,19.4*k,-19.4*k):
+        h=24*k; wf=lambda u:(14.6+4.4*u)*k; of=2.1 if sc else 2.3; Q,N=panel('odare',wf(0),wf(1),h,sc,of,zb0+1.2,M['F'],rr=2.6*k,tilt=1.3); vienda(Q,N,.72)
+        if sc or not ten: cuon(sc,wf,h,of,zb0+1.2,1.3,np.array([3.0,4.4,5.8,7.2,8.6])*k); mieng('may_da',sc,wf,h,of,zb0+1.2,1.3,may(wf(.5),12.2),M['N'],.35)
+        mieng('goc_da',sc,wf,h,of,zb0+1.2,1.3,goc(wf(1),h),M['N'],.6)
     # đai bụng
-    Q,N=panel('daibung',56*k,56*k,9.2*k,0,2.6,zb1,M['F'],rr=.6,n1=14,n2=110,th=1.2); 
+    Q,N=panel('daibung',56*k,56*k,9.2*k,0,2.6,zb1,M['F'],rr=.6,n1=14,n2=110,th=1.2)
     for i in(0,-1): O.append(edge_tube('dai_vien',Q[i],N[i],-.45,.5,M['D']))
-    for i in(4,9): O.append(stitches('dai_chi',Q[i]+N[i]*.05,N[i],Mt,step=.62,ln=.5,r=.08,ang=.7))
+    for u in(-1,1,-3,3): mieng('dai_da',u*8.2*k,lambda q:15*k,9.2*k,2.6,zb1,0,lambda x,y:np.hypot(x/1.5,(y-4.6*k))<(2.5+.55*np.cos(4*np.arctan2(y-4.6*k,x/1.5)))*k,M['D'],nang=.12)
+    s_=np.arange(-27*k,27*k,.75*k); zz=P(s_,zb0+.55*k+.32*k*np.where(np.arange(len(s_))%2,1,-1),2.95); O.append(tube('kim_do',np.repeat(zz,2,0)[1:-1]+0,.085,M['R'],n=6))
     for sg in(1,-1):
         s=np.linspace(27*k,Rm*1.12*np.pi,40)*sg; C=P(s,zb0+4.5*k,2.0); up=nrmz((C-np.array([c[0],c[1],0]))*[1,1,0]); O.append(sweep('tare_himo',C,[(.15,1.2),(.2,0),(.15,-1.2),(-.15,-1.2),(-.15,1.2)],M['L'],up=up))
     if ten:
-        T=ten_theu(); Mz=mat('zekken_'+name,tex=T,ntex='/home/user/k/tex/da_cham_n.png',rough=.75); wz,hz=17.0*k,23.5*k; uf=lambda X,Y:np.stack([.5+X/wz,1-Y/hz],-1); OO=O; O=[]; Q,N=panel('zekken',wz,wz,hz,0,3.6,zb0+2.2*k,Mz,rr=.25,uvf=uf,th=.3,tilt=.6); O.append(stitches('zk_chi',np.concatenate([Q[1:-1,1],Q[1:-1,-2][::-1]])+0,np.concatenate([N[1:-1,1],N[1:-1,-2][::-1]]),mat('chi_trang',color=(.7,.68,.6),rough=.8),step=.6,ln=.4,r=.05)); return join(name,OO),join('zekken',O)
+        T=ten_theu(); Mz=mat('zekken_'+name,tex=T,ntex='/home/user/k/tex/da_cham_n.png',rough=.75); wz,hz=14.8*k,25.5*k; uf=lambda X,Y:np.stack([.5+X/wz,1-Y/hz],-1); OO=O; O=[]; Q,N=panel('zekken',wz,wz,hz,0,3.4,zb0+2.2*k,Mz,rr=.25,uvf=uf,th=.3,tilt=1.4); O.append(stitches('zk_chi',np.concatenate([Q[1:-1,1],Q[1:-1,-2][::-1]])+0,np.concatenate([N[1:-1,1],N[1:-1,-2][::-1]]),mat('chi_trang',color=(.7,.68,.6),rough=.8),step=.6,ln=.4,r=.05)); return join(name,OO),join('zekken',O)
     return join(name,O)
 def ten_theu(tren='NHẬT KÝ KENDO',giua='KENSHI',p='/home/user/k/tex/zekken_mau_c.jpg'):
     from PIL import Image,ImageDraw,ImageFont
@@ -93,14 +111,20 @@ def kote(r,name='kote',mau=None):
         ax=nrmz(E-W); L=np.linalg.norm(E-W); B=nrmz(np.cross(ax,h)); A2=np.cross(B,ax)
         def ring(d,ra,rb,n=64,sh=0): 
             a=np.linspace(0,2*np.pi,n+1)[:-1]; return W+ax*d+(B[None]*np.cos(a)[:,None]*ra+A2[None]*np.sin(a)[:,None]*rb)+p*sh
-        for d,rt,m_ in((-1.0,1.0,Dk),(.9,1.05,M['F']),(2.8,1.0,Dk)): O.append(tube('namako',ring(d*kk,4.2*kk,4.4*kk),rt*kk,m_,n=12,closed=True))
+        for d,rt,R_,m_ in((-4.0,1.75,3.5,Dk),(-1.9,1.55,3.75,Dk),(-.1,1.35,3.6,Dk)): O.append(tube('namako',ring(d*kk,R_*kk*.98,R_*kk*1.08),rt*kk,m_,n=14,closed=True))
+        dv=np.linspace(.6,4.4,16); Rv=np.interp(dv,[.6,1.6,2.6,3.6,4.4],[4.7,4.35,4.1,4.45,4.9]); a_=np.linspace(0,2*np.pi,97); 
+        Qv=np.array([W+ax*(x*kk)+(B[None]*np.cos(a_)[:,None]+A2[None]*np.sin(a_)[:,None]*1.06)*((Rq+.16*np.sin(a_*22)*math.exp(-((x-2.3)/1.2)**2))*kk)[:,None] for x,Rq in zip(dv,Rv)]); fl=((gnormals(Qv)*(Qv-(W+ax*2.5))).sum())<0; O.append(sheet('kegasane',Qv,.35,Dk,M['L'],flip=fl)); Nv=gnormals(Qv)*(-1 if fl else 1)
+        jv=int(np.argmin((Qv[8]-W)@p)); 
+        for u in(-18,-11,-4,4,11,18):
+            jj=(jv+u)%96; cc_=Qv[3:13,jj]+Nv[3:13,jj]*.22
+            for e_ in(-.17,.17): O.append(tube('kagari',cc_+np.cross(ax,Nv[8,jj])*e_,.20*kk,M['DD'],n=7,uvr=1.7))
         # ống tsutsu
-        Lt=17.5*k; d=np.linspace(3.4*kk,3.4*kk+Lt,34); ra=np.interp(d,[d[0],d[8],d[-1]],[5.0,5.9,7.0])*kk; rb=ra*1.05; Q=np.array([np.concatenate([ring(x,u,v_),ring(x,u,v_)[:1]]) for x,u,v_ in zip(d,ra,rb)]); cx=W+ax*d.mean(); fl=((gnormals(Q)*(Q-cx)).sum())<0; O.append(sheet('tsutsu',Q,.95,M['F'],M['L'],flip=fl)); N=gnormals(Q)*(-1 if fl else 1)
-        O.append(edge_tube('tsutsu_vien',Q[-1,:-1],N[-1,:-1],-.45,.6,M['D'],True)); O.append(stitches('tsutsu_chi',Q[-4]+N[-4]*.05,N[-4],M['S'],step=.75,ln=.55,r=.07,ang=.5))
-        for i in(10,12): O.append(stitches('tsutsu_kz',Q[i]+N[i]*.05,N[i],M['S'],step=.62,ln=.5,r=.08,ang=.6))
+        Lt=17.5*k; d=np.linspace(4.2*kk,4.2*kk+Lt,36); ra=np.interp(d,[d[0],d[6],d[-1]],[4.9,5.3,6.3])*kk; rb=ra*1.06; Q=np.array([np.concatenate([ring(x,u,v_),ring(x,u,v_)[:1]]) for x,u,v_ in zip(d,ra,rb)]); cx=W+ax*d.mean(); vat=nrmz(Q[-1]-(W+ax*d[-1]))@p; Q+=ax*((-vat)*1.9*k*np.linspace(0,1,36)[:,None]**1.5)[...,None]
+        fl=((gnormals(Q)*(Q-cx)).sum())<0; O.append(sheet('tsutsu',Q,.95,M['F'],M['L'],flip=fl)); N=gnormals(Q)*(-1 if fl else 1)
+        O.append(edge_tube('tsutsu_vien',Q[-1,:-1],N[-1,:-1],-.45,.55,M['D'],True)); O.append(stitches('tsutsu_chi',Q[-4]+N[-4]*.05,N[-4],M['S'],step=.75,ln=.55,r=.07,ang=.5))
         # dây phía lòng tay
         j=int(np.argmax((Q[17]-cx)@p)); zz=[]
-        for i,ii in enumerate(range(2,31,4)): jj=(j+(2 if i%2 else -2))%64; zz.append(Q[ii,jj]+N[ii,jj]*.3)
+        for i,ii in enumerate(range(4,33,4)): jj=(j+(2 if i%2 else -2))%64; zz.append(Q[ii,jj]+N[ii,jj]*.3)
         O.append(tube('kote_himo',spline(zz,70),.26,M['C'],n=8,uvr=1.2))
         res.append(join(name+'_'+sd,O))
     return res

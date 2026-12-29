@@ -137,6 +137,12 @@ export async function taiKho({ THREE, GLTFLoader, MeshoptDecoder, goc = "./", ng
         const g = new THREE.PlaneGeometry(0.045, 0.34, 1, 8); g.translate(0, -0.17, 0);
         this.dai = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: ribbon, roughness: 0.8, side: THREE.DoubleSide })); this.dai.castShadow = true; this.group.add(this.dai);
       }
+      // vệt kiếm mờ, giống Figure
+      this.hist = []; this.trailN = 14; const n = this.trailN, tg = this.trailGeo = new THREE.BufferGeometry(), ti = [];
+      tg.setAttribute("position", new THREE.BufferAttribute(new Float32Array(n * 6), 3)); tg.setAttribute("color", new THREE.BufferAttribute(new Float32Array(n * 8), 4));
+      for (let i = 0; i < n - 1; i++) ti.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
+      tg.setIndex(ti);
+      this.trail = new THREE.Mesh(tg, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide })); this.trail.frustumCulled = false; scene.add(this.trail);
       const macDinh = Object.fromEntries(kho.mac_dinh.map((id) => [mon[id].loai, id]));
       for (const l of LOAI) this.mac(l, l in boDo ? boDo[l] : macDinh[l] ?? null);
     }
@@ -245,7 +251,15 @@ export async function taiKho({ THREE, GLTFLoader, MeshoptDecoder, goc = "./", ng
       if (daKeo < 0.06) { keo.clampLength(0, 0.03); daKeo += keo.length(); this.T[goc_].add(keo); } else truot += this.lech; // hết tầm người thì thu kiếm về
       }
       for (const n of this.m.thuTu) { const b = this.xuong[n]; b.position.copy(this.T[n]); b.quaternion.copy(this.R[n]).multiply(H[n].q); }
-      if (this.dai) { this.dai.position.copy(this.T.spine_02).addScaledVector(fwd, -0.175); this.dai.quaternion.setFromAxisAngle(Y, Math.atan2(-fwd.x, -fwd.z)); }
+      this.hist.unshift([v[J.Tip].clone(), new V().lerpVectors(v[J.Tsuba], v[J.Tip], 0.62), cutting ? 1 : 0]);
+      if (this.hist.length > this.trailN) this.hist.pop();
+      const vp = this.trailGeo.attributes.position, vc = this.trailGeo.attributes.color;
+      for (let i = 0; i < this.trailN; i++) {
+        const e = this.hist[Math.min(i, this.hist.length - 1)], a = e[2] * 0.26 * (1 - i / (this.trailN - 1));
+        vp.setXYZ(i * 2, e[0].x, e[0].y, e[0].z); vp.setXYZ(i * 2 + 1, e[1].x, e[1].y, e[1].z); vc.setXYZW(i * 2, 1, 0.95, 0.85, a); vc.setXYZW(i * 2 + 1, 1, 0.95, 0.85, a * 0.15);
+      }
+      vp.needsUpdate = vc.needsUpdate = true;
+      if (this.dai) { this.dai.position.copy(this.T.spine_02).addScaledVector(fwd, -0.135); this.dai.quaternion.setFromAxisAngle(Y, Math.atan2(-fwd.x, -fwd.z)); }
       // góc nhìn thứ nhất: giấu đầu
       if (this.nhin !== firstPerson) { this.nhin = firstPerson; for (const o of this.luoi) if (["men", "tenugui", "toc", "mat", "mi", "long_may", "rang"].includes(o.userData.ten)) o.layers.set(firstPerson ? 1 : 0); }
     }

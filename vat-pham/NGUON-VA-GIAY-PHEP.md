@@ -8,7 +8,8 @@
 | Tóc, mắt, lông mày, mi, răng, quần áo lót | MakeHuman system assets, lấy qua repo kblood/CharacterCreator | CC0 theo LICENSE-NOTES của repo đó |
 | `anh-that/men.webp` | Pacifier, Wikimedia Commons, `Men (kendo).jpg` | CC BY-SA 3.0, đã thu nhỏ |
 | `anh-that/shinai.webp` | Pacifier, Wikimedia Commons, `Shinai.jpg` | CC BY-SA 3.0, đã thu nhỏ |
-| `anh-that/bogu.webp` | Didier Dincher, Wikimedia Commons, `Bogu do - kendo.jpg` | CC BY-SA 3.0, chụp lại từ trang, giữ nguyên khung |
+| `anh-that/do.webp`, `anh-that/tare.webp` | Pacifier, Wikimedia Commons, `Do kendo.jpg`, `Tare.jpg` | CC BY-SA 3.0, đã thu nhỏ |
+| `anh-that/kote.webp` | Eistreter, Wikimedia Commons, `Kote comparison.jpg` | CC0 |
 | `xem.js` có kèm three.js 0.188 | three.js authors | MIT |
 
 Giấy phép CC BY-SA 3.0: https://creativecommons.org/licenses/by-sa/3.0/

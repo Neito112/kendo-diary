@@ -28,17 +28,17 @@ figs[0].mac("men", "men_4mm");   // null là cởi ra
 
 Cần biết khi gắn:
 
-- `Figure` tự vẽ vệt kiếm; `KiemSi` thì chưa, giữ phần vệt kiếm ở nơi gọi.
 - Vật liệu phản chiếu cần `scene.environment`, nếu không sơn dou và nan men sẽ tối.
 - Góc nhìn thứ nhất chuyển đầu và men sang lớp vẽ 1, nên bóng đổ của đầu cũng theo lớp đó.
 - Lõi đặt tsuba cách đầu chuôi 30 cm, tay phải 24 cm. Chuôi thật dài khoảng 37 cm. `KiemSi` lùi kiếm 6 cm để hai tay nắm đúng chỗ; sửa số này trong lõi thì đặt `LUI` về 0.
-- Mỗi người mặc đủ bộ khoảng 124 nghìn tam giác.
+- Mỗi người mặc đủ bộ khoảng 166 nghìn tam giác.
 
 Số đã đo trên 15 động tác, bản mặc định: tay nam lệch chuôi không quá 0,3 cm, chân không quá 0,5 cm. Nữ tay không quá 0,6 cm; ở đòn men chân sau hụt tới 6 cm và kiếm lùi thêm tới 7 cm vì sải tay ngắn hơn khung của lõi.
 
 ## Chưa đạt hoặc chưa kiểm
 
 - Khuôn mặt và tóc là MakeHuman, đứng gần còn giống tượng. Tóc là khối, chưa có sợi rời.
+- Tay giơ cao thì vải nách và tay áo còn bị kéo méo. Nếp hakama còn mềm, gấu loe hơn đồ thật. Ngón cái của kote còn to. Dây dou sau lưng còn chìm vào áo.
 - Vải đi theo xương, chưa bay theo gió hay đà.
 - Đồ khác tên trong cùng loại (trừ shinai) dùng chung khuôn, xem `ghi_chu` của từng món.
 - Hướng đường chần trên men và phần lớn chi tiết may chưa được người chơi kendo xác nhận.

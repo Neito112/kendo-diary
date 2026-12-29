@@ -43,8 +43,8 @@ def keikogi(r,tint=None,name='keikogi',tx='sashiko'):
     # mép vạt trái đè phải
     # tay áo
     for sd,sg in(('l',1),('r',-1)):
-        S,E,H=P.T['upperarm_'+sd],P.T['lowerarm_'+sd],P.T['hand_'+sd]; ua=nrmz(E-S); st=S-ua*1.0*k+np.array([-sg*5.5*k,1.0,.6*k]); C=spline([st,S+ua*6*k,E-ua*4*k+[0,0,-.4],E+(H-E)*.22,E+(H-E)*.52],44); t,_,_=frames(C); dn=np.array([0,0,-1.]); dn=nrmz(dn-(t@dn)[:,None]*t); dn=nrmz(g1(dn,4,axis=0)); b=np.cross(t,dn)
-        a=np.linspace(0,2*np.pi,49); q=np.linspace(0,1,44); up=np.interp(q,[0,.25,.6,1],[6.0,6.3,5.6,6.0])*k; lo=np.interp(q,[0,.2,.6,1],[10.5,11.0,10.5,10.5])*k; wd=np.interp(q,[0,.25,.6,1],[7.4,7.2,6.8,7.4])*k
+        S,E,H=P.T['upperarm_'+sd],P.T['lowerarm_'+sd],P.T['hand_'+sd]; ua=nrmz(E-S); st=S-ua*1.0*k+np.array([-sg*5.5*k,1.0,.6*k]); C=spline([st,S+ua*6*k,E-ua*4*k+[0,0,-.4],E+(H-E)*.22,E+(H-E)*.50],44); t,_,_=frames(C); dn=np.array([0,0,-1.]); dn=nrmz(dn-(t@dn)[:,None]*t); dn=nrmz(g1(dn,4,axis=0)); b=np.cross(t,dn)
+        a=np.linspace(0,2*np.pi,49); q=np.linspace(0,1,44); up=np.interp(q,[0,.25,.6,1],[6.0,6.3,5.6,6.0])*k; lo=np.interp(q,[0,.2,.6,1],[10.5,11.8,12.8,13.6])*k; wd=np.interp(q,[0,.25,.6,1],[7.4,7.3,7.6,8.6])*k
         c,s_=np.cos(a),np.sin(a); hh=np.where(c>0,lo[:,None],up[:,None])*c; T=C[:,None]+dn[:,None]*hh[...,None]+b[:,None]*(wd[:,None]*s_)[...,None]
         o=mesh('ao_tay_'+sd,T.reshape(-1,3),faces(44,49),(guv(T,4)).reshape(-1,2),M1); weldseam(o); O.append(('tay_'+sd,o))
     return O

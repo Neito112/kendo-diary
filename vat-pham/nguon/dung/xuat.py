@@ -32,7 +32,7 @@ for g,o in H:
         sd=g[-1]; q=np.clip((zt+2*k-V[:,2])/(26*k),0,1); q=q*q*(3-2*q); kn=P.T['calf_'+sd][2]; c=np.clip((kn+8*k-V[:,2])/(26*k),0,1)*.62; w[:,ix['pelvis']]=1-q; w[:,ix['thigh_'+sd]]=q*(1-c); w[:,ix['calf_'+sd]]=q*c
     W.append(w)
 items['hakama']=pack('hakama',[o for _,o in H],W)
-o=do_(r); w=rigid(o,'spine_02'); V=getco(o); cyt=r['Gao'].reshape(-1,3)[:,1].mean(); q=np.clip((V[:,1]-cyt+7*k)/(9*k),0,1)[:,None]; q=q*q*(3-2*q); w=w*(1-q)+near(V,notarm&(wsum(r,TOR+('upperarm_l','upperarm_r'))>.8),40,3.)*q; items['do']=(o,w)
+o=do_(r); w=rigid(o,'spine_02'); V=getco(o); cyt=r['Gao'].reshape(-1,3)[:,1].mean(); q=np.clip((V[:,1]-cyt+7*k)/(9*k),0,1)[:,None]; q=q*q*(3-2*q); dm=np.zeros(len(V)); mid={i for i,m in enumerate(o.data.materials) if m.name.split('.')[0]=='day'}; [dm.__setitem__(list(p.vertices),1) for p in o.data.polygons if p.material_index in mid]; q=q*dm[:,None]; w=w*(1-q)+near(V,notarm&(wsum(r,TOR+('upperarm_l','upperarm_r'))>.8),40,3.)*q; items['do']=(o,w)
 t,z=tare(r)
 for n,o in(('tare',t),('zekken',z)):
     V=getco(o); w=Z(len(V)); q=np.clip((r['do']['z0']-9*k-V[:,2])/(26*k),0,1)*.5; l=1/(1+np.exp(-V[:,0]/(4*k))); w[:,ix['pelvis']]=1-q; w[:,ix['thigh_l']]=q*l; w[:,ix['thigh_r']]=q*(1-l); items[n]=(o,w)
@@ -42,7 +42,7 @@ V=getco(va); w=Z(len(V)); q=np.clip((P.T['pelvis'][2]+4*k-V[:,2])/(28*k),0,1)*.6
 o=men(r); w=rigid(o,'head'); items['men']=(o,w)
 o=tenugui(r); items['tenugui']=(o,rigid(o,'head'))
 MATST=('chi','chi_da','chi_tare_tare')
-TRI=dict(keikogi=15000,hakama=17000,do=9000,tare=11000,zekken=5000,kote_l=6500,kote_r=6500,men=24000,tenugui=4500,vat_ao=5000)
+TRI=dict(keikogi=18000,hakama=22000,do=15000,tare=20000,zekken=5000,kote_l=11000,kote_r=11000,men=30000,tenugui=4500,vat_ao=5000)
 def tris(o): return sum(len(p.vertices)-2 for p in o.data.polygons)
 def bake(objs_all,o,sm=24):
     for x in objs_all: x.hide_render=x is not o

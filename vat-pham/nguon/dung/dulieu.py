@@ -1,6 +1,7 @@
 import json
 C=json.load(open('chat-lieu.json')); B='/home/claude/kendo-diary/vat-pham/'
 C['o_chat_lieu'].update(chi_da='da_trang',chi_trang='da_trang'); del_=C.pop('mon')
+V_=C['chat_lieu']; V_.update(da_nhat=dict(c='da_trang',n='da_trang',r='da_trang',t=[.036,.044,.082]),day_den=dict(c='day',n='day',r='day',t=[.25,.25,.28]),kim_trang=dict(t=[.55,.53,.47],h=.7),kim_do=dict(t=[.42,.014,.012],h=.6)); [V_[m].update(h=.36) for m in('mune_kumo','mune_trang','mune_do')]; C['o_chat_lieu'].update({x:x for x in('da_nhat','day_den','kim_trang','kim_do')})
 json.dump(C,open(B+'chat-lieu.json','w'),ensure_ascii=False,separators=(',',':'))
 N={'luat':'Bảng quy cách shinai và bogu của FIK, bản 2023-07-26, đăng ở kendo.or.jp','dang':'So sánh dáng shinai của bushizo.com và shikibu-tachibana.jp','men':'Hướng dẫn chọn men của bushizo.com','quan':'Cấu tạo thường thấy của đồ kendo, chưa đối chiếu từng chi tiết với một món thật'}
 L='Luật thi đấu cho người lớn, đánh một kiếm: dài không quá 120 cm; nặng từ 510 g với nam và 440 g với nữ, không tính tsuba.'
@@ -32,7 +33,7 @@ for id,t,x in(('khan_song','Khăn sóng seigaiha','Vải bông in hoa văn sóng
 m('zekken_ten','zekken','Zekken tên bạn','垂ネーム',['Túi tên bọc vạt giữa của tare, ghi nơi tập ở trên và họ tên ở dưới.'],['quan'],'Chữ hiện là mẫu, thay được theo tên người chơi.')
 P=lambda t,a,n:dict(tep='anh-that/'+t,tac_gia=a,giay_phep='CC BY-SA 3.0',nguon='Wikimedia Commons, '+n)
 AT=dict(shinai_dobari=P('shinai.webp','Pacifier','Shinai.jpg'))
-for x in('do_kuro','kote_cham','tare_6mm'): AT[x]=P('bogu.webp','Didier Dincher','Bogu do - kendo.jpg')
+AT.update(do_kuro=P('do.webp','Pacifier','Do kendo.jpg'),tare_6mm=P('tare.webp','Pacifier','Tare.jpg'),kote_cham=dict(P('kote.webp','Eistreter','Kote comparison.jpg'),giay_phep='CC0'))
 for d in I: d['anh_that']=AT.get(d['id'],d['anh_that'])
 macdinh=['shinai_thuong','men_6mm','do_kuro','kote_cham','tare_6mm','zekken_ten','keikogi_sashiko','hakama_cham','khan_song']
 for d in I:
