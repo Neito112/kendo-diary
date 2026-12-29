@@ -1,0 +1,28 @@
+name: Kiểm thử
+on:
+  push:
+    paths: ["Source/KendoCore/**", "tests/**", "web/**", ".github/workflows/**"]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  loi:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S tests -B build
+      - run: cmake --build build --config Release
+      - run: ctest --test-dir build -C Release --output-on-failure
+  trinh-duyet:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: sudo apt-get update && sudo apt-get install -y clang lld
+      - run: npm ci && npm run build && npm test
+        working-directory: web

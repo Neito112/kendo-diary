@@ -1,0 +1,179 @@
+// Cửa nối lõi trận đấu với trình duyệt. Không chứa luật chơi nào.
+#include "kendo/Ai.h"
+#include "kendo/Match.h"
+
+using namespace kendo;
+
+#define KD_EXPORT(name) extern "C" __attribute__((export_name(#name))) auto name
+
+extern "C" void* memcpy(void* d, const void* s, unsigned long n) {
+  auto* a = static_cast<unsigned char*>(d);
+  const auto* b = static_cast<const unsigned char*>(s);
+  while (n--) *a++ = *b++;
+  return d;
+}
+extern "C" void* memset(void* d, int v, unsigned long n) {
+  auto* a = static_cast<unsigned char*>(d);
+  while (n--) *a++ = static_cast<unsigned char>(v);
+  return d;
+}
+
+static Match gMatch;
+static Ai gAi[2];
+static Camera gCam;
+static bool gAuto = false;
+static Input gIn;
+static unsigned int gHeld = 0;
+static float gAcc = 0.0f;
+static V3 gPrev[2][kJointCount], gNow[2][kJointCount];
+static float gPose[2 * kJointCount * 3];
+static float gState[80];
+static int gEvent[4];
+
+static void Snap() {
+  for (int i = 0; i < 2; ++i) SolveSkeleton(gMatch.f[i], gNow[i]);
+}
+
+// mode: 0 đấu, 1 tập đỡ, 2 tập đòn, 3 xem máy đấu máy
+KD_EXPORT(kd_start)(int mode, int rank, int rank2, int seed, int nitou) -> void {
+  gAuto = mode == 3;
+  gAi[1].mode = mode == 1 ? AiMode::Feeder : (mode == 2 ? AiMode::Dummy : AiMode::Duel);
+  gAi[1].rank = rank;
+  gAi[0].mode = AiMode::Duel;
+  gAi[0].rank = rank2;
+  gAi[0].Reset(static_cast<unsigned int>(seed));
+  gAi[1].Reset(static_cast<unsigned int>(seed) * 7u + 3u);
+  gMatch.f[0].footEarly = gAuto ? gAi[0].FootEarly() : 0.0f;
+  gMatch.f[1].footEarly = gAi[1].FootEarly();
+  gMatch.f[1].stance = nitou != 0 ? Stance::Nitou : Stance::Chudan;
+  gMatch.Reset(mode == 1 || mode == 2);
+  gIn = Input();
+  gHeld = 0;
+  gAcc = 0.0f;
+  gCam.started = false;
+  Snap();
+  for (int i = 0; i < 2; ++i)
+    for (int k = 0; k < kJointCount; ++k) gPrev[i][k] = gNow[i][k];
+}
+KD_EXPORT(kd_key)(int key, int down) -> void {
+  const unsigned int k = static_cast<unsigned int>(key);
+  if (down != 0) {
+    if ((gHeld & k) == 0u) gIn.pressed |= k;
+    gHeld |= k;
+  } else {
+    if ((gHeld & k) != 0u) gIn.released |= k;
+    gHeld &= ~k;
+  }
+}
+KD_EXPORT(kd_mouse)(float dx, float dy) -> void {
+  gIn.dx += dx;
+  gIn.dy += dy;
+}
+KD_EXPORT(kd_step)(float dt) -> void {
+  gAcc += MinF(dt, 0.1f);
+  while (gAcc >= Match::kDt) {
+    gAcc -= Match::kDt;
+    gIn.held = gHeld;
+    const Input b = gAi[1].Think(gMatch, 1);
+    const Input a = gAuto ? gAi[0].Think(gMatch, 0) : gIn;
+    gMatch.Tick(a, b);
+    gIn = Input();
+    for (int i = 0; i < 2; ++i)
+      for (int k = 0; k < kJointCount; ++k) gPrev[i][k] = gNow[i][k];
+    Snap();
+    UpdateCamera(gCam, gMatch, 0, Match::kDt);
+  }
+}
+KD_EXPORT(kd_pose)() -> float* {
+  const float a = gAcc / Match::kDt;
+  float* o = gPose;
+  for (int i = 0; i < 2; ++i) {
+    for (int k = 0; k < kJointCount; ++k) {
+      const bool jump = Len(gNow[i][k] - gPrev[i][k]) > 0.6f;
+      const V3 p = jump ? gNow[i][k] : LerpV(gPrev[i][k], gNow[i][k], a);
+      *o++ = p.x;
+      *o++ = p.y;
+      *o++ = p.z;
+    }
+  }
+  return gPose;
+}
+KD_EXPORT(kd_state)() -> float* {
+  float* o = gState;
+  const auto put = [&o](float v) { *o++ = v; };
+  put(static_cast<float>(gMatch.phase));
+  put(gMatch.phaseT);
+  put(gMatch.clock);
+  put(static_cast<float>(gMatch.winner));
+  put(gMatch.Distance());
+  put(gCam.pos.x); put(gCam.pos.y); put(gCam.pos.z);
+  put(gCam.look.x); put(gCam.look.y); put(gCam.look.z);
+  put(gCam.fov);
+  for (int i = 0; i < 2; ++i) {
+    o = gState + 12 + i * 24;
+    const Fighter& f = gMatch.f[i];
+    put(static_cast<float>(f.act));
+    put(f.actT);
+    put(f.sta);
+    put(f.exhausted ? 1.0f : 0.0f);
+    put(f.ring.x); put(f.ring.y);
+    put(static_cast<float>(f.strike.line));
+    put(f.strike.contact);
+    put(f.strike.dir.x); put(f.strike.dir.y);
+    put(static_cast<float>(f.guard));
+    put(f.guardRise);
+    put(f.lockFlash);
+    put(static_cast<float>(f.ippon));
+    put(static_cast<float>(f.hansoku));
+    put(static_cast<float>(f.step.kind));
+    put(f.strike.counter ? 1.0f : 0.0f);
+    put(f.strike.resolved ? 1.0f : 0.0f);
+    put(f.pos.x); put(f.pos.z);
+  }
+  return gState;
+}
+KD_EXPORT(kd_event)() -> int* {
+  Event e;
+  if (!gMatch.PollEvent(e)) return nullptr;
+  gEvent[0] = static_cast<int>(e.type);
+  gEvent[1] = e.who;
+  gEvent[2] = e.a;
+  gEvent[3] = e.b;
+  return gEvent;
+}
+// Bản chấm của đòn gần nhất: đường kiếm, kỹ thuật, cờ, kết quả, chạm ở đâu, đặc biệt
+KD_EXPORT(kd_judge)(int who) -> float* {
+  static float r[7];
+  const JudgeReport& j = gMatch.last[who];
+  r[0] = static_cast<float>(j.line);
+  r[1] = static_cast<float>(j.technique);
+  r[2] = static_cast<float>(j.flags);
+  r[3] = static_cast<float>(j.result);
+  r[4] = j.bladeAt;
+  r[5] = static_cast<float>(j.special);
+  r[6] = j.age;
+  return r;
+}
+KD_EXPORT(kd_camera)(float side, float zoom, int first) -> void {
+  gCam.sideGoal = side;
+  gCam.zoom = zoom;
+  gCam.first = first != 0;
+}
+KD_EXPORT(kd_tune_count)() -> int {
+  int n = 0;
+  TuningTable(n);
+  return n;
+}
+KD_EXPORT(kd_tune_key)(int i) -> const char* { int n; return TuningTable(n)[i].key; }
+KD_EXPORT(kd_tune_label)(int i) -> const char* { int n; return TuningTable(n)[i].label; }
+KD_EXPORT(kd_tune_lo)(int i) -> float { int n; return TuningTable(n)[i].lo; }
+KD_EXPORT(kd_tune_hi)(int i) -> float { int n; return TuningTable(n)[i].hi; }
+KD_EXPORT(kd_tune_get)(int i) -> float { int n; return gMatch.tune.*(TuningTable(n)[i].field); }
+KD_EXPORT(kd_tune_set)(int i, float v) -> void { int n; gMatch.tune.*(TuningTable(n)[i].field) = v; }
+KD_EXPORT(kd_match_seconds)(float s) -> void { gMatch.tune.matchSeconds = s; }
+KD_EXPORT(kd_line_name)(int l) -> const char* { return LineName(static_cast<Line>(l), gMatch.tune.swapDou > 0.5f); }
+KD_EXPORT(kd_counter_name)(int i) -> const char* { return CounterName(i); }
+KD_EXPORT(kd_counter_index)(int guard, int right) -> int { return CounterIndex(static_cast<Line>(guard), right != 0); }
+KD_EXPORT(kd_rank_name)(int r) -> const char* { return RankName(r); }
+KD_EXPORT(kd_drag_x)(int l) -> float { return DragFromLine(static_cast<Line>(l), gMatch.tune.swapDou > 0.5f).x; }
+KD_EXPORT(kd_drag_y)(int l) -> float { return DragFromLine(static_cast<Line>(l), gMatch.tune.swapDou > 0.5f).y; }

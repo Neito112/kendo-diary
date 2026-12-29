@@ -1,0 +1,96 @@
+#pragma once
+#include "kendo/Fighter.h"
+
+namespace kendo {
+
+enum class Phase : unsigned char { Ready, Fight, Encho, Yame, Over };
+
+enum class Ev : unsigned char {
+  None, Hajime, Yame, SemeOn, Strike, Change, Feint, Clash, Perfect, Hit, Whiff, Stamp, StepSmall, Dodge,
+  Locked, Exhausted, Harai, CounterGo, Judge, Ippon, Hansoku, Encho, Over, GuardUp, GuardMiss, Count
+};
+
+struct Event {
+  Ev type = Ev::None;
+  int who = 0;
+  int a = 0;
+  int b = 0;
+};
+
+struct JudgeReport {
+  bool valid = false;
+  int who = 0;
+  Line line = Line::None;
+  int technique = 0;
+  unsigned int flags = 0;
+  Result result = Result::Pending;
+  float bladeAt = 0.0f;
+  float footOff = 0.0f;
+  float age = 99.0f;
+  int special = 0;  // 1 debana, 2 hikibana, 3 nuki, 4 hiki
+};
+
+class KENDOCORE_API Match {
+ public:
+  static constexpr float kDt = 1.0f / 120.0f;
+
+  Tuning tune;
+  Fighter f[2];
+  Phase phase = Phase::Ready;
+  float phaseT = 0.0f;
+  float clock = 180.0f;
+  int winner = -1;
+  bool practice = false;  // tập: không tính giờ, không kết thúc trận
+  JudgeReport last[2];
+
+  void Reset(bool practiceMode);
+  void Tick(const Input& a, const Input& b);
+  bool PollEvent(Event& out);
+  float Distance() const { return DistXZ(f[0].pos, f[1].pos); }
+  bool Live() const { return phase == Phase::Fight || phase == Phase::Encho; }
+  bool WideKote(int who) const { return f[1 - who].stance != Stance::Chudan; }
+
+ private:
+  static constexpr int kMaxEvents = 96;
+  Event events_[kMaxEvents];
+  int evHead_ = 0, evCount_ = 0;
+  Rng rng_;
+
+  void Push(Ev type, int who, int a = 0, int b = 0);
+  void Place();
+  void SetAct(int i, Act act);
+  void HandleFeet(int i, const Input& in);
+  void HandleMouse(int i, const Input& in);
+  void StartStep(int i, StepKind kind, V3 delta, float dur, float rest);
+  void StartStrike(int i, Line line, V2 dir, Move move);
+  void StartCounter(int i, bool right);
+  void StartGuard(int i, Line line);
+  void PlanFumikomi(int i);
+  void UpdateAct(int i, const Input& in);
+  void UpdateBody(int i);
+  void UpdatePose(int i);
+  void ResolveContact(int i);
+  void Judge(int i);
+  void Report(int i);
+  void Separate();
+  void CheckCourt();
+  void GiveIppon(int i);
+  void EndMatch(int who);
+  Move HeldMove(int i, const Input& in) const;
+  V3 MoveVector(const Fighter& me, Move m) const;
+};
+
+// Máy quay chếch bên: thấy trọn hai shinai. Đổi bên, thu phóng, hoặc góc nhìn thứ nhất.
+struct Camera {
+  V3 pos, look;
+  float fov = 58.0f;  // góc mở dọc, độ
+  float yaw = 0.0f;
+  float side = 1.0f;
+  float sideGoal = 1.0f;
+  float zoom = 1.0f;
+  bool first = false;
+  bool started = false;
+};
+KENDOCORE_API void UpdateCamera(Camera& cam, const Match& m, int viewer, float dt);
+
+}  // namespace kendo

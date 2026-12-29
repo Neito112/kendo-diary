@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Nhật ký Kendo: bản chơi thử điều khiển</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#17110c;--paper:#efe6d3;--paper-dim:#efe6d3b8;--steel:#c9ccd0;--red:#c5352b;--gold:#e6bf6a;--serif:"Palatino Linotype","Book Antiqua",Palatino,"Noto Serif",serif;--sans:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--ink);color:var(--paper);font:16px/1.5 var(--sans);overflow:hidden}
+[hidden]{display:none!important}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block}
+body.locked{cursor:none}
+#loading{position:fixed;inset:0;display:grid;place-items:center;background:var(--ink);font-family:var(--serif);font-size:20px}
+.shade{position:fixed;inset:0;background:linear-gradient(90deg,#120c07f2 0%,#120c07d9 38%,#120c0740 72%,#120c0720 100%);overflow:auto}
+.sheet{width:min(680px,100%);min-height:100%;padding:clamp(24px,5vh,56px) clamp(20px,4vw,64px);display:flex;flex-direction:column;gap:22px}
+h1{font:400 clamp(38px,5.2vw,64px)/1.05 var(--serif);margin:0;letter-spacing:-.01em;text-wrap:balance}
+h2{font:400 22px/1.2 var(--serif);margin:0}
+.lead{margin:0;max-width:52ch;color:var(--paper-dim)}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{font:inherit;color:inherit;cursor:pointer}
+.mode{text-align:left;padding:14px 16px;border:1px solid #efe6d333;border-radius:3px;background:#2a1e14b3;transition:background .15s,border-color .15s}
+.mode b{display:block;font:400 21px/1.25 var(--serif)}
+.mode span{font-size:14px;color:var(--paper-dim)}
+.mode:hover,.mode:focus-visible{background:#46301fd9;border-color:var(--gold)}
+.mode.main{grid-column:1/-1;background:linear-gradient(180deg,#8f2720,#6e1c17);border-color:#d8685c66}
+.mode.main:hover,.mode.main:focus-visible{background:linear-gradient(180deg,#a53028,#7d211b)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.opts{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;font-size:15px}
+.opts label{display:flex;gap:8px;align-items:center}
+select{font:inherit;color:var(--paper);background:#2a1e14;border:1px solid #efe6d344;border-radius:3px;padding:5px 8px}
+input[type=checkbox]{accent-color:var(--red);width:17px;height:17px}
+details{border-top:1px solid #efe6d326;padding-top:12px}
+summary{cursor:pointer;font:400 19px/1.3 var(--serif)}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:9px 16px;margin:14px 0 0;font-size:15px;align-items:center}
+.keys dt{display:flex;gap:4px;justify-content:flex-end;white-space:nowrap}
+.keys dd{margin:0;color:var(--paper-dim)}
+kbd{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 8px;border-radius:5px;font:600 14px/1 var(--sans);color:#f3efe6;background:linear-gradient(180deg,#4b4e53,#2b2d31 55%,#1d1f22);box-shadow:inset 0 1px 0 #ffffff40,inset 0 -2px 3px #0008,0 2px 3px #0009;border:1px solid #0b0c0d}
+#tuning{display:grid;gap:10px;margin-top:14px}
+#tuning label{display:grid;grid-template-columns:1fr auto;gap:2px 12px;font-size:14px}
+#tuning output{font-variant-numeric:tabular-nums;color:var(--gold)}
+#tuning input{grid-column:1/-1;width:100%;accent-color:var(--gold)}
+.plain{align-self:flex-start;margin-top:12px;padding:7px 14px;background:none;border:1px solid #efe6d355;border-radius:3px}
+.plain:hover{border-color:var(--gold)}
+.panel{position:fixed;inset:0;display:grid;place-items:center;background:#120c0799}
+.panel>div{display:grid;gap:12px;min-width:270px;padding:28px 32px;background:#1f160ff2;border:1px solid #efe6d333;border-radius:4px;text-align:center}
+.panel .plain{align-self:auto;margin:0;padding:10px 18px;font-size:17px}
+#over-score{font:400 44px/1 var(--serif);font-variant-numeric:tabular-nums}
+
+#hud{position:fixed;inset:0;pointer-events:none;opacity:0}
+body.play #hud{opacity:1}
+#top{position:absolute;top:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:18px;text-shadow:0 1px 4px #000c}
+#clock{font:400 25px/1 var(--serif);font-variant-numeric:tabular-nums;min-width:68px;text-align:center}
+.score{display:flex;gap:7px;min-width:52px;align-items:center}
+#red{justify-content:flex-end}
+.score i{width:13px;height:13px;border-radius:50%;border:1.5px solid var(--paper);opacity:.75;box-shadow:0 1px 3px #000a}
+.score i:not(:empty){width:auto;height:auto;border:0;font:400 23px/1 var(--serif);opacity:1;box-shadow:none}
+.score i.got{opacity:1;background:var(--paper)}
+#red i{border-color:#e2675c}#red i.got{background:var(--red)}#red i:not(:empty){color:#ee7a6f}
+.score b{width:0;height:0;border:6px solid transparent;border-bottom:11px solid var(--gold);border-top:0}
+#centre{position:absolute;left:50%;top:50%}
+#ring{position:absolute;transform:translate(-50%,-50%);opacity:0;transition:opacity .09s}
+#ring.on{opacity:1}
+#ring svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 2px #000a)}
+#ring circle{fill:none}
+#rim{stroke:#fffaf0;stroke-width:1.1;opacity:.75}
+#arc{stroke:var(--gold);stroke-width:2.6;transform:rotate(-90deg);transform-origin:50% 50%}
+#ring.spent #rim{stroke:#7d2a22;opacity:.95}#ring.spent #arc{stroke:#7d2a22}
+#dot{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:#fffaf0;box-shadow:0 0 4px #000}
+#tick,#cue{position:absolute;width:0;height:0;opacity:0;transition:opacity .12s}
+#tick::after{content:"";position:absolute;left:8.2vh;top:-1.5px;width:4.6vh;height:3px;background:linear-gradient(90deg,#fff0,#fffaf0);box-shadow:0 0 5px #000a;border-radius:2px}
+#tick[data-kind=guard]::after{left:9.5vh;top:-3.4vh;width:4px;height:6.8vh;background:#dfe6ef}
+#tick.on,#tick-name.on{opacity:1}
+#tick-name{position:absolute;white-space:nowrap;font:400 19px/1 var(--serif);opacity:0;transition:opacity .12s;text-shadow:0 1px 5px #000,0 0 2px #000}
+#cue::after{content:"";position:absolute;left:9vh;top:-1.4vh;width:3.2vh;height:2.8vh;background:#e07a6e;clip-path:polygon(0 0,100% 50%,0 100%,28% 50%)}
+#cue.on{opacity:.85}#cue.now{opacity:1}#cue.now::after{background:var(--gold);transform:scale(1.5)}
+#locked{position:absolute;transform:translate(-50%,0);top:9.5vh;opacity:0;transition:opacity .1s}
+#locked.on{opacity:1}
+#choice{position:absolute;transform:translate(-50%,-50%);opacity:0;display:grid;grid-template-columns:1fr 1fr;gap:0 min(17vw,250px);text-shadow:0 1px 5px #000}
+#choice.on{opacity:1}
+#choice div{display:grid;gap:9px;justify-items:center;font:400 19px/1.2 var(--serif);white-space:nowrap;width:210px}
+#choice kbd{min-width:50px;height:50px;font-size:23px;border-radius:8px}
+#choice-bar{grid-column:1/-1;height:3px;margin-top:16px;background:var(--gold);transform-origin:50% 50%}
+#note{position:absolute;left:50%;bottom:7vh;transform:translateX(-50%);max-width:90vw;font:400 21px/1.3 var(--serif);text-align:center;opacity:0;transition:opacity .2s;text-shadow:0 1px 6px #000,0 0 2px #000}
+#note.on{opacity:1}#note.good{color:#f3dba4}#note.bad{color:#f0a59c}
+#big{position:absolute;left:50%;top:17vh;transform:translateX(-50%);text-align:center;opacity:0;transition:opacity .14s;padding:10px 46px 14px;text-shadow:0 2px 12px #000c}
+#big.on{opacity:1}
+#big-main{font:400 58px/1.05 var(--serif)}#big-sub{font:400 22px/1.3 var(--serif)}
+#big.red{border-left:9px solid var(--red)}#big.white{border-right:9px solid var(--paper)}
+@media(max-width:640px){.modes{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="loading">Đang mở dojo</div>
+
+<div id="hud">
+  <div id="top"><div class="score" id="red"></div><div id="clock"></div><div class="score" id="white"></div></div>
+  <div id="centre">
+    <div id="ring"><svg viewBox="0 0 100 100"><circle id="rim" cx="50" cy="50" r="44"/><circle id="arc" cx="50" cy="50" r="47"/></svg><div id="dot"></div></div>
+    <div id="cue"></div><div id="tick"></div><div id="tick-name"></div>
+    <div id="locked"><svg width="30" height="42" viewBox="0 0 30 42"><rect x="2" y="2" width="26" height="38" rx="13" fill="#17110ccc" stroke="#efe6d3" stroke-width="1.6"/><path d="M15 2v15M2 17h26" stroke="#efe6d3" stroke-width="1.4"/><path d="M15 3.2A12 12 0 0 1 26.8 16.3H15z" fill="#a22b22"/><path d="M7 25l16 11M23 25L7 36" stroke="#e2675c" stroke-width="2.4"/></svg></div>
+    <div id="choice"><div><kbd>Q</kbd><span id="cq"></span></div><div><kbd>E</kbd><span id="ce"></span></div><i id="choice-bar"></i></div>
+  </div>
+  <div id="big"><div id="big-main"></div><div id="big-sub"></div></div>
+  <div id="note" role="status"></div>
+</div>
+
+<div class="shade" id="menu" hidden><main class="sheet">
+  <h1>Nhật ký Kendo</h1>
+  <p class="lead">Bản này để thử điều khiển và luật đấu trên máy tính có chuột. Hai người mẫu xám và dojo chỉ là hình tạm, hình thật sẽ làm trong Unreal.</p>
+  <div class="modes">
+    <button class="mode main" data-mode="dau"><b>Đấu với máy</b><span>Hai ippon thắng trận</span></button>
+    <button class="mode" data-mode="do"><b>Tập đỡ</b><span>Máy đánh đều, có mũi tên báo hướng</span></button>
+    <button class="mode" data-mode="danh"><b>Tập đánh</b><span>Đối thủ đứng yên</span></button>
+    <button class="mode" data-mode="xem"><b>Xem hai máy đấu</b><span>Không cần bấm gì</span></button>
+  </div>
+  <div class="opts">
+    <label>Hạng của máy <select id="rank"></select></label>
+    <label>Máy bên đỏ khi xem <select id="rank2"></select></label>
+    <label>Thời gian <select id="minutes"><option value="3">3 phút</option><option value="5">5 phút</option></select></label>
+    <label><input type="checkbox" id="hint"> Mũi tên khi tập đỡ</label>
+    <label><input type="checkbox" id="nitou"> Tính đối thủ là nitou (chưa có hình hai kiếm)</label>
+  </div>
+  <details open><summary>Cách bấm</summary>
+    <dl class="keys">
+      <dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Bước nhỏ. Giữ phím là lặp từng bước</dd>
+      <dt><kbd>A</kbd><kbd>A</kbd> <kbd>D</kbd><kbd>D</kbd></dt><dd>Lách nhanh sang bên, kiếm đối thủ mất dấu một nhịp</dd>
+      <dt><kbd>S</kbd><kbd>S</kbd> <kbd>W</kbd></dt><dd>Lùi sâu. Ấn W ngay thì lao lên</dd>
+      <dt><kbd>Chuột trái</kbd></dt><dd>Giữ để seme, kéo ra khỏi vòng mới đánh: lên men, chéo trái kote, ngang dou, xuống tsuki. Giữ phím hướng thì dậm chân theo hướng đó</dd>
+      <dt><kbd>Chuột phải</kbd></dt><dd>Ấn rồi kéo theo hướng đòn đang tới để đỡ. Mỗi lần ấn một lần đỡ</dd>
+      <dt><kbd>Q</kbd><kbd>E</kbd></dt><dd>Phản đòn sau khi đỡ hoàn hảo, hoặc kéo trái, phải</dd>
+      <dt><kbd>C</kbd><kbd>V</kbd></dt><dd>Đổi bên máy quay, góc nhìn thứ nhất. Cuộn chuột để thu phóng</dd>
+      <dt><kbd>Esc</kbd></dt><dd>Tạm dừng</dd>
+    </dl>
+  </details>
+  <details><summary>Chỉnh thông số</summary><div id="tuning"></div><button class="plain" id="tune-reset">Về mặc định</button></details>
+</main></div>
+
+<div class="panel" id="pause" hidden><div><h2 id="pause-title"></h2><button class="plain" id="resume">Chơi tiếp</button><button class="plain" id="again">Làm lại từ đầu</button><button class="plain" id="quit">Về màn hình chính</button></div></div>
+<div class="panel" id="over" hidden><div><h2 id="over-title"></h2><div id="over-score"></div><button class="plain" id="over-again">Trận nữa</button><button class="plain" id="over-quit">Về màn hình chính</button></div></div>
+<script type="module">
+import("./game.js").catch((e) => { const l = document.querySelector("#loading"); if (l) l.textContent = "Không mở được bản chơi thử: " + e.message; });
+</script>
+</body>
+</html>

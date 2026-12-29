@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.uasset filter=lfs diff=lfs merge=lfs -text lockable
+*.umap filter=lfs diff=lfs merge=lfs -text lockable
+*.wasm binary
+*.png binary
+*.webp binary
+choi/game.js -diff
+ban-cu/** -text
