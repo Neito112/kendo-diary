@@ -13,7 +13,7 @@ const store = {
   set: (k, v) => { try { localStorage.setItem("kendo-thu-" + k, JSON.stringify(v)); } catch { /* trình duyệt chặn lưu */ } },
 };
 
-const bytes = await fetch(new URL("./kendo.wasm", import.meta.url)).then((r) => { if (!r.ok) throw new Error("Không tải được kendo.wasm"); return r.arrayBuffer(); });
+const bytes = await fetch(new URL("./kendo.wasm" + new URL(import.meta.url).search, import.meta.url)).then((r) => { if (!r.ok) throw new Error("Không tải được kendo.wasm"); return r.arrayBuffer(); });
 const core = await loadCore(bytes);
 
 // ---------- Hình
