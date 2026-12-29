@@ -1,0 +1,608 @@
+{
+ "phien_ban": 1,
+ "mac_dinh": [
+  "shinai_thuong",
+  "men_6mm",
+  "do_kuro",
+  "kote_cham",
+  "tare_6mm",
+  "zekken_ten",
+  "keikogi_sashiko",
+  "hakama_cham",
+  "khan_song"
+ ],
+ "chi_so_chi_ap_dung_cho": "shinai",
+ "mon": [
+  {
+   "id": "shinai_thuong",
+   "loai": "shinai",
+   "ten": "Tre thường",
+   "ten_nhat": "普通型",
+   "thong_tin": [
+    "Dáng phổ biến nhất, độ dày thon đều từ chuôi ra mũi, trọng tâm ở giữa nên dễ dùng và bền.",
+    "Luật thi đấu cho người lớn, đánh một kiếm: dài không quá 120 cm; nặng từ 510 g với nam và 440 g với nữ, không tính tsuba."
+   ],
+   "nguon": [
+    "So sánh dáng shinai của bushizo.com và shikibu-tachibana.jp",
+    "Bảng quy cách shinai và bogu của FIK, bản 2023-07-26, đăng ở kendo.or.jp"
+   ],
+   "luoi": "shinai_thuong",
+   "thay_chat_lieu": {},
+   "anh": "anh/shinai_thuong.webp",
+   "chi_so": {
+    "toc": 5,
+    "chinh_xac": 5,
+    "he_so_thoi_gian": 1.0,
+    "he_so_cua_so": 1.0
+   },
+   "mo_khoa": {
+    "kieu": "san"
+   },
+   "anh_that": null,
+   "ghi_chu": null
+  },
+  {
+   "id": "shinai_dobari",
+   "loai": "shinai",
+   "ten": "Dobari",
+   "ten_nhat": "胴張型",
+   "thong_tin": [
+    "Thân phình ngay trên tsuba, phần mũi thon. Trọng tâm dồn về tay nên vung thấy nhẹ, đổi lại mũi mảnh và kém bền hơn.",
+    "Luật thi đấu cho người lớn, đánh một kiếm: dài không quá 120 cm; nặng từ 510 g với nam và 440 g với nữ, không tính tsuba."
+   ],
+   "nguon": [
+    "So sánh dáng shinai của bushizo.com và shikibu-tachibana.jp",
+    "Bảng quy cách shinai và bogu của FIK, bản 2023-07-26, đăng ở kendo.or.jp"
+   ],
+   "luoi": "shinai_dobari",
+   "thay_chat_lieu": {},
+   "anh": "anh/shinai_dobari.webp",
+   "chi_so": {
+    "toc": 4,
+    "chinh_xac": 8,
+    "he_so_thoi_gian": 1.15,
+    "he_so_cua_so": 1.3
+   },
+   "mo_khoa": {
+    "kieu": "hang",
+    "hang": 6
+   },
+   "anh_that": {
+    "tep": "anh-that/shinai.webp",
+    "tac_gia": "Pacifier",
+    "giay_phep": "CC BY-SA 3.0",
+    "nguon": "Wikimedia Commons, Shinai.jpg"
+   },
+   "ghi_chu": null
+  },
+  {
+   "id": "shinai_koto",
+   "loai": "shinai",
+   "ten": "Koto",
+   "ten_nhat": "古刀型",
+   "thong_tin": [
+    "Độ dày gần như đều suốt thân, trọng tâm nghiêng về mũi. Cầm thấy nặng, hợp đòn dứt khoát một nhát.",
+    "Luật thi đấu cho người lớn, đánh một kiếm: dài không quá 120 cm; nặng từ 510 g với nam và 440 g với nữ, không tính tsuba."
+   ],
+   "nguon": [
+    "So sánh dáng shinai của bushizo.com và shikibu-tachibana.jp",
+    "Bảng quy cách shinai và bogu của FIK, bản 2023-07-26, đăng ở kendo.or.jp"
+   ],
+   "luoi": "shinai_koto",
+   "thay_chat_lieu": {},
+   "anh": "anh/shinai_koto.webp",
+   "chi_so": {
+    "toc": 4,
+    "chinh_xac": 6,
+    "he_so_thoi_gian": 1.1,
+    "he_so_cua_so": 1.15
+   },
+   "mo_khoa": {
+    "kieu": "hang",
+    "hang": 5
+   },
+   "anh_that": null,
+   "ghi_chu": null
+  },
+  {
+   "id": "shinai_hun_khoi",
+   "loai": "shinai",
+   "ten": "Tre hun khói",
+   "ten_nhat": "燻竹",
+   "thong_tin": [
+    "Tre được hun khói trước khi ghép để bền hơn, có màu nâu và mùi riêng.",
+    "Luật thi đấu cho người lớn, đánh một kiếm: dài không quá 120 cm; nặng từ 510 g với nam và 440 g với nữ, không tính tsuba."
+   ],
+   "nguon": [
+    "So sánh dáng shinai của bushizo.com và shikibu-tachibana.jp",
+    "Bảng quy cách shinai và bogu của FIK, bản 2023-07-26, đăng ở kendo.or.jp"
+   ],
+   "luoi": "shinai_hun_khoi",
+   "thay_chat_lieu": {},
+   "anh": "anh/shinai_hun_khoi.webp",
+   "chi_so": {
+    "toc": 6,
+    "chinh_xac": 6,
+    "he_so_thoi_gian": 0.95,
+    "he_so_cua_so": 1.1
+   },
+   "mo_khoa": {
+    "kieu": "huy_hieu",
+    "huy_hieu": "sword1"
+   },
+   "anh_that": null,
+   "ghi_chu": null
+  },
+  {
+   "id": "shinai_carbon",
+   "loai": "shinai",
+   "ten": "Sợi carbon",
+   "ten_nhat": "カーボン",
+   "thong_tin": [
+    "Bốn nan bằng sợi carbon, không tách sợi như tre nên dùng được lâu. Tiếng và cảm giác đánh yếu hơn tre.",
+    "Luật thi đấu cho người lớn, đánh một kiếm: dài không quá 120 cm; nặng từ 510 g với nam và 440 g với nữ, không tính tsuba."
+   ],
+   "nguon": [
+    "So sánh dáng shinai của bushizo.com và shikibu-tachibana.jp",
+    "Bảng quy cách shinai và bogu của FIK, bản 2023-07-26, đăng ở kendo.or.jp"
+   ],
+   "luoi": "shinai_carbon",
+   "thay_chat_lieu": {},
+   "anh": "anh/shinai_carbon.webp",
+   "chi_so": {
+    "toc": 8,
+    "chinh_xac": 4,
+    "he_so_thoi_gian": 0.85,
+    "he_so_cua_so": 0.8
+   },
+   "mo_khoa": {
+    "kieu": "hang",
+    "hang": 4
+   },
+   "anh_that": null,
+   "ghi_chu": null
+  },
+  {
+   "id": "men_6mm",
+   "loai": "men",
+   "ten": "Men chần 6 mm, nan duralumin",
+   "ten_nhat": "面",
+   "thong_tin": [
+    "Đường chần thưa nên vải phồng và êm, hút lực tốt. Nan duralumin nhẹ.",
+    "Có 14 nan. Mắt nhìn qua khe rộng nhất, gọi là monomi, giữa nan thứ 6 và thứ 7.",
+    "Diềm vải hai bên phải đủ dài để che khớp vai."
+   ],
+   "nguon": [
+    "Hướng dẫn chọn men của bushizo.com",
+    "Bảng quy cách shinai và bogu của FIK, bản 2023-07-26, đăng ở kendo.or.jp"
+   ],
+   "luoi": "men",
+   "thay_chat_lieu": {},
+   "anh": "anh/men_6mm.webp",
+   "chi_so": null,
+   "mo_khoa": {
+    "kieu": "san"
+   },
+   "anh_that": {
+    "tep": "anh-that/men.webp",
+    "tac_gia": "Pacifier",
+    "giay_phep": "CC BY-SA 3.0",
+    "nguon": "Wikimedia Commons, Men (kendo).jpg"
+   },
+   "ghi_chu": null
+  },
+  {
+   "id": "men_4mm",
+   "loai": "men",
+   "ten": "Men chần 4 mm, nan titan",
+   "ten_nhat": "面",
+   "thong_tin": [
+    "Đường chần dày nên diềm mỏng và cứng hơn, giữ dáng tốt. Nan titan nhẹ, cứng hơn duralumin và đắt hơn."
+   ],
+   "nguon": [
+    "Hướng dẫn chọn men của bushizo.com"
+   ],
+   "luoi": "men",
+   "thay_chat_lieu": {
+    "futon": "futon4",
+    "nan_bac": "nan_titan",
+    "son_do_men": "men_den"
+   },
+   "anh": "anh/men_4mm.webp",
+   "chi_so": null,
+   "mo_khoa": null,
+   "anh_that": null,
+   "ghi_chu": "Dùng chung khuôn với men 6 mm; khác vải chần, nan và lòng men."
+  },
+  {
+   "id": "do_kuro",
+   "loai": "do",
+   "ten": "Dou sơn đen, mune kumo",
+   "ten_nhat": "黒胴",
+   "thong_tin": [
+    "Dou che bụng và hai bên sườn; phần cứng phía dưới gọi là dodai, tấm thêu phía trên gọi là mune.",
+    "Sơn đen bóng là màu quen thuộc nhất. Mune thêu hoa văn mây chỉ chàm."
+   ],
+   "nguon": [
+    "Cấu tạo thường thấy của đồ kendo, chưa đối chiếu từng chi tiết với một món thật"
+   ],
+   "luoi": "do",
+   "thay_chat_lieu": {},
+   "anh": "anh/do_kuro.webp",
+   "chi_so": null,
+   "mo_khoa": {
+    "kieu": "san"
+   },
+   "anh_that": {
+    "tep": "anh-that/bogu.webp",
+    "tac_gia": "Didier Dincher",
+    "giay_phep": "CC BY-SA 3.0",
+    "nguon": "Wikimedia Commons, Bogu do - kendo.jpg"
+   },
+   "ghi_chu": null
+  },
+  {
+   "id": "do_ishime",
+   "loai": "do",
+   "ten": "Dou sơn đá mờ",
+   "ten_nhat": "石目胴",
+   "thong_tin": [
+    "Lớp sơn sần như mặt đá nên ít lộ vết xước hơn sơn bóng. Mune thêu chỉ trắng."
+   ],
+   "nguon": [
+    "Cấu tạo thường thấy của đồ kendo, chưa đối chiếu từng chi tiết với một món thật"
+   ],
+   "luoi": "do",
+   "thay_chat_lieu": {
+    "son_do": "son_ishime",
+    "mune_mune_cham": "mune_trang"
+   },
+   "anh": "anh/do_ishime.webp",
+   "chi_so": null,
+   "mo_khoa": null,
+   "anh_that": null,
+   "ghi_chu": "Dùng chung khuôn dou, khác lớp sơn và chỉ thêu."
+  },
+  {
+   "id": "do_tamenuri",
+   "loai": "do",
+   "ten": "Dou sơn tamenuri",
+   "ten_nhat": "溜塗胴",
+   "thong_tin": [
+    "Sơn trong phủ trên nền đỏ, nhìn nghiêng thấy sâu và ngả nâu đỏ. Mune thêu chỉ đỏ."
+   ],
+   "nguon": [
+    "Cấu tạo thường thấy của đồ kendo, chưa đối chiếu từng chi tiết với một món thật"
+   ],
+   "luoi": "do",
+   "thay_chat_lieu": {
+    "son_do": "son_tamenuri",
+    "mune_mune_cham": "mune_do"
+   },
+   "anh": "anh/do_tamenuri.webp",
+   "chi_so": null,
+   "mo_khoa": null,
+   "anh_that": null,
+   "ghi_chu": "Dùng chung khuôn dou, khác lớp sơn và chỉ thêu."
+  },
+  {
+   "id": "kote_cham",
+   "loai": "kote",
+   "ten": "Kote da chàm",
+   "ten_nhat": "小手",
+   "thong_tin": [
+    "Găng che bàn tay, cổ tay và cẳng tay. Theo quy cách thi đấu, ống phải che ít nhất nửa cẳng tay.",
+    "Lòng bàn tay bằng da mỏng để cảm được chuôi."
+   ],
+   "nguon": [
+    "Bảng quy cách shinai và bogu của FIK, bản 2023-07-26, đăng ở kendo.or.jp",
+    "Cấu tạo thường thấy của đồ kendo, chưa đối chiếu từng chi tiết với một món thật"
+   ],
+   "luoi": "kote",
+   "thay_chat_lieu": {},
+   "anh": "anh/kote_cham.webp",
+   "chi_so": null,
+   "mo_khoa": {
+    "kieu": "san"
+   },
+   "anh_that": {
+    "tep": "anh-that/bogu.webp",
+    "tac_gia": "Didier Dincher",
+    "giay_phep": "CC BY-SA 3.0",
+    "nguon": "Wikimedia Commons, Bogu do - kendo.jpg"
+   },
+   "ghi_chu": null
+  },
+  {
+   "id": "kote_khoi",
+   "loai": "kote",
+   "ten": "Kote da hun khói",
+   "ten_nhat": "燻革小手",
+   "thong_tin": [
+    "Phần bàn tay bằng da hươu hun khói màu nâu vàng, mềm và thoát mồ hôi. Ống tay vẫn là vải chàm chần."
+   ],
+   "nguon": [
+    "Cấu tạo thường thấy của đồ kendo, chưa đối chiếu từng chi tiết với một món thật"
+   ],
+   "luoi": "kote",
+   "thay_chat_lieu": {
+    "da_cham": "da_vang"
+   },
+   "anh": "anh/kote_khoi.webp",
+   "chi_so": null,
+   "mo_khoa": null,
+   "anh_that": null,
+   "ghi_chu": "Dùng chung khuôn với kote chàm, khác da."
+  },
+  {
+   "id": "tare_6mm",
+   "loai": "tare",
+   "ten": "Tare chần 6 mm",
+   "ten_nhat": "垂",
+   "thong_tin": [
+    "Tấm che hông và đùi trên: ba vạt lớn phía ngoài, hai vạt nhỏ phía trong. Vạt lớn ở giữa mang zekken."
+   ],
+   "nguon": [
+    "Cấu tạo thường thấy của đồ kendo, chưa đối chiếu từng chi tiết với một món thật"
+   ],
+   "luoi": "tare",
+   "thay_chat_lieu": {},
+   "anh": "anh/tare_6mm.webp",
+   "chi_so": null,
+   "mo_khoa": {
+    "kieu": "san"
+   },
+   "anh_that": {
+    "tep": "anh-that/bogu.webp",
+    "tac_gia": "Didier Dincher",
+    "giay_phep": "CC BY-SA 3.0",
+    "nguon": "Wikimedia Commons, Bogu do - kendo.jpg"
+   },
+   "ghi_chu": null
+  },
+  {
+   "id": "tare_4mm",
+   "loai": "tare",
+   "ten": "Tare chần 4 mm",
+   "ten_nhat": "垂",
+   "thong_tin": [
+    "Chần dày nên vạt mỏng và cứng hơn, đi cùng men chần 4 mm."
+   ],
+   "nguon": [
+    "Hướng dẫn chọn men của bushizo.com",
+    "Cấu tạo thường thấy của đồ kendo, chưa đối chiếu từng chi tiết với một món thật"
+   ],
+   "luoi": "tare",
+   "thay_chat_lieu": {
+    "futon": "futon4"
+   },
+   "anh": "anh/tare_4mm.webp",
+   "chi_so": null,
+   "mo_khoa": null,
+   "anh_that": null,
+   "ghi_chu": "Dùng chung khuôn với tare 6 mm, khác vải chần."
+  },
+  {
+   "id": "keikogi_sashiko",
+   "loai": "keikogi",
+   "ten": "Áo sashiko chàm",
+   "ten_nhat": "刺子稽古着",
+   "thong_tin": [
+    "Thân trên dệt sashiko dày để đỡ đòn và thấm mồ hôi, thân dưới dệt ô thoi mỏng hơn.",
+    "Vạt trái đè lên vạt phải. Tay áo phải che khuỷu."
+   ],
+   "nguon": [
+    "Bảng quy cách shinai và bogu của FIK, bản 2023-07-26, đăng ở kendo.or.jp",
+    "Cấu tạo thường thấy của đồ kendo, chưa đối chiếu từng chi tiết với một món thật"
+   ],
+   "luoi": "keikogi",
+   "thay_chat_lieu": {},
+   "anh": "anh/keikogi_sashiko.webp",
+   "chi_so": null,
+   "mo_khoa": {
+    "kieu": "san"
+   },
+   "anh_that": null,
+   "ghi_chu": null
+  },
+  {
+   "id": "keikogi_trang",
+   "loai": "keikogi",
+   "ten": "Áo sashiko trắng",
+   "ten_nhat": "白稽古着",
+   "thong_tin": [
+    "Cùng kiểu dệt sashiko, vải mộc không nhuộm chàm nên không phai màu ra tay."
+   ],
+   "nguon": [
+    "Cấu tạo thường thấy của đồ kendo, chưa đối chiếu từng chi tiết với một món thật"
+   ],
+   "luoi": "keikogi",
+   "thay_chat_lieu": {
+    "vai_aokeikogi": "ao_sashiko_trang",
+    "vai_ao_thoikeikogi": "ao_hishi_trang",
+    "co_aokeikogi": "ao_co_trang"
+   },
+   "anh": "anh/keikogi_trang.webp",
+   "chi_so": null,
+   "mo_khoa": null,
+   "anh_that": null,
+   "ghi_chu": "Dùng chung khuôn áo, khác sợi và cách dệt nhìn thấy."
+  },
+  {
+   "id": "keikogi_don",
+   "loai": "keikogi",
+   "ten": "Áo một lớp",
+   "ten_nhat": "一重稽古着",
+   "thong_tin": [
+    "Vải một lớp mỏng và mát, hợp tập mùa nóng, đỡ đòn kém hơn áo dày."
+   ],
+   "nguon": [
+    "Cấu tạo thường thấy của đồ kendo, chưa đối chiếu từng chi tiết với một món thật"
+   ],
+   "luoi": "keikogi",
+   "thay_chat_lieu": {
+    "vai_aokeikogi": "ao_don",
+    "vai_ao_thoikeikogi": "ao_don",
+    "co_aokeikogi": "ao_don"
+   },
+   "anh": "anh/keikogi_don.webp",
+   "chi_so": null,
+   "mo_khoa": null,
+   "anh_that": null,
+   "ghi_chu": "Dùng chung khuôn áo, khác vải."
+  },
+  {
+   "id": "hakama_cham",
+   "loai": "hakama",
+   "ten": "Hakama chàm",
+   "ten_nhat": "紺袴",
+   "thong_tin": [
+    "Vải nhuộm chàm, màu thường thấy nhất.",
+    "Phía trước có năm nếp gấp, phía sau có tấm cứng koshi-ita tựa vào lưng."
+   ],
+   "nguon": [
+    "Cấu tạo thường thấy của đồ kendo, chưa đối chiếu từng chi tiết với một món thật"
+   ],
+   "luoi": "hakama",
+   "thay_chat_lieu": {},
+   "anh": "anh/hakama_cham.webp",
+   "chi_so": null,
+   "mo_khoa": {
+    "kieu": "san"
+   },
+   "anh_that": null,
+   "ghi_chu": null
+  },
+  {
+   "id": "hakama_den",
+   "loai": "hakama",
+   "ten": "Hakama đen",
+   "ten_nhat": "黒袴",
+   "thong_tin": [
+    "Vải đen, giữ màu khi giặt.",
+    "Phía trước có năm nếp gấp, phía sau có tấm cứng koshi-ita tựa vào lưng."
+   ],
+   "nguon": [
+    "Cấu tạo thường thấy của đồ kendo, chưa đối chiếu từng chi tiết với một món thật"
+   ],
+   "luoi": "hakama",
+   "thay_chat_lieu": {
+    "vai_hakamahakama": "hakama_den"
+   },
+   "anh": "anh/hakama_den.webp",
+   "chi_so": null,
+   "mo_khoa": null,
+   "anh_that": null,
+   "ghi_chu": "Dùng chung khuôn hakama, khác vải."
+  },
+  {
+   "id": "hakama_trang",
+   "loai": "hakama",
+   "ten": "Hakama trắng",
+   "ten_nhat": "白袴",
+   "thong_tin": [
+    "Vải trắng, thường mặc cùng áo trắng.",
+    "Phía trước có năm nếp gấp, phía sau có tấm cứng koshi-ita tựa vào lưng."
+   ],
+   "nguon": [
+    "Cấu tạo thường thấy của đồ kendo, chưa đối chiếu từng chi tiết với một món thật"
+   ],
+   "luoi": "hakama",
+   "thay_chat_lieu": {
+    "vai_hakamahakama": "hakama_trang"
+   },
+   "anh": "anh/hakama_trang.webp",
+   "chi_so": null,
+   "mo_khoa": null,
+   "anh_that": null,
+   "ghi_chu": "Dùng chung khuôn hakama, khác vải."
+  },
+  {
+   "id": "khan_song",
+   "loai": "tenugui",
+   "ten": "Khăn sóng seigaiha",
+   "ten_nhat": "手拭い",
+   "thong_tin": [
+    "Vải bông in hoa văn sóng xanh.",
+    "Tenugui quấn trên đầu trước khi đội men để thấm mồ hôi và lót cho êm."
+   ],
+   "nguon": [
+    "Cấu tạo thường thấy của đồ kendo, chưa đối chiếu từng chi tiết với một món thật"
+   ],
+   "luoi": "tenugui",
+   "thay_chat_lieu": {},
+   "anh": "anh/khan_song.webp",
+   "chi_so": null,
+   "mo_khoa": {
+    "kieu": "san"
+   },
+   "anh_that": null,
+   "ghi_chu": null
+  },
+  {
+   "id": "khan_do",
+   "loai": "tenugui",
+   "ten": "Khăn sóng đỏ",
+   "ten_nhat": "手拭い",
+   "thong_tin": [
+    "Vải bông in hoa văn sóng đỏ.",
+    "Tenugui quấn trên đầu trước khi đội men để thấm mồ hôi và lót cho êm."
+   ],
+   "nguon": [
+    "Cấu tạo thường thấy của đồ kendo, chưa đối chiếu từng chi tiết với một món thật"
+   ],
+   "luoi": "tenugui",
+   "thay_chat_lieu": {
+    "khan_khan_song": "khan_do"
+   },
+   "anh": "anh/khan_do.webp",
+   "chi_so": null,
+   "mo_khoa": null,
+   "anh_that": null,
+   "ghi_chu": "Dùng chung cách quấn, khác hoa văn."
+  },
+  {
+   "id": "khan_tron",
+   "loai": "tenugui",
+   "ten": "Khăn trắng trơn",
+   "ten_nhat": "手拭い",
+   "thong_tin": [
+    "Vải bông trắng không in.",
+    "Tenugui quấn trên đầu trước khi đội men để thấm mồ hôi và lót cho êm."
+   ],
+   "nguon": [
+    "Cấu tạo thường thấy của đồ kendo, chưa đối chiếu từng chi tiết với một món thật"
+   ],
+   "luoi": "tenugui",
+   "thay_chat_lieu": {
+    "khan_khan_song": "khan_tron"
+   },
+   "anh": "anh/khan_tron.webp",
+   "chi_so": null,
+   "mo_khoa": null,
+   "anh_that": null,
+   "ghi_chu": "Dùng chung cách quấn, khác hoa văn."
+  },
+  {
+   "id": "zekken_ten",
+   "loai": "zekken",
+   "ten": "Zekken tên bạn",
+   "ten_nhat": "垂ネーム",
+   "thong_tin": [
+    "Túi tên bọc vạt giữa của tare, ghi nơi tập ở trên và họ tên ở dưới."
+   ],
+   "nguon": [
+    "Cấu tạo thường thấy của đồ kendo, chưa đối chiếu từng chi tiết với một món thật"
+   ],
+   "luoi": "zekken",
+   "thay_chat_lieu": {},
+   "anh": "anh/zekken_ten.webp",
+   "chi_so": null,
+   "mo_khoa": {
+    "kieu": "san"
+   },
+   "anh_that": null,
+   "ghi_chu": "Chữ hiện là mẫu, thay được theo tên người chơi."
+  }
+ ]
+}

@@ -1,0 +1,16 @@
+# Nguồn và giấy phép
+
+| Phần | Tác giả, nguồn | Giấy phép |
+|---|---|---|
+| Bogu, shinai, keikogi, hakama, tenugui, zekken và toàn bộ ảnh vải, da, tre, sơn | Tự làm cho game này, mã ở `nguon/dung/` | Của dự án |
+| Lưới người, dáng mặt, khung xương | MakeHuman, repo makehumancommunity/makehuman và mpfb2 | CC0 |
+| Ảnh da nam và nữ (young lightskinned) | MakeHuman system assets, lấy qua repo mohammedshifin915-ui/vector-strike | CC0 theo tệp giấy phép của repo đó |
+| Tóc, mắt, lông mày, mi, răng, quần áo lót | MakeHuman system assets, lấy qua repo kblood/CharacterCreator | CC0 theo LICENSE-NOTES của repo đó |
+| `anh-that/men.webp` | Pacifier, Wikimedia Commons, `Men (kendo).jpg` | CC BY-SA 3.0, đã thu nhỏ |
+| `anh-that/shinai.webp` | Pacifier, Wikimedia Commons, `Shinai.jpg` | CC BY-SA 3.0, đã thu nhỏ |
+| `anh-that/bogu.webp` | Didier Dincher, Wikimedia Commons, `Bogu do - kendo.jpg` | CC BY-SA 3.0, chụp lại từ trang, giữ nguyên khung |
+| `xem.js` có kèm three.js 0.188 | three.js authors | MIT |
+
+Giấy phép CC BY-SA 3.0: https://creativecommons.org/licenses/by-sa/3.0/
+
+Không có mô hình quét, mô hình mua hay ảnh do AI vẽ. Chưa rõ người vẽ ảnh da của MakeHuman có dựa trên ảnh chụp hay không; nguồn không ghi.
