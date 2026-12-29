@@ -198,6 +198,7 @@ void Match::Push(Ev type, int who, int a, int b) {
   }
   events_[(evHead_ + evCount_) % kMaxEvents] = {type, who, a, b};
   ++evCount_;
+  ++evTotal_;
 }
 
 bool Match::PollEvent(Event& out) {

@@ -32,4 +32,16 @@ core.start(3, 9, 9, 7, 0);
 let over = false;
 for (let t = 0; t < 60 * 400 && !over; t++) { core.step(1 / 60); over = drain().some((e) => e.type === EV.Over); }
 assert.ok(over, "hai máy đấu phải xong trận");
+run(1.9);
+const last = core.state().f.map((f) => f.ippon), reel = core.reel(4);
+assert.ok(reel.length > 0 && reel.filter((m) => m.kind === 0).length >= 2, "có ippon để tua lại");
+for (const m of reel) {
+  core.reelOpen(m.i, 1, 1.2); drain();
+  let rel = -1.2, hit = false;
+  for (let n = 0; n < 900 && rel < 1; n++) { rel = core.reelStep(1 / 60, 0); hit ||= drain().some((e) => e.type === EV.Hit && e.who === m.who); }
+  assert.ok(hit && rel >= 1, "tua lại phải thấy đúng cú chạm");
+  assert.ok([...core.pose()].every(Number.isFinite) && core.state().cam.every(Number.isFinite));
+}
+core.reelClose();
+assert.deepEqual(core.state().f.map((f) => f.ippon), last, "tua xong tỉ số vẫn nguyên");
 console.log("DAT bản trình duyệt");

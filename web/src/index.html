@@ -132,7 +132,18 @@ body.play #hud{opacity:1}
 #move-speed{left:60%;transform:translateX(-50%);padding:9px 16px;background:#120c07b8;color:#ffdf9a}
 .view.a{left:30%;transform:translateX(-50%)}.view.b{left:80%;transform:translateX(-50%)}
 #moves .plain{position:absolute;right:20px;top:12px;margin:0;pointer-events:auto;background:#120c0799}
-body.show #hud{opacity:0}
+body.show #hud,body.reel #hud{opacity:0}
+#reel{position:fixed;inset:0;pointer-events:none;opacity:0;text-shadow:0 1px 6px #000c}
+body.play.reel #reel{opacity:1}
+#reel::before,#reel::after{content:"";position:absolute;left:0;right:0;height:calc(84*var(--u));background:var(--ink)}
+#reel::before{top:0}#reel::after{bottom:0}
+#reel-dip{position:absolute;inset:0;background:var(--ink);opacity:0}
+#reel-text{position:absolute;left:calc(96*var(--u));bottom:calc(120*var(--u));padding-left:calc(22*var(--u));border-left:max(2px,calc(4*var(--u))) solid var(--red)}
+#reel[data-who=white] #reel-text{border-color:var(--paper)}
+#reel-name{font:400 calc(50*var(--u))/1.15 var(--serif)}#reel-what{font:400 calc(26*var(--u))/1.3 var(--serif);color:var(--paper-dim)}
+#reel-head,#reel-skip{position:absolute;z-index:1;font:400 calc(26*var(--u))/1 var(--serif);color:var(--paper-dim)}
+#reel-head{left:calc(96*var(--u));top:calc(29*var(--u))}#reel-skip{right:calc(96*var(--u));bottom:calc(24*var(--u));display:flex;align-items:center;gap:calc(12*var(--u))}
+#reel-skip b{display:grid;place-items:center;width:calc(36*var(--u));height:calc(36*var(--u));border:1px solid #a0957f;border-radius:calc(5*var(--u));font:400 calc(22*var(--u))/1 var(--serif);color:var(--paper)}
 @media(max-width:640px){.modes{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -154,6 +165,8 @@ body.show #hud{opacity:0}
   <div id="big"><div id="big-main"></div><div id="big-line"></div><div id="big-sub"></div><div id="five"></div></div>
   <div id="note" role="status"></div>
 </div>
+
+<div id="reel"><div id="reel-dip"></div><div id="reel-head">Tua lại đòn hay</div><div id="reel-text"><div id="reel-name"></div><div id="reel-what"></div></div><div id="reel-skip"><b>F</b>Bỏ qua</div></div>
 
 <div id="moves" hidden>
   <div id="move-list"></div>
@@ -196,7 +209,7 @@ body.show #hud{opacity:0}
 </main></div>
 
 <div class="panel" id="pause" hidden><div><h2 id="pause-title"></h2><button class="plain" id="resume">Chơi tiếp</button><button class="plain" id="again">Làm lại từ đầu</button><button class="plain" id="quit">Về màn hình chính</button></div></div>
-<div class="panel" id="over" hidden><div><h2 id="over-title"></h2><div id="over-score"></div><button class="plain" id="over-again">Trận nữa</button><button class="plain" id="over-quit">Về màn hình chính</button></div></div>
+<div class="panel" id="over" hidden><div><h2 id="over-title"></h2><div id="over-score"></div><button class="plain" id="over-replay">Xem lại đòn hay</button><button class="plain" id="over-again">Trận nữa</button><button class="plain" id="over-quit">Về màn hình chính</button></div></div>
 <script type="module">
 import("./game.js").catch((e) => { const l = document.querySelector("#loading"); if (l) l.textContent = "Không mở được bản chơi thử: " + e.message; });
 </script>

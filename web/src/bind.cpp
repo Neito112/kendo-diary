@@ -2,6 +2,7 @@
 #include "kendo/Ai.h"
 #include "kendo/Demo.h"
 #include "kendo/Match.h"
+#include "kendo/Replay.h"
 
 using namespace kendo;
 
@@ -23,6 +24,11 @@ static Match gMatch;
 static Demo gDemo;
 static bool gShowing = false;  // đang trình diễn từng động tác
 static Ai gAi[2];
+static Recorder gRec;
+static Player gPlay;
+static bool gReel = false;  // đang tua lại: hình và tiếng lấy từ gPlay thay vì trận thật
+static int gShot = 0;
+static const Match& Seen() { return gReel ? gPlay.m : gMatch; }
 static Camera gCam;
 static bool gAuto = false;
 static Input gIn;
@@ -35,12 +41,13 @@ static float gState[80];
 static int gEvent[4];
 
 static void Snap() {
-  for (int i = 0; i < 2; ++i) SolveSkeleton(gMatch.f[i], gNow[i]);
+  for (int i = 0; i < 2; ++i) SolveSkeleton(Seen().f[i], gNow[i]);
 }
 
 // mode: 0 đấu, 1 tập đỡ, 2 tập đòn, 3 xem máy đấu máy
 KD_EXPORT(kd_start)(int mode, int rank, int rank2, int seed, int nitou) -> void {
   gAuto = mode == 3;
+  gReel = false;
   gShowing = false;
   gAi[1].mode = mode == 1 ? AiMode::Feeder : (mode == 2 ? AiMode::Dummy : AiMode::Duel);
   gAi[1].rank = rank;
@@ -52,6 +59,7 @@ KD_EXPORT(kd_start)(int mode, int rank, int rank2, int seed, int nitou) -> void 
   gMatch.f[1].footEarly = gAi[1].FootEarly();
   gMatch.f[1].stance = nitou != 0 ? Stance::Nitou : Stance::Chudan;
   gMatch.Reset(mode == 1 || mode == 2);
+  gRec.Start();
   gIn = Input();
   gHeld = 0;
   gShow = Input();
@@ -108,7 +116,9 @@ KD_EXPORT(kd_step)(float dt) -> void {
     gShow.pressed |= a.pressed;
     gShow.dx += a.dx;
     gShow.dy += a.dy;
+    if (!gMatch.practice) gRec.Before(gMatch);
     gMatch.Tick(a, b);
+    if (!gMatch.practice) gRec.After(gMatch, a, b);
     gIn = Input();
     for (int i = 0; i < 2; ++i)
       for (int k = 0; k < kJointCount; ++k) gPrev[i][k] = gNow[i][k];
@@ -154,7 +164,7 @@ KD_EXPORT(kd_state)() -> float* {
   put(gCam.fov);
   for (int i = 0; i < 2; ++i) {
     o = gState + 12 + i * 24;
-    const Fighter& f = gMatch.f[i];
+    const Fighter& f = Seen().f[i];
     put(static_cast<float>(f.act));
     put(f.actT);
     put(f.sta);
@@ -177,7 +187,7 @@ KD_EXPORT(kd_state)() -> float* {
 }
 KD_EXPORT(kd_event)() -> int* {
   Event e;
-  if (!gMatch.PollEvent(e)) return nullptr;
+  if (!(gReel ? gPlay.m : gMatch).PollEvent(e)) return nullptr;
   gEvent[0] = static_cast<int>(e.type);
   gEvent[1] = e.who;
   gEvent[2] = e.a;
@@ -196,6 +206,60 @@ KD_EXPORT(kd_judge)(int who) -> float* {
   r[5] = static_cast<float>(j.special);
   r[6] = j.age;
   return r;
+}
+// Tua lại đòn hay. kd_reel_pick chọn các đòn, kd_reel_open mở một đòn với một góc máy, kd_reel_step chạy tới.
+static int gPick[8];
+KD_EXPORT(kd_reel_pick)(int max) -> int { return gRec.Pick(gPick, max > 8 ? 8 : max); }
+KD_EXPORT(kd_reel_what)(int i) -> float* {
+  static float r[8];
+  const Moment& w = gRec.At(gPick[i]);
+  r[0] = static_cast<float>(w.kind);
+  r[1] = static_cast<float>(w.who);
+  r[2] = static_cast<float>(w.line);
+  r[3] = static_cast<float>(w.technique);
+  r[4] = static_cast<float>(w.special);
+  r[5] = static_cast<float>(w.flags);
+  r[6] = static_cast<float>(w.count);
+  r[7] = w.clock;
+  return r;
+}
+static void ReelSnap(float dt) {
+  Snap();
+  gPlay.View(gCam, gShot, dt);
+}
+KD_EXPORT(kd_reel_open)(int i, int shot, float lead) -> void {
+  gReel = true;
+  gShot = shot;
+  gAcc = 0.0f;
+  gPlay.Open(gRec, gPick[i], lead);
+  ReelSnap(0.0f);
+  for (int f = 0; f < 2; ++f)
+    for (int k = 0; k < kJointCount; ++k) gPrev[f][k] = gNow[f][k];
+}
+// dt là thời gian ngoài đời. Trả về giây so với lúc chạm, hoặc 99 khi hết.
+KD_EXPORT(kd_reel_step)(float dt, int slowPass) -> float {
+  gAcc += MinF(dt, 0.1f) * ReplaySpeed(gPlay.Rel(), slowPass != 0);
+  while (gAcc >= Match::kDt) {
+    gAcc -= Match::kDt;
+    for (int i = 0; i < 2; ++i)
+      for (int k = 0; k < kJointCount; ++k) gPrev[i][k] = gNow[i][k];
+    if (!gPlay.Tick()) {
+      gAcc = 0.0f;
+      return 99.0f;
+    }
+    Snap();
+  }
+  gPlay.View(gCam, gShot, dt);
+  return gPlay.Rel();
+}
+KD_EXPORT(kd_reel_close)() -> void {
+  gReel = false;
+  gCam.started = false;
+  gAcc = 0.0f;
+  Snap();
+  for (int f = 0; f < 2; ++f)
+    for (int k = 0; k < kJointCount; ++k) gPrev[f][k] = gNow[f][k];
+  UpdateCamera(gCam, gMatch, 0, Match::kDt);
 }
 KD_EXPORT(kd_camera)(float side, float zoom, int first) -> void {
   gCam.sideGoal = side;

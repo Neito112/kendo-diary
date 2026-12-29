@@ -8,6 +8,7 @@
 
 #include "kendo/Ai.h"
 #include "kendo/Demo.h"
+#include "kendo/Replay.h"
 #include "kendo/Match.h"
 
 using namespace kendo;
@@ -711,6 +712,56 @@ static void T23_BodiesNeverMerge() {
   CHECK(fight > 0.40f);
 }
 
+// Xem lại phải ra đúng y như lúc đấu, tới từng tư thế.
+static void T24_ReplayIsExact() {
+  static Recorder rec;
+  static V3 seen[120 * 420][2];
+  int ippons = 0, extras = 0, frames = 0;
+  for (unsigned int seed = 1; seed <= 6; ++seed) {
+    Match m;
+    Ai a, b;
+    a.rank = 5 + static_cast<int>(seed % 4); b.rank = 7;
+    a.Reset(seed * 31u); b.Reset(seed * 17u);
+    m.Reset(false);
+    rec.Start();
+    int n = 0, points = 0;
+    for (int after = 0; n < 120 * 400 && after < 180; ++n) {
+      const Input x = a.Think(m, 0), y = b.Think(m, 1);
+      rec.Before(m);
+      m.Tick(x, y);
+      rec.After(m, x, y);
+      for (int i = 0; i < 2; ++i) seen[n][i] = {m.f[i].pos.x, m.f[i].pose.el, m.f[i].pos.z};
+      Event e;
+      while (m.PollEvent(e)) points += e.type == Ev::Ippon && e.a != 0;
+      after += m.phase == Phase::Over;
+    }
+    int pick[6];
+    const int k = rec.Pick(pick, 5);
+    CHECK(k >= points);
+    for (int i = 0; i < k; ++i) {
+      static Player p;
+      p.Open(rec, pick[i], 1.0f);
+      const Moment& w = p.What();
+      ippons += w.kind == MomentKind::Ippon;
+      extras += w.kind != MomentKind::Ippon;
+      int at = w.hit - 120;
+      if (at < w.from) at = w.from;
+      bool same = true, landed = false;
+      while (p.Tick()) {
+        for (int f = 0; f < 2; ++f) same &= p.m.f[f].pos.x == seen[at][f].x && p.m.f[f].pose.el == seen[at][f].y && p.m.f[f].pos.z == seen[at][f].z;
+        ++at;
+        ++frames;
+        if (at == w.hit) landed = p.m.f[w.who].act == Act::Zanshin && p.m.f[w.who].sinceContact < 0.02f;
+      }
+      CHECK(same);
+      CHECK(landed);
+      CHECK(at >= w.hit + 60);
+    }
+  }
+  std::printf("  tua lai %d ippon va %d don khac, %d khung khop het, may ghi nang %d KB\n", ippons, extras, frames, static_cast<int>(sizeof(Recorder) / 1024));
+  CHECK(ippons >= 6);
+}
+
 static void T22_JogaiNeedsWholeFoot() {
   Rig r(2.4f);
   const float half = r.m.tune.courtHalf;
@@ -792,6 +843,7 @@ int main() {
       {"trình diễn đủ mọi động tác", T21_DemoPlaysEveryMove},
       {"jogai khi cả bàn chân ra ngoài", T22_JogaiNeedsWholeFoot},
       {"đi qua nhau không chồng lên nhau", T23_BodiesNeverMerge},
+      {"xem lại đúng y như lúc đấu", T24_ReplayIsExact},
   };
   int bad = 0;
   for (const auto& t : all) {
