@@ -41,6 +41,20 @@ let mx = 640, my = 360;
 const drag = async (dx, dy, steps = 4) => { for (let i = 0; i < steps; i++) { mx += dx / steps; my += dy / steps; await page.mouse.move(mx, my); await go(1 / 60); } };
 const begin = async (m) => { await page.evaluate((k) => window.kendo.start(k), m); mx = 640; my = 360; await page.mouse.move(mx, my); await go(1.3); };
 
+const finish = async () => {
+  writeFileSync(join(out, "loi.txt"), errors.join("\n"));
+  assert.deepEqual(errors, [], "trang không được báo lỗi");
+  await browser.close(); server.close();
+  console.log("DAT chơi thử bằng Chrome");
+  process.exit(0);
+};
+// Chỉ quay một đoạn hai máy đấu, chạy riêng để không bắt phần kiểm thử phải chờ
+if (process.env.CLIP) {
+  await begin("xem");
+  filming = true; await go(+process.env.CLIP); filming = false;
+  await finish();
+}
+
 await go(1.2, true);
 await shot("01-man-hinh-chinh");
 
@@ -96,13 +110,6 @@ await shot("16-het-the-luc");
 await page.mouse.up();
 await page.keyboard.press("KeyV"); await go(0.8); await shot("17-goc-nhin-thu-nhat"); await page.keyboard.press("KeyV");
 
-if (process.env.CLIP) {
-  await begin("xem");
-  filming = true; await go(+process.env.CLIP); filming = false;
-}
 await begin("dau");
 await page.setViewport({ width: 900, height: 700 }); await go(0.3); await shot("18-cua-so-nho");
-writeFileSync(join(out, "loi.txt"), errors.join("\n"));
-assert.deepEqual(errors, [], "trang không được báo lỗi");
-await browser.close(); server.close();
-console.log("DAT chơi thử bằng Chrome");
+await finish();
