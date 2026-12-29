@@ -1,0 +1,39 @@
+{
+  "v": 1,
+  "fighter": { "name": "Neito", "sex": "nam", "hair": 0, "hairColor": 0, "build": 1, "level": 0 },
+  "points": { "total": 440, "single": 380, "team": 45, "study": 15 },
+  "single": { "wins": 18, "losses": 11, "draws": 2 },
+  "team": { "wins": 6, "losses": 4, "draws": 0 },
+  "streak": { "current": 2, "best": 5 },
+  "records": { "ippon": 41, "shutouts": 7 },
+  "study": {
+    "studyPoints": 86, "passed": { "6kyu": "2026-12-10", "5kyu": "2026-12-14", "4kyu": "2026-12-20" },
+    "diffPass": { "easy": 2, "medium": 0, "hard": 0 }, "practiceAwarded": {}, "practiceCorrect": 52,
+    "shinStreak": 4, "shinBest": 12, "advStreak90": 0, "advStreak95": 0, "shogo": {}, "danFail": null,
+    "rankAwarded": { "level-6kyu": true, "level-5kyu": true, "level-4kyu": true }
+  },
+  "badges": [
+    { "id": "study-sword1", "name": "Huy hiệu Kiếm học tập cấp 1", "at": "2026-12-12" },
+    { "id": "study-mind1", "name": "Huy hiệu Tâm cấp 1", "at": "2026-12-15" }
+  ],
+  "book": { "page": 10, "read": [1, 2, 3, 4, 5, 6, 7, 8, 9], "marks": [8] },
+  "techniques": {
+    "debana-kote": { "saved": true, "savedAt": "2026-12-27T13:00:00Z", "note": "Toàn đánh muộn. Nhìn mũi kiếm chứ đừng nhìn tay.", "noteAt": "2026-12-27T13:20:00Z", "tries": 48, "full": 11, "last": [31, 15, 31, 7, 31, 15, 15, 31, 7, 15, 31, 15, 31, 7, 15, 31, 15, 7, 15, 31], "at": "2026-12-27T13:20:00Z" },
+    "men": { "saved": true, "savedAt": "2026-12-20T13:00:00Z", "note": "", "noteAt": "", "tries": 112, "full": 70, "last": [31, 31, 31, 15, 31, 31, 31, 31, 15, 31, 31, 31, 31, 31, 15, 31, 31, 31, 31, 15], "at": "2026-12-29T13:00:00Z" },
+    "men-kaeshi-dou": { "saved": true, "savedAt": "2026-12-25T13:00:00Z", "note": "", "noteAt": "", "tries": 35, "full": 9, "last": [31, 15, 31, 15, 31, 31, 15, 31, 7, 31], "at": "2026-12-25T13:00:00Z" }
+  },
+  "practice": { "reps": 20, "speed": 0.7, "cue": true, "slow": true, "keys": true },
+  "matches": [],
+  "moves": [],
+  "style": {
+    "strikes": { "men": 88, "kote": 56, "dou": 28, "tsuki": 12, "hiki": 16 },
+    "ippon": { "men": 19, "kote": 11, "dou": 7, "tsuki": 1, "hiki": 3 },
+    "guardTries": 100, "guardOk": 61, "guardPerfect": 18, "semeSeconds": 210, "semeCount": 100,
+    "lack": { "blade": 4, "hasuji": 3, "kikentai": 6, "zanshin": 9 }
+  },
+  "owned": [],
+  "outfit": { "keikogi": "keikogi-navy", "hakama": "hakama-navy", "men": "men-navy", "kote": "kote-navy", "do": "do-black", "tare": "tare-navy" },
+  "outfits": [],
+  "shinai": "bamboo",
+  "settings": {}
+}

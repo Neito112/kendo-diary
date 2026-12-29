@@ -5,7 +5,9 @@
   "scripts": {
     "build": "node build.mjs",
     "test": "node wasm-test.mjs",
-    "e2e": "node e2e.mjs"
+    "e2e": "node e2e.mjs",
+    "dot1:donvi": "node kiem/don-vi.mjs",
+    "dot1:man": "node kiem/man.mjs"
   },
   "dependencies": {
     "three": "0.188.0"
