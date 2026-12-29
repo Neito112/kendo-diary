@@ -6,6 +6,7 @@ import { sound, wake } from "./audio.js";
 
 const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
+const manual = params.has("kiem"); // kiểm thử tự động cầm nhịp thời gian, xem web/e2e.mjs
 const store = {
   get: (k, d) => { try { return JSON.parse(localStorage.getItem("kendo-thu-" + k)) ?? d; } catch { return d; } },
   set: (k, v) => { try { localStorage.setItem("kendo-thu-" + k, JSON.stringify(v)); } catch { /* trình duyệt chặn lưu */ } },
@@ -79,14 +80,14 @@ const applyCam = () => core.camera(opt.side, opt.zoom, opt.first ? 1 : 0);
 function start(m) {
   mode = m;
   core.matchSeconds(opt.minutes * 60);
-  core.start(MODES[m].id, opt.rank, opt.rank2, (Math.random() * 1e9) | 0, opt.nitou && m !== "xem" ? 1 : 0);
+  core.start(MODES[m].id, opt.rank, opt.rank2, manual ? 12345 : (Math.random() * 1e9) | 0, opt.nitou && m !== "xem" ? 1 : 0);
   applyCam();
   for (const f of figs) f.hist.length = 0;
   running = true; paused = false;
   $("#menu").hidden = true; $("#pause").hidden = true;
   hud.reset();
   wake();
-  if (m !== "xem") lock();
+  if (m !== "xem" && !manual) lock();
 }
 function lock() {
   try { const p = canvas.requestPointerLock({ unadjustedMovement: true }); p?.catch?.(() => canvas.requestPointerLock()?.catch?.(() => {})); } catch { /* chơi không khóa con trỏ */ }
@@ -105,7 +106,7 @@ document.querySelectorAll("[data-mode]").forEach((b) => { b.onclick = () => star
 $("#resume").onclick = resume; $("#again").onclick = () => start(mode); $("#quit").onclick = toMenu;
 $("#over-again").onclick = () => start(mode); $("#over-quit").onclick = toMenu;
 document.addEventListener("pointerlockchange", () => { if (!document.pointerLockElement && running && !paused && mode !== "xem" && !hud.over) pause(); });
-addEventListener("blur", pause);
+if (!params.has("kiem")) addEventListener("blur", pause);
 
 // ---------- Phím và chuột
 const playing = () => running && !paused;
@@ -124,7 +125,7 @@ addEventListener("contextmenu", (e) => { if (e.target === canvas || playing()) e
 canvas.addEventListener("mousedown", (e) => {
   if (!playing()) return;
   e.preventDefault();
-  if (mode !== "xem" && !document.pointerLockElement) lock();
+  if (mode !== "xem" && !manual && !document.pointerLockElement) lock();
   if (e.button === 0) core.key(KEY.Lmb, 1);
   if (e.button === 2) core.key(KEY.Rmb, 1);
 });
@@ -257,6 +258,9 @@ function frame(t) {
   const dt = Math.min(0.1, (t - lastT) / 1000);
   lastT = t;
   if (dt > 0) fps += (1 / dt - fps) * 0.05;
+  advance(dt, true);
+}
+function advance(dt, draw) {
   if (!paused || !running) {
     if (freeze > 0) freeze -= dt; else core.step(dt * (params.has("cham") ? +params.get("cham") : 1));
   }
@@ -273,13 +277,13 @@ function frame(t) {
   if (running) drawHud(s, dt);
   document.body.classList.toggle("play", running);
   document.body.classList.toggle("locked", playing() && mode !== "xem" && !hud.over);
-  renderer.render(scene, camera);
+  if (draw) renderer.render(scene, camera);
 }
 // Nền của màn hình chính là một trận hai máy đấu thật.
 core.start(3, 7, 8, 11, 0);
 core.camera(1, 1.15, 0);
-requestAnimationFrame(frame);
+if (manual) advance(0.02, true); else requestAnimationFrame(frame);
 $("#loading").remove();
 $("#menu").hidden = false;
 if (params.has("che-do") && MODES[params.get("che-do")]) start(params.get("che-do"));
-window.kendo = { core, start, fps: () => Math.round(fps) };
+window.kendo = { core, start, advance, fps: () => Math.round(fps) };

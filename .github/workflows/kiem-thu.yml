@@ -26,3 +26,14 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y clang lld
       - run: npm ci && npm run build && npm test
         working-directory: web
+      - run: npm run e2e
+        working-directory: web
+        timeout-minutes: 12
+        env:
+          CLIP: ${{ github.event_name == 'push' && '9' || '' }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: anh-choi-thu
+          path: web/anh
+          retention-days: 14
