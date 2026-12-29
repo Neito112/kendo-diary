@@ -4,6 +4,8 @@ import { buildDojo } from "./dojo.js";
 import { Figure } from "./figure.js";
 import { InputView, buildInputs } from "./inputs.js";
 import { sound, wake } from "./audio.js";
+import { Reel } from "./reel.js";
+import { celebration } from "./celebrate.js";
 
 const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
@@ -91,7 +93,7 @@ function start(m) {
   for (const f of figs) f.hist.length = 0;
   running = true; paused = false;
   $("#menu").hidden = true; $("#pause").hidden = true;
-  hud.reset();
+  hud.reset(); after.reset();
   wake();
   if (m !== "xem" && !manual) lock();
 }
@@ -148,17 +150,18 @@ function pause() {
 }
 const watching = () => mode === "xem" || mode === "dongtac";
 function resume() { paused = false; $("#pause").hidden = true; if (!watching()) lock(); }
-function toMenu() { running = false; $("#moves").hidden = true; paused = true; releaseAll(); $("#pause").hidden = true; $("#menu").hidden = false; if (document.pointerLockElement) document.exitPointerLock(); }
+function toMenu() { running = false; after.reset(); $("#moves").hidden = true; paused = true; releaseAll(); $("#pause").hidden = true; $("#menu").hidden = false; if (document.pointerLockElement) document.exitPointerLock(); }
 
 document.querySelectorAll("[data-mode]").forEach((b) => { b.onclick = () => start(b.dataset.mode); });
 $("#moves-quit").onclick = toMenu; $("#resume").onclick = resume; $("#again").onclick = () => start(mode); $("#quit").onclick = toMenu;
-$("#over-again").onclick = () => start(mode); $("#over-quit").onclick = toMenu;
+$("#over-replay").onclick = () => after.replay(); $("#over-again").onclick = () => start(mode); $("#over-quit").onclick = toMenu;
 document.addEventListener("pointerlockchange", () => { if (!document.pointerLockElement && running && !paused && !watching() && !hud.over) pause(); });
-if (!params.has("kiem")) addEventListener("blur", () => { if (mode !== "dongtac") pause(); });
+if (!params.has("kiem")) addEventListener("blur", () => { if (!hud.over && mode !== "dongtac") pause(); });
 
 // ---------- Phím và chuột
 const playing = () => running && !paused;
 addEventListener("keydown", (e) => {
+  if (after.busy()) { if (["KeyF", "Space", "Enter", "Escape"].includes(e.code)) { e.preventDefault(); if (!e.repeat) after.skip(); } return; }
   if (e.code === "Escape" && watching()) { if (mode === "xem") pause(); else toMenu(); return; }
   if (mode === "dongtac" && running) {
     const n = moves.items.length;
@@ -176,6 +179,7 @@ addEventListener("keydown", (e) => {
 addEventListener("keyup", (e) => { if (KEY[e.code]) core.key(KEY[e.code], 0); });
 addEventListener("contextmenu", (e) => { if (e.target === canvas || playing()) e.preventDefault(); });
 canvas.addEventListener("mousedown", (e) => {
+  if (after.busy()) { after.skip(); return; }
   if (!playing()) return;
   e.preventDefault();
   if (!watching() && !manual && !document.pointerLockElement) lock();
@@ -186,6 +190,8 @@ addEventListener("mouseup", (e) => { if (e.button === 0) core.key(KEY.Lmb, 0); i
 addEventListener("mousemove", (e) => { if (playing() && !watching()) core.mouse(e.movementX / innerHeight, -e.movementY / innerHeight); });
 canvas.addEventListener("wheel", (e) => { e.preventDefault(); opt.zoom = Math.min(1.45, Math.max(0.9, opt.zoom + Math.sign(e.deltaY) * 0.05)); saveOpt(); applyCam(); }, { passive: false });
 
+// Chữ trên phím vẽ bằng EB Garamond, nên chờ chữ tải xong rồi mới dựng phím.
+await Promise.race([document.fonts.load('400 40px "EB Garamond"', "WASDQE").catch(() => {}), new Promise((ok) => setTimeout(ok, 3000))]);
 buildInputs();
 const inputs = new InputView();
 
@@ -193,9 +199,9 @@ const inputs = new InputView();
 const SPECIAL = ["", "Debana", "Hikibana", "Nuki", "Hiki"];
 const hud = {
   over: false, noteT: 0, tickT: 0, bigT: 0, pick: -1, pickT: 0,
-  pair: [-1, -1], pull: $("#pull"), rim: $("#rim"), ring: $("#ring"), arc: $("#arc"), dot: $("#dot"), tick: $("#tick"), tickName: $("#tick-name"), lock: $("#locked"), choice: $("#choice"),
+  pair: [-1, -1], pull: $("#pull"), rim: $("#rim"), ring: $("#ring"), arc: $("#arc"), dot: $("#dot"), tick: $("#tick"), tickName: $("#tick-name"), lock: $("#locked"), shade: $("#shade"), marks: [[], []], choice: $("#choice"),
   note: $("#note"), big: $("#big"), hint: $("#cue"),
-  reset() { this.over = false; this.noteT = this.tickT = this.bigT = this.pickT = 0; this.pick = -1; inputs.reset(); $("#over").hidden = true; this.note.className = ""; this.big.className = ""; },
+  reset() { this.over = false; this.noteT = this.tickT = this.bigT = this.pickT = 0; this.pick = -1; this.marks = [[], []]; this.shade.className = ""; inputs.reset(); $("#over").hidden = true; this.note.className = ""; this.big.className = ""; },
   strokeName(line, tech, special) {
     const n = tech > 0 ? core.counterName(tech - 1) : core.callName(line);
     return special ? `${SPECIAL[special]}-${n.toLowerCase()}` : n;
@@ -210,19 +216,54 @@ const hud = {
     this.tickT = kind === "guard" ? 0.30 : 0.50;
   },
   say(text, tone, t = 2.6) { this.note.textContent = text; this.note.className = "on " + tone; this.noteT = t; },
-  shout(text, sub, side, t = 1.9) { $("#big-main").textContent = text; $("#big-sub").textContent = sub ?? ""; this.big.className = `on ${side}`; this.bigT = t; },
+  shout(text, sub, side, t = 1.9, five = []) {
+    $("#big-main").textContent = text; $("#big-sub").textContent = sub ?? "";
+    $("#five").replaceChildren(...five.map((n) => { const e = document.createElement("span"); e.textContent = n; return e; }));
+    this.big.className = `on ${side}`; this.shade.className = "on"; this.bigT = t;
+  },
 };
 const me = 0;
+// Sau trận: tua lại đòn hay, rồi ăn mừng nếu có gói ăn mừng, rồi mới tới bảng kết quả.
+const after = {
+  wait: -1, show: null, winner: 0,
+  reel: new Reel(core, {
+    name: (m) => hud.strokeName(m.line, m.technique, m.special),
+    lack: (flags) => lacks(flags).join(", ") || "đủ cả năm điều kiện",
+    cut: () => { for (const f of figs) f.hist.length = 0; hud.big.className = hud.shade.className = ""; },
+  }),
+  busy() { return running && (this.reel.on || !!this.show); },
+  reset() { this.wait = -1; this.show = null; this.reel.done = null; if (this.reel.on) this.reel.close(); },
+  begin(winner) { this.winner = winner; this.wait = 1.9; }, // chờ zanshin của đòn cuối xong thì mới tua
+  replay() { $("#over").hidden = true; if (!this.open(() => this.panel())) this.panel(); },
+  open(done) { this.reel.done = done; return this.reel.open(mode === "xem" ? ["Đỏ", "Trắng"] : ["Bạn", "Đối thủ"]); },
+  celebrate() {
+    const s = core.state();
+    this.show = celebration.play?.({ winner: this.winner, mine: mode !== "xem" && this.winner === me, score: [s.f[0].ippon, s.f[1].ippon], last: this.reel.shots.at(-1)?.m ?? null, scene, camera, figs, core }) ?? null;
+    if (!this.show) this.panel();
+  },
+  skip() { if (this.reel.on) this.reel.skip(); else if (this.show) { this.show.skip?.(); this.show = null; this.panel(); } },
+  step(dt) {
+    if (this.wait > 0 && (this.wait -= dt) <= 0 && !this.open(() => this.celebrate())) this.celebrate();
+    if (this.show && this.show.step(dt)) { this.show = null; this.panel(); }
+  },
+  panel() {
+    const s = core.state(), w = this.winner;
+    $("#over-title").textContent = mode === "xem" ? (w === 0 ? "Đỏ thắng" : "Trắng thắng") : (w === 0 ? "Bạn thắng" : "Bạn thua");
+    $("#over-score").textContent = `${s.f[0].ippon} : ${s.f[1].ippon}`;
+    $("#over-replay").hidden = !this.reel.shots.length;
+    $("#over").hidden = false; if (document.pointerLockElement) document.exitPointerLock();
+  },
+};
+const lacks = (flags) => [[FLAG.Blade, "trúng gốc kiếm vì đứng quá gần"], [FLAG.Hasuji, "lưỡi kiếm lệch hướng"], [FLAG.KiKenTai, "kiếm và chân không cùng lúc"], [FLAG.Zanshin, "thiếu zanshin"]].filter(([f]) => !(flags & f)).map(([, t]) => t);
+// Lời trọng tài hô và ký hiệu trên bảng điểm. Hô theo chỗ trúng, không theo tên kỹ thuật.
+const CALL = ["", "Men", "Kote", "Kote", "Dou", "Dou", "Tsuki"], MARK = ["ハ", "メ", "コ", "コ", "ド", "ド", "ツ"];
+const FIVE = ["đúng chỗ", "đúng phần kiếm", "đúng hướng lưỡi", "khí, kiếm, thân cùng lúc", "zanshin"];
 function reason(j) {
   if (j.result === RESULT.Whiff) return j.flags & FLAG.Blade ? "Hụt, mũi kiếm lệch khỏi đối thủ" : "Hụt, kiếm chưa tới";
   if (j.result === RESULT.Blocked) return "Bị đỡ";
   if (j.result === RESULT.Perfect) return "Bị đỡ hoàn hảo";
   if (j.flags & FLAG.Aiuchi) return "Hai bên cùng trúng, không ai được điểm";
-  const miss = [];
-  if (!(j.flags & FLAG.Blade)) miss.push("trúng gốc kiếm vì đứng quá gần");
-  if (!(j.flags & FLAG.Hasuji)) miss.push("lưỡi kiếm lệch hướng");
-  if (!(j.flags & FLAG.KiKenTai)) miss.push("kiếm và chân không cùng lúc");
-  if (!(j.flags & FLAG.Zanshin)) miss.push("thiếu zanshin");
+  const miss = lacks(j.flags);
   return miss.length ? "Trúng nhưng " + miss.join(", ") : "";
 }
 // Hình phím và chuột đi theo sự kiện của lõi: kiếm nhận hướng nào thì nét bút quét hướng đó.
@@ -233,7 +274,7 @@ function onInputEvent(e) {
   if (e.type === EV.Locked) inputs.deny();
 }
 function onEvent(e) {
-  if (mode === "dongtac") {
+  if (mode === "dongtac" || after.reel.on) {
     if (e.type === EV.Strike || e.type === EV.CounterGo) sound.swish();
     if (e.type === EV.Hit) sound.hit((e.b & 15) === 15);
     if (e.type === EV.Perfect || e.type === EV.Clash) sound.clash(1);
@@ -262,23 +303,19 @@ function onEvent(e) {
     case EV.Ippon: {
       const j = core.judge(e.who);
       const side = e.who === 0 ? "red" : "white";
-      hud.shout("Ippon", e.a ? hud.strokeName(e.a, e.b, j.special) : "Đối thủ phạm lỗi hai lần", side);
+      const base = CALL[e.a], name = e.a ? hud.strokeName(e.a, e.b, j.special) : "";
+      hud.marks[e.who].push(MARK[e.a]);
+      hud.shout(`${base || "Ippon"} ari`, e.a ? (name === base ? "Đủ cả năm điều kiện" : `${name}, đủ cả năm điều kiện`) : "Đối thủ phạm lỗi hai lần", side, 2.1, e.a ? FIVE : []);
       sound.whistle();
       break;
     }
     case EV.Hansoku: hud.shout("Hansoku", "Ra khỏi sân", e.who === 0 ? "red" : "white"); break;
     case EV.Encho: hud.shout("Encho", "Ai ghi điểm trước thắng", "mid"); break;
-    case EV.Over: hud.over = true; setTimeout(() => {
-      if (!running) return;
-      const s = core.state();
-      $("#over-title").textContent = mode === "xem" ? (e.who === 0 ? "Đỏ thắng" : "Trắng thắng") : (e.who === 0 ? "Bạn thắng" : "Bạn thua");
-      $("#over-score").textContent = `${s.f[0].ippon} : ${s.f[1].ippon}`;
-      $("#over").hidden = false; if (document.pointerLockElement) document.exitPointerLock();
-    }, 1700); break;
+    case EV.Over: hud.over = true; after.begin(e.who); break;
   }
 }
 
-const CIRC = 2 * Math.PI * 47;
+const CIRC = 2 * Math.PI * 49.8;
 function drawHud(s, dt) {
   const p = s.f[me], o = s.f[1 - me], watch = mode === "xem";
   const practice = mode === "do" || mode === "danh";
@@ -286,24 +323,27 @@ function drawHud(s, dt) {
   $("#clock").textContent = practice ? "Tập" : s.phase === PHASE.Encho ? "Encho" : `${m}:${String(sec).padStart(2, "0")}`;
   for (const [id, f] of [["#red", p], ["#white", o]]) {
     const el = $(id);
-    const key = `${f.ippon}/${f.hansoku}`;
-    if (el.dataset.k !== key) { el.dataset.k = key; el.replaceChildren(...Array.from({ length: practice ? 1 : 2 }, (_, i) => { const d = document.createElement("i"); if (practice) d.textContent = f.ippon; else if (i < f.ippon) d.className = "got"; return d; }), ...Array.from({ length: f.hansoku }, () => { const d = document.createElement("b"); return d; })); }
+    const marks = hud.marks[id === "#red" ? 0 : 1], key = `${f.ippon}/${f.hansoku}/${practice}`;
+    if (el.dataset.k !== key) {
+      el.dataset.k = key;
+      const add = (tag, cls, text) => { const d = document.createElement(tag); d.className = cls; d.textContent = text; return d; };
+      el.replaceChildren(...Array.from({ length: f.hansoku }, () => add("b", "", "")), ...(practice ? [add("i", "count", f.ippon)] : [...marks.map((m) => add("em", "", m)), ...[0, 1].map((n) => add("i", n < f.ippon ? "got" : "", ""))]));
+    }
   }
   const h = innerHeight, tune = now.ringRadius;
   const seme = p.act === ACT.Seme && !watch;
   hud.ring.classList.toggle("on", seme);
   hud.ring.classList.toggle("spent", p.exhausted);
   if (seme) {
-    const d = tune * h * 2 * (50 / 44);
+    const d = tune * h * 2 * (50 / 45);
     hud.ring.style.width = hud.ring.style.height = d + "px";
     hud.arc.style.strokeDasharray = `${CIRC * p.sta / 100} ${CIRC}`;
     hud.dot.style.transform = `translate(${p.ringX * h}px,${-p.ringY * h}px)`;
-    hud.pull.setAttribute("x2", 50 + p.ringX / tune * 44); hud.pull.setAttribute("y2", 50 - p.ringY / tune * 44);
+    hud.pull.setAttribute("x2", 50 + p.ringX / tune * 45); hud.pull.setAttribute("y2", 50 - p.ringY / tune * 45);
     hud.rim.style.opacity = (0.55 + 0.45 * Math.min(1, Math.hypot(p.ringX, p.ringY) / tune)).toFixed(2); // vành sáng dần khi sắp kéo ra khỏi vòng
   }
   const denied = p.lock > 0 || (p.exhausted && p.act === ACT.Seme);
   hud.lock.classList.toggle("on", !watch && denied);
-  inputs.box.hidden = !opt.keys;
   $("#who").hidden = !watch;
   inputs.update(dt, core.input(), denied);
   const choose = p.act === ACT.Choice && !watch;
@@ -312,16 +352,16 @@ function drawHud(s, dt) {
   const picked = !choose && hud.pickT > 0 ? hud.pick : -1; // vừa chọn xong: phím đã chọn lún xuống, phím kia mờ đi
   hud.choice.classList.toggle("on", choose || picked >= 0);
   hud.choice.dataset.pick = picked;
-  hud.choice.style.marginLeft = opt.first ? 0 : `${opt.side * 9}vh`; // né sang phía trống, không che người chơi
+  inputs.box.hidden = !opt.keys || choose || picked >= 0; // lúc chọn phản đòn thì chỉ còn Q và E
   if (choose) {
     hud.pair = [core.counterIndex(p.guard, 0), core.counterIndex(p.guard, 1)];
     $("#cq").textContent = core.counterName(hud.pair[0]);
     $("#ce").textContent = core.counterName(hud.pair[1]);
     $("#choice-bar").style.transform = `scaleX(${Math.max(0, 1 - p.actT / now.tChoice)})`;
   }
-  hud.tickT -= dt; hud.tick.classList.toggle("on", hud.tickT > 0 && !choose); hud.tickName.classList.toggle("on", hud.tickT > 0 && !choose);
+  hud.tickT -= dt; if (choose) hud.tickT = 0; hud.tick.classList.toggle("on", hud.tickT > 0); hud.tickName.classList.toggle("on", hud.tickT > 0);
   hud.noteT -= dt; if (hud.noteT <= 0) hud.note.classList.remove("on");
-  hud.bigT -= dt; if (hud.bigT <= 0) hud.big.classList.remove("on");
+  hud.bigT -= dt; if (hud.bigT <= 0) hud.big.classList.remove("on"), hud.shade.classList.remove("on");
 
   // Gợi ý khi tập đỡ: hướng đòn đang tới, sáng lên đúng lúc nên ấn.
   let cue = false;
@@ -346,12 +386,13 @@ function frame(t) {
 }
 function advance(dt, draw) {
   if (!paused || !running) {
-    if (freeze > 0) freeze -= dt; else core.step(dt * (running && mode === "dongtac" ? moves.speed() : params.has("cham") ? +params.get("cham") : 1));
+    if (after.reel.on) after.reel.step(dt); else if (freeze > 0) freeze -= dt; else core.step(dt * (running && mode === "dongtac" ? moves.speed() : params.has("cham") ? +params.get("cham") : 1));
   }
   for (let e; (e = core.event());) if (running) onEvent(e);
   if (!running && core.state().phase === PHASE.Over) core.start(3, opt.rank, opt.rank2, (Math.random() * 1e9) | 0, 0);
+  if (running && !paused) after.step(dt);
   const s = core.state(), pose = core.pose();
-  figs.forEach((f, i) => f.update(pose, i, s.f[i].act === ACT.Strike && s.f[i].actT > s.f[i].contact * 0.62, opt.first && i === me && running));
+  figs.forEach((f, i) => f.update(pose, i, s.f[i].act === ACT.Strike && s.f[i].actT > s.f[i].contact * 0.62, opt.first && i === me && running && !after.reel.on));
   camera.position.fromArray(s.cam);
   camera.fov = s.fov * (camera.aspect < 1.2 ? 1.25 : 1);
   camera.updateProjectionMatrix();
@@ -359,7 +400,7 @@ function advance(dt, draw) {
   sun.target.position.set((s.f[0].x + s.f[1].x) / 2, 0, (s.f[0].z + s.f[1].z) / 2);
   sun.position.copy(sun.target.position).add(new THREE.Vector3(-6.5, 7.5, 3.5));
   const show = running && mode === "dongtac";
-  if (running && !show) drawHud(s, dt);
+  if (running && !show && !after.reel.on) drawHud(s, dt);
   document.body.classList.toggle("show", show);
   document.body.classList.toggle("play", running);
   document.body.classList.toggle("locked", playing() && !watching() && !hud.over);
@@ -373,4 +414,4 @@ if (manual) advance(0.02, true); else requestAnimationFrame(frame);
 $("#loading").remove();
 $("#menu").hidden = false;
 if (params.has("che-do") && MODES[params.get("che-do")]) start(params.get("che-do"));
-window.kendo = { core, start, advance, moves, fps: () => Math.round(fps) };
+window.kendo = { core, start, advance, moves, after, celebration, fps: () => Math.round(fps) };

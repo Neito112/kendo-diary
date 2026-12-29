@@ -121,7 +121,7 @@ export function buildDojo(scene, renderer) {
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 1, far: 20 });
-  sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02; sun.shadow.radius = 5;
+  sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.035; sun.shadow.radius = 5;
   scene.add(sun, sun.target);
   const rim = new THREE.DirectionalLight(0xbcd2ff, 0.9);
   rim.position.set(6, 4, -6);

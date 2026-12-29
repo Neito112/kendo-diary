@@ -7,7 +7,7 @@ import puppeteer from "puppeteer-core";
 
 const root = new URL("../choi/", import.meta.url).pathname, out = process.env.OUT ?? "anh";
 mkdirSync(join(out, "clip"), { recursive: true });
-const types = { ".html": "text/html", ".js": "text/javascript", ".wasm": "application/wasm" };
+const types = { ".html": "text/html", ".js": "text/javascript", ".wasm": "application/wasm", ".woff2": "font/woff2" };
 const server = createServer((q, r) => {
   const f = q.url.split("?")[0].replace(/\/$/, "/index.html").slice(1);
   try { const b = readFileSync(join(root, f)); r.writeHead(200, { "content-type": types[extname(f)] ?? "application/octet-stream" }); r.end(b); } catch { r.writeHead(404); r.end(); }
@@ -67,6 +67,12 @@ const parry = async (s, answer) => {
   for (let i = 0; i < 16; i++) { await go(1 / 60); if ((await st()).f[0].act === 6) { await go(0.22); await page.keyboard.down(answer); await go(0.12); await page.keyboard.up(answer); break; } }
   await go(0.2); await page.mouse.up({ button: "right" });
 };
+const reeling = () => page.evaluate(() => window.kendo.after.reel.on);
+const toReel = async () => {
+  await begin("xem");
+  for (let n = 0; n < 400 && !await reeling(); n++) await go(1);
+  assert.equal(await reeling(), true, "hết trận thì tự tua lại đòn hay");
+};
 // Quay một đoạn có bấm phím và kéo chuột thật, mỗi đoạn chạy riêng để không phải chờ nhau
 if (process.env.CLIP) {
   if (process.env.CLIP.startsWith("dongtac:")) { // từng động tác: chậm một lượt, nhanh một lượt
@@ -77,6 +83,13 @@ if (process.env.CLIP) {
       const len = await page.evaluate((k) => { window.kendo.moves.play(k, true); return window.kendo.moves.length; }, i);
       filming = true; await go(len / 0.25); await go(len); filming = false;
     }
+    await finish();
+  }
+  if (process.env.CLIP.startsWith("tua")) { // chạy hết một trận máy đấu máy rồi chỉ quay phần tua lại
+    await page.select("#rank", "8"); await page.select("#rank2", "9");
+    await toReel(); filming = true;
+    for (let n = 0; n < 1800 && await reeling(); n++) await go(1 / 30);
+    await go(0.4); filming = false;
     await finish();
   }
   const [what, secs] = process.env.CLIP.split(":"), full = () => clip >= +secs * 30;
@@ -171,6 +184,7 @@ await shot("13-do");
 for (let i = 0; i < 20 && (await st()).f[0].act !== 6; i++) await go(1 / 60);
 assert.equal((await st()).f[0].act, 6, "đỡ đúng lúc phải mở phản đòn");
 assert.equal(await on("#choice"), true, "hiện Q và E");
+assert.equal(await page.$eval("#inputs", (e) => e.hidden), true, "lúc chọn phản đòn thì mọi thứ khác ẩn");
 await shot("14-chon-phan-don");
 await page.mouse.up({ button: "right" });
 await page.keyboard.down("KeyE"); await go(0.1);
@@ -189,6 +203,32 @@ await shot("16-het-the-luc");
 await page.mouse.up({ button: "right" });
 await page.mouse.up();
 await page.keyboard.press("KeyV"); await go(0.8); await shot("17-goc-nhin-thu-nhat"); await page.keyboard.press("KeyV");
+
+// Hết trận: tua lại đòn hay, F là bỏ qua, rồi mới tới bảng kết quả
+await toReel();
+for (const [name, t] of [["22-tua-goc-mot", 0.9], ["22-tua-cham-mot", 0]]) {
+  if (t) await go(t);
+  else for (let n = 0; n < 400 && await page.evaluate(() => { const r = window.kendo.after.reel; return !(r.shots[r.n].slow && r.rel > 0); }); n++) await go(1 / 30);
+  await shot(name);
+}
+for (let k = 0, last = 0; k < 6; k++) { // mỗi cảnh sau một tấm lúc vừa chạm
+  let n = 0;
+  for (; n < 700 && await page.evaluate((l) => { const r = window.kendo.after.reel; return r.on && !(r.n > l && r.rel > 0.02); }, last); n++) await go(1 / 30);
+  if (!await reeling()) break;
+  last = await page.evaluate(() => window.kendo.after.reel.n);
+  if (last > 1) await shot(`23-tua-canh-${last}`);
+}
+if (!await reeling()) { await page.click("#over-replay"); await go(0.7); assert.equal(await reeling(), true, "xem lại lần nữa được"); }
+await page.keyboard.press("KeyF"); await go(0.1);
+assert.equal(await reeling(), false, "F là bỏ qua");
+assert.equal(await page.$eval("#over", (e) => e.hidden), false, "bỏ qua rồi thì ra bảng kết quả");
+await shot("24-bang-ket-qua");
+// Chỗ nối cho gói ăn mừng: tua xong thì gọi, diễn xong mới ra kết quả
+await page.evaluate(() => { window.kendo.celebration.play = (info) => { window.moi = info; let t = 0; return { step: (dt) => (t += dt) > 0.5 }; }; });
+await toReel(); await go(0.6); await page.keyboard.press("KeyF"); await go(0.1);
+assert.equal(await page.$eval("#over", (e) => e.hidden), true); assert.ok(await page.evaluate(() => window.moi.score.length === 2));
+await go(0.6); assert.equal(await page.$eval("#over", (e) => e.hidden), false, "ăn mừng xong thì ra bảng kết quả");
+await page.evaluate(() => { window.kendo.celebration.play = null; });
 
 await begin("dau");
 await page.setViewport({ width: 900, height: 700 }); await go(0.3); await shot("18-cua-so-nho");

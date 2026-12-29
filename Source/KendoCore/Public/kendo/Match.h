@@ -47,6 +47,9 @@ class KENDOCORE_API Match {
   void Tick(const Input& a, const Input& b);
   void SetGap(float gap);  // đặt hai bên cách nhau gap mét, dùng khi trình diễn và kiểm thử
   bool PollEvent(Event& out);
+  // Nhìn sự kiện mà không lấy ra: tổng số đã phát từ đầu, và sự kiện thứ back tính từ cái mới nhất.
+  unsigned int EventTotal() const { return evTotal_; }
+  Event EventBack(int back) const { return events_[(evHead_ + evCount_ - 1 - back + kMaxEvents * 2) % kMaxEvents]; }
   float Distance() const { return DistXZ(f[0].pos, f[1].pos); }
   bool Live() const { return phase == Phase::Fight || phase == Phase::Encho; }
   bool WideKote(int who) const { return f[1 - who].stance != Stance::Chudan; }
@@ -55,6 +58,7 @@ class KENDOCORE_API Match {
   static constexpr int kMaxEvents = 96;
   Event events_[kMaxEvents];
   int evHead_ = 0, evCount_ = 0;
+  unsigned int evTotal_ = 0;
   Rng rng_;
 
   void Push(Ev type, int who, int a = 0, int b = 0);
