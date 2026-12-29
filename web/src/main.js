@@ -419,7 +419,10 @@ function advance(dt, draw) {
 core.start(3, 7, 8, 11, 0);
 core.camera(1, 1.15, 0);
 if (manual) advance(0.02, true); else requestAnimationFrame(frame);
-$("#loading").remove();
-$("#menu").hidden = false;
+$("#menu").hidden = params.has("man");
 if (params.has("che-do") && MODES[params.get("che-do")]) start(params.get("che-do"));
-window.kendo = { core, start, advance, moves, after, celebration, fps: () => Math.round(fps) };
+window.kendo = { camera, core, start, advance, moves, after, celebration, fps: () => Math.round(fps) };
+
+if (params.has("man")) await (await import("./ui-gia.js")).fake(window.kendo);
+$("#ban-dung").textContent = "Bản dựng " + new URL(import.meta.url).searchParams.get("v");
+$("#loading").remove();
