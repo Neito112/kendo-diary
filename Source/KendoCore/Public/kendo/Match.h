@@ -52,6 +52,7 @@ class KENDOCORE_API Match {
   Event EventBack(int back) const { return events_[(evHead_ + evCount_ - 1 - back + kMaxEvents * 2) % kMaxEvents]; }
   float Distance() const { return DistXZ(f[0].pos, f[1].pos); }
   bool Live() const { return phase == Phase::Fight || phase == Phase::Encho; }
+  static float ZanshinNeed(bool counter);  // phải giữ zanshin bao lâu sau khi chạm
   bool WideKote(int who) const { return f[1 - who].stance != Stance::Chudan; }
 
  private:

@@ -119,6 +119,7 @@ struct Fighter {
 
   // Zanshin
   bool zanshinBroken = false;
+  float brokeAt = 0.0f;  // mất zanshin sau lúc chạm bao lâu
   Move zanshinMove = Move::None;
   bool judged = false;
   float sinceContact = 99.0f;

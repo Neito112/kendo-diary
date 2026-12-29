@@ -191,6 +191,8 @@ Move Opposite(Move m) {
 
 }  // namespace
 
+float Match::ZanshinNeed(bool counter) { return counter ? kZanshinOji : kZanshinCheck; }
+
 void Match::Push(Ev type, int who, int a, int b) {
   if (evCount_ == kMaxEvents) {
     evHead_ = (evHead_ + 1) % kMaxEvents;
@@ -769,11 +771,14 @@ void Match::UpdateAct(int i, const Input& in) {
           StartStep(1 - i, StepKind::Small, side * (-0.30f / kPassWide), 0.26f, 0.0f);
         }
       }
-      const float need = s.counter ? kZanshinOji : kZanshinCheck;
+      const float need = ZanshinNeed(s.counter);
       if (me.sinceContact < need) {
         const Move opp = Opposite(me.zanshinMove);
         const bool turnBack = opp != Move::None && (in.pressed & MoveKey(opp)) != 0u;
-        if ((in.pressed & (kLmb | kRmb)) != 0u || turnBack) me.zanshinBroken = true;
+        if (((in.pressed & (kLmb | kRmb)) != 0u || turnBack) && !me.zanshinBroken) {
+          me.zanshinBroken = true;
+          me.brokeAt = me.sinceContact;
+        }
       }
       if (!me.judged && me.sinceContact >= need) Judge(i);
       if (me.act == Act::Zanshin && me.actT >= (Passes(me) ? kPassTime + 0.02f : 0.85f)) SetAct(i, Act::Kamae);

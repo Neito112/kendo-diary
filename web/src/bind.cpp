@@ -208,11 +208,16 @@ KD_EXPORT(kd_judge)(int who) -> float* {
   return r;
 }
 // Tua lại đòn hay. kd_reel_pick chọn các đòn, kd_reel_open mở một đòn với một góc máy, kd_reel_step chạy tới.
-static int gPick[8];
+static int gPick[Recorder::kMaxMoments];
 KD_EXPORT(kd_reel_pick)(int max) -> int { return gRec.Pick(gPick, max > 8 ? 8 : max); }
+KD_EXPORT(kd_reel_all)() -> int {
+  for (int i = 0; i < gRec.Count(); ++i) gPick[i] = i;
+  return gRec.Count();
+}
 KD_EXPORT(kd_reel_what)(int i) -> float* {
-  static float r[8];
+  static float r[17];
   const Moment& w = gRec.At(gPick[i]);
+  const auto rel = [&w](int tick) { return static_cast<float>(tick - w.hit) * Match::kDt; };
   r[0] = static_cast<float>(w.kind);
   r[1] = static_cast<float>(w.who);
   r[2] = static_cast<float>(w.line);
@@ -221,6 +226,15 @@ KD_EXPORT(kd_reel_what)(int i) -> float* {
   r[5] = static_cast<float>(w.flags);
   r[6] = static_cast<float>(w.count);
   r[7] = w.clock;
+  r[8] = w.bladeAt;
+  r[9] = w.aimErr / kDeg;
+  r[10] = w.footOff;
+  r[11] = w.brokeAt;
+  r[12] = w.need;
+  r[13] = rel(w.from);
+  r[14] = rel(w.ready);
+  r[15] = rel(w.began);
+  r[16] = rel(w.to < gRec.Ticks() ? w.to : gRec.Ticks());
   return r;
 }
 static void ReelSnap(float dt) {
@@ -251,6 +265,28 @@ KD_EXPORT(kd_reel_step)(float dt, int slowPass) -> float {
   }
   gPlay.View(gCam, gShot, dt);
   return gPlay.Rel();
+}
+// Đứng ở đúng một thời điểm so với lúc chạm, tới hay lùi đều được.
+KD_EXPORT(kd_reel_seek)(float rel, int shot) -> void {
+  gShot = shot;
+  const float at = static_cast<float>(gPlay.What().hit) + rel / Match::kDt;
+  const int tick = static_cast<int>(at);
+  const auto keep = [] {
+    for (int f = 0; f < 2; ++f)
+      for (int k = 0; k < kJointCount; ++k) gPrev[f][k] = gNow[f][k];
+  };
+  if (gPlay.At() != tick + 1) {
+    if (gPlay.At() > tick + 1 || gPlay.At() < tick - 60) gPlay.Seek(tick - 1);
+    while (gPlay.At() <= tick) {
+      Snap();
+      keep();
+      if (!gPlay.Tick()) break;
+    }
+    Snap();
+  }
+  gAcc = (at - static_cast<float>(tick)) * Match::kDt;
+  gPlay.Steady();
+  gPlay.View(gCam, shot, 0.0f);
 }
 KD_EXPORT(kd_reel_close)() -> void {
   gReel = false;

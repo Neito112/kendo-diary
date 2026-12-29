@@ -89,7 +89,9 @@ if (process.env.CLIP) {
     await page.select("#rank", "8"); await page.select("#rank2", "9");
     await toReel(); filming = true;
     for (let n = 0; n < 1800 && await reeling(); n++) await go(1 / 30);
-    await go(0.4); filming = false;
+    await go(5); await page.keyboard.press("KeyW"); await go(4);
+    for (let i = 0; i < 24; i++) { await page.keyboard.press("ArrowLeft"); await go(1 / 15); }
+    await go(0.5); filming = false;
     await finish();
   }
   const [what, secs] = process.env.CLIP.split(":"), full = () => clip >= +secs * 30;
@@ -218,16 +220,26 @@ for (let k = 0, last = 0; k < 6; k++) { // mỗi cảnh sau một tấm lúc v�
   last = await page.evaluate(() => window.kendo.after.reel.n);
   if (last > 1) await shot(`23-tua-canh-${last}`);
 }
-if (!await reeling()) { await page.click("#over-replay"); await go(0.7); assert.equal(await reeling(), true, "xem lại lần nữa được"); }
-await page.keyboard.press("KeyF"); await go(0.1);
+if (await reeling()) { await page.keyboard.press("KeyF"); await go(0.1); }
 assert.equal(await reeling(), false, "F là bỏ qua");
-assert.equal(await page.$eval("#over", (e) => e.hidden), false, "bỏ qua rồi thì ra bảng kết quả");
-await shot("24-bang-ket-qua");
+const result = () => page.$eval("#review", (e) => !e.hidden);
+assert.equal(await result(), true, "bỏ qua rồi thì ra màn xem lại từng đòn");
+const rv = () => page.evaluate(() => { const r = window.kendo.after.review; return { n: r.n, rel: r.rel, play: r.play, count: r.list.length }; });
+let r0 = await rv(); assert.ok(r0.count >= 2 && r0.play, "có các đòn đã trúng, tự chạy chậm");
+await go(1.2); assert.ok((await rv()).rel > r0.rel, "đang chạy");
+await page.evaluate(() => { const r = window.kendo.after.review; r.play = false; r.seek(0); });
+await shot("24-xem-lai-luc-cham");
+await page.keyboard.press("ArrowLeft"); assert.ok(Math.abs((await rv()).rel + 1 / 60) < 1e-4, "mũi tên lùi đúng một khung");
+await page.keyboard.press("KeyD"); await page.keyboard.press("KeyD"); assert.ok(Math.abs((await rv()).rel - 1 / 60) < 1e-4);
+await page.keyboard.press("KeyS"); assert.notEqual((await rv()).n, r0.n, "S sang đòn sau"); await go(1.4); await shot("24-xem-lai-don-khac");
+await page.keyboard.press("KeyC"); await go(0.3); await shot("24-xem-lai-goc-khac");
+await page.keyboard.press("KeyR"); await go(0.2); assert.equal(await result(), false, "R là đấu lại");
 // Chỗ nối cho gói ăn mừng: tua xong thì gọi, diễn xong mới ra kết quả
 await page.evaluate(() => { window.kendo.celebration.play = (info) => { window.moi = info; let t = 0; return { step: (dt) => (t += dt) > 0.5 }; }; });
 await toReel(); await go(0.6); await page.keyboard.press("KeyF"); await go(0.1);
-assert.equal(await page.$eval("#over", (e) => e.hidden), true); assert.ok(await page.evaluate(() => window.moi.score.length === 2));
-await go(0.6); assert.equal(await page.$eval("#over", (e) => e.hidden), false, "ăn mừng xong thì ra bảng kết quả");
+assert.equal(await result(), false); assert.ok(await page.evaluate(() => window.moi.score.length === 2));
+await go(1.2); assert.equal(await result(), true, "ăn mừng xong thì ra màn xem lại");
+await page.keyboard.press("KeyF"); await go(0.1); assert.equal(await page.$eval("#menu", (e) => e.hidden), false, "F là về màn hình chính");
 await page.evaluate(() => { window.kendo.celebration.play = null; });
 
 await begin("dau");

@@ -756,6 +756,13 @@ static void T24_ReplayIsExact() {
       CHECK(same);
       CHECK(landed);
       CHECK(at >= w.hit + 60);
+      // Tua lùi rồi tua tới, từng khung phải y nguyên
+      for (const int to : {w.hit, w.from + 5, w.hit + 30, w.hit - 1}) {
+        CHECK(p.Seek(to));
+        CHECK(p.m.f[0].pose.el == seen[to - 1][0].y && p.m.f[1].pos.z == seen[to - 1][1].z);
+      }
+      CHECK(w.from <= w.ready && w.ready <= w.began && w.began < w.hit && w.hit < w.to);
+      CHECK(w.bladeAt > 0.0f && w.bladeAt < 1.05f);
     }
   }
   std::printf("  tua lai %d ippon va %d don khac, %d khung khop het, may ghi nang %d KB\n", ippons, extras, frames, static_cast<int>(sizeof(Recorder) / 1024));

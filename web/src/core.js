@@ -55,10 +55,11 @@ export async function loadCore(bytes) {
       const [line, technique, flags, result, blade, special, age] = f32(x.kd_judge(who), 7);
       return { line, technique, flags, result, blade, special, age };
     },
-    reel: (max) => Array.from({ length: x.kd_reel_pick(max) }, (_, i) => {
-      const [kind, who, line, technique, special, flags, count, clock] = f32(x.kd_reel_what(i), 8);
-      return { i, kind, who, line, technique, special, flags, count, clock };
+    reel: (max) => Array.from({ length: max ? x.kd_reel_pick(max) : x.kd_reel_all() }, (_, i) => { // không cho max thì lấy mọi đòn đã trúng
+      const [kind, who, line, technique, special, flags, count, clock, bladeAt, aim, foot, broke, need, from, ready, began, to] = f32(x.kd_reel_what(i), 17);
+      return { i, kind, who, line, technique, special, flags, count, clock, bladeAt, aim, foot, broke, need, from, ready, began, to };
     }),
+    reelSeek: x.kd_reel_seek,
     reelOpen: x.kd_reel_open, reelStep: x.kd_reel_step, reelClose: x.kd_reel_close,
     demo: x.kd_demo, demoTime: x.kd_demo_t,
     demos: () => Array.from({ length: x.kd_demo_count() }, (_, i) => ({ name: text(x.kd_demo_name(i)), note: text(x.kd_demo_note(i)) })),
