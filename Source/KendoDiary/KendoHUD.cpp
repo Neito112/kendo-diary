@@ -75,6 +75,28 @@ void AKendoHUD::DrawHUD()
 		Centered(FString(TEXT("Q  ")) + UTF8_TO_TCHAR(kendo::CounterFor(Me.guard, false).name), C.X - Off, C.Y, Gold, 1.2f * S);
 		Centered(FString(TEXT("E  ")) + UTF8_TO_TCHAR(kendo::CounterFor(Me.guard, true).name), C.X + Off, C.Y, Gold, 1.2f * S);
 	}
+	// Phím di chuyển ở góc trái dưới, chuột ở góc phải dưới, chỉ vẽ cái đang bấm. Hình tạm, bố cục theo bản trình duyệt.
+	const unsigned int Held = Actor->GetHeldKeys();
+	const auto Cap = [&](const TCHAR* Letter, float X, float Y)
+	{
+		const float Half = 0.036f * H;
+		DrawRect(Gold.CopyWithNewOpacity(0.9f), X - Half - 2.0f * S, Y - Half - 2.0f * S, 2.0f * Half + 4.0f * S, 2.0f * Half + 4.0f * S);
+		DrawRect(FLinearColor(0.02f, 0.02f, 0.025f, 0.95f), X - Half, Y - Half, 2.0f * Half, 2.0f * Half);
+		Centered(Letter, X, Y, Paper, 1.1f * S);
+	};
+	const float KeyX = 0.04f * W + 0.143f * H, KeyY = H - 0.117f * H, Gap = 0.091f * H;
+	if (Held & kendo::kW) Cap(TEXT("W"), KeyX, KeyY - Gap);
+	if (Held & kendo::kA) Cap(TEXT("A"), KeyX - Gap, KeyY);
+	if (Held & kendo::kS) Cap(TEXT("S"), KeyX, KeyY);
+	if (Held & kendo::kD) Cap(TEXT("D"), KeyX + Gap, KeyY);
+	if (Held & (kendo::kLmb | kendo::kRmb))
+	{
+		const float MX = 0.94f * W - 0.095f * H, MY = H - 0.17f * H, HW = 0.034f * H, HH = 0.055f * H;
+		const FLinearColor Shell(0.03f, 0.03f, 0.035f, 0.95f);
+		DrawRect(Shell, MX - HW, MY - HH, 2.0f * HW, 2.0f * HH);
+		if (Held & kendo::kLmb) DrawRect(FLinearColor(0.85f, 0.35f, 0.12f), MX - HW, MY - HH, HW - 1.0f * S, 0.9f * HH);
+		if (Held & kendo::kRmb) DrawRect(FLinearColor(0.35f, 0.50f, 0.80f), MX + 1.0f * S, MY - HH, HW - 1.0f * S, 0.9f * HH);
+	}
 	if (!Actor->GetBanner().IsEmpty()) Centered(Actor->GetBanner(), C.X, 0.22f * H, Paper, 2.2f * S);
 	if (!Actor->GetNote().IsEmpty()) Centered(Actor->GetNote(), C.X, 0.92f * H, Paper, 1.1f * S);
 }

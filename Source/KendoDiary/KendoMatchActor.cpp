@@ -281,6 +281,7 @@ void AKendoMatchActor::Tick(float DeltaSeconds)
 	{
 		Accumulator -= kendo::Match::kDt;
 		const kendo::Input Mine = Controller ? Controller->TakeInput() : kendo::Input();
+		HeldKeys = Mine.held;
 		const kendo::Input Theirs = Opponent.Think(Match, 1);
 		Match.Tick(Mine, Theirs);
 		kendo::UpdateCamera(View, Match, 0, kendo::Match::kDt);

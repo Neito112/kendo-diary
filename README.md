@@ -15,7 +15,8 @@ Game đấu kendo cho PC, làm bằng Unreal Engine 5.9. Trận đấu làm trư
 | `tests` | Kiểm thử lõi |
 | `web` | Mã nguồn bản chơi thử trên trình duyệt, dùng chung `KendoCore` |
 | `choi` | Bản chơi thử đã đóng gói |
-| `docs` | Điều khiển và danh sách nghiệm thu |
+| `design/game-brief.md` | Một trang tóm của game, chép nguyên văn yêu cầu |
+| `docs` | Điều khiển, động tác kendo kèm nguồn, quy trình làm việc, danh sách nghiệm thu |
 
 Mọi con số chỉnh được nằm trong một file: `Source/KendoCore/Public/kendo/Tuning.h`.
 

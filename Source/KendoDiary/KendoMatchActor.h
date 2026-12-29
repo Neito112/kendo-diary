@@ -30,6 +30,7 @@ public:
 
 	const kendo::Match& GetMatch() const { return Match; }
 	const FString& GetNote() const { return Note; }
+	unsigned int GetHeldKeys() const { return HeldKeys; }
 	const FString& GetBanner() const { return Banner; }
 
 	// 0 là 9 Kyu, 11 là 3 Dan
@@ -69,6 +70,7 @@ private:
 	float NoteTime = 0.0f;
 	float BannerTime = 0.0f;
 	FString Note;
+	unsigned int HeldKeys = 0u;  // phím người chơi đang giữ, để HUD vẽ
 	FString Banner;
 
 	UStaticMeshComponent* AddPart(UStaticMesh* Mesh, const FLinearColor& Color, bool bShadow = true);

@@ -21,14 +21,14 @@
 
 | Đỡ | Q hoặc kéo trái | E hoặc kéo phải |
 |---|---|---|
-| Men | Kaeshi-men | Kaeshi-dou |
-| Kote | Kaeshi-kote | Suriage-men |
-| Dou trái | Uchiotoshi-men | Kaeshi-men |
-| Dou phải | Kaeshi-men (bên kia), chưa có tài liệu | Uchiotoshi-men (bên kia), chưa có tài liệu |
-| Tsuki | Suriage-men mặt trái | Suriage-men mặt phải |
+| Men | Men-kaeshi-men | Men-kaeshi-dou |
+| Kote | Kote-kaeshi-kote | Kote-suriage-men |
+| Dou trái | Dou-uchiotoshi-men | Dou-kaeshi-men |
+| Dou phải | Gyaku-dou-kaeshi-men, chưa có tài liệu | Gyaku-dou-uchiotoshi-men, chưa có tài liệu |
+| Tsuki | Tsuki-suriage-men, lách trái | Tsuki-suriage-men, lách phải |
 
-Những dòng ghi "chưa có tài liệu" cần người tập kendo xem lại.
+Nguồn của từng kỹ thuật: `dong-tac-kendo.md`. Những dòng ghi "chưa có tài liệu" cần người tập kendo xem lại.
 
 ## Khi nào được ippon
 
-Đủ cả năm: đúng chỗ, đúng phần kiếm, đúng hướng lưỡi, kiếm và chân cùng lúc, giữ zanshin. Trong nửa giây sau khi chạm mà ấn chuột hoặc quay ngược hướng là mất zanshin. Hai bên cùng trúng thì không ai được điểm.
+Đủ cả năm: đúng chỗ, đúng phần kiếm, đúng hướng lưỡi, kiếm và chân cùng lúc, giữ zanshin. Trong nửa giây sau khi chạm (phản đòn thì một phần tư giây) mà ấn chuột hoặc quay ngược hướng là mất zanshin. Hai bên cùng trúng thì không ai được điểm.
