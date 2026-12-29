@@ -12,9 +12,9 @@ export class Reel {
     this.shots = [];
     for (const m of this.core.reel(4)) {
       const first = m.technique > 0 ? 1.75 : 1.25;
-      const men = m.line === 1 || m.line === 6;
-      this.shots.push({ m, shot: this.shots.length % 2 ? 0 : 1, lead: first, slow: false, until: m.kind === 0 ? 0.80 : 1.2 });
-      if (m.kind === 0) this.shots.push({ m, shot: men ? (m.count === 2 ? 3 : 2) : 4, lead: 0.42, slow: true, until: 0.62 });
+      const men = m.line === 1;
+      this.shots.push({ m, shot: this.shots.length % 2 ? 0 : 1, lead: first, slow: false, until: m.kind === 0 ? 0.70 : 0.85 });
+      if (m.kind === 0) this.shots.push({ m, shot: men ? (m.count === 2 ? 3 : 2) : 4, lead: 0.42, slow: true, until: 0.52 });
     }
     this.who = who;
     if (!this.shots.length) return false;

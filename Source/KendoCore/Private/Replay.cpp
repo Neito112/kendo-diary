@@ -173,14 +173,14 @@ void Player::View(Camera& cam, int shot, float dt) {
     case 3:
       if (fresh_) aim_ = a.pos;
       aim_ = LerpV(aim_, a.pos, k * 0.4f);
-      cam.pos = aim_ - axis_ * 1.35f - right * 1.25f + up * 0.55f;
-      look = LerpV(aim_, b.pos, 0.6f) + up * 1.40f;
+      cam.pos = aim_ - axis_ * 1.35f - right * 1.25f + up * 0.85f;
+      look = LerpV(aim_, b.pos, 0.6f) + up * 1.30f;
       cam.fov = 50.0f;
       break;
     case 4: {
       const float s = moment_.line == Line::DouHidari || moment_.line == Line::KoteHidari ? 1.0f : -1.0f;
       const float h = moment_.line == Line::Men ? 1.60f : (moment_.line == Line::Tsuki ? 1.35f : 1.08f);
-      cam.pos = mid_ + axis_ * 0.35f + right * (1.75f * s) + up * (h + 0.22f);
+      cam.pos = mid_ + axis_ * 0.35f + right * (2.0f * s) + up * (h + 0.22f);
       look = mid_ + axis_ * 0.12f + up * h;
       cam.fov = 40.0f;
       break;
@@ -199,7 +199,7 @@ void Player::View(Camera& cam, int shot, float dt) {
 float ReplaySpeed(float rel, bool slowPass) {
   const float in = Smooth((rel + 0.34f) / 0.20f), out = Smooth((rel - 0.20f) / 0.32f);
   const float w = in * (1.0f - out);
-  return Lerp(slowPass ? 0.45f : 1.0f, slowPass ? 0.12f : 0.18f, w);
+  return Lerp(slowPass ? 0.45f : 1.0f, slowPass ? 0.13f : 0.36f, w);
 }
 
 }  // namespace kendo

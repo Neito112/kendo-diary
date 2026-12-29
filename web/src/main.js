@@ -359,7 +359,7 @@ function drawHud(s, dt) {
     $("#ce").textContent = core.counterName(hud.pair[1]);
     $("#choice-bar").style.transform = `scaleX(${Math.max(0, 1 - p.actT / now.tChoice)})`;
   }
-  hud.tickT -= dt; hud.tick.classList.toggle("on", hud.tickT > 0 && !choose); hud.tickName.classList.toggle("on", hud.tickT > 0 && !choose);
+  hud.tickT -= dt; if (choose) hud.tickT = 0; hud.tick.classList.toggle("on", hud.tickT > 0); hud.tickName.classList.toggle("on", hud.tickT > 0);
   hud.noteT -= dt; if (hud.noteT <= 0) hud.note.classList.remove("on");
   hud.bigT -= dt; if (hud.bigT <= 0) hud.big.classList.remove("on"), hud.shade.classList.remove("on");
 
