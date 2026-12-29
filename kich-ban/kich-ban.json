@@ -1,0 +1,1776 @@
+{
+ "vai": {
+  "ban": "Nhân vật của bạn",
+  "thay": "Thầy: không bao giờ cười, luôn đứng ngay sau lưng",
+  "hanh": "Chị Hạnh: 3 Dan, bình thản tới đáng sợ",
+  "bao": "Bảo: 8 Kyu, tự tin gấp mười trình độ",
+  "tu": "Chú Tư: tập kendo năm 55 tuổi, đi đâu cũng có bình trà",
+  "khoa": "Khoa: mê đồ, biết giá mọi món, ít khi thấy đánh",
+  "vy": "Vy: vào sân là hổ, ra khỏi sân là vấp"
+ },
+ "kich_ban": [
+  {
+   "ma": "ngui-kote",
+   "ten": "Ngửi kote",
+   "nhom": "mot",
+   "vai": [
+    "ban"
+   ],
+   "cho": "đứng giữa sảnh",
+   "hiem": "thuong",
+   "nghi_phut": 25,
+   "giay": 9,
+   "dieu_kien": {
+    "dung": 12,
+    "tha": "mui"
+   },
+   "nhip": [
+    "Tháo một chiếc kote, nhìn vào trong như nhìn xuống giếng.",
+    "Đưa lên mũi, hít một hơi ngắn. Đứng hình.",
+    "Liếc trái, liếc phải, không ai thấy.",
+    "Đưa lên hít lại, lần này dài hơn, mắt nhắm."
+   ],
+   "ket": [
+    "Gật gù như thử rượu vang, đeo lại.",
+    "Chìa sang cho người đứng cạnh. Người đó nghiêng ra xa dần, mặt không đổi.",
+    "Cất kote vào túi, buộc nút, buộc thêm nút nữa."
+   ],
+   "mat_nguoi": "sốc, ghê, rồi mãn nguyện; lưng ngửa ra",
+   "dao_cu": "kote rời",
+   "tieng": "hít mũi, im bặt",
+   "cat_ngang": "Giấu kote ra sau lưng, đứng nghiêm."
+  },
+  {
+   "ma": "dem-gian",
+   "ten": "Đếm suburi",
+   "nhom": "mot",
+   "vai": [
+    "ban"
+   ],
+   "cho": "góc tập",
+   "hiem": "thuong",
+   "nghi_phut": 30,
+   "giay": 14,
+   "dieu_kien": {
+    "dung": 15
+   },
+   "nhip": [
+    "Đứng chudan, chém: \"Một.\" Chém: \"Hai.\"",
+    "Liếc trái, liếc phải.",
+    "Chém: \"Chín mươi chín.\" Chém: \"Một trăm!\"",
+    "Hạ kiếm, thở phào như vừa xong thật."
+   ],
+   "ket": [
+    "Chị Hạnh đã đứng sau lưng từ lúc nào: \"Một.\"",
+    "Từ ngoài sân vọng vào: \"Ai vừa đếm đó?\"",
+    "Tự thấy có lỗi, làm thêm đúng một cái cho tròn."
+   ],
+   "mat_nguoi": "gian, tự hào, đông cứng",
+   "dao_cu": "shinai",
+   "tieng": "gió kiếm, tiếng đếm nhỏ dần",
+   "cat_ngang": "Đang giơ thì chém luôn xuống, về chudan."
+  },
+  {
+   "ma": "trum-muoi",
+   "ten": "Trùm muỗi",
+   "nhom": "mot",
+   "vai": [
+    "ban"
+   ],
+   "cho": "đứng giữa sảnh",
+   "hiem": "vua",
+   "nghi_phut": 45,
+   "giay": 14,
+   "dieu_kien": {
+    "dung": 20
+   },
+   "nhip": [
+    "Vào chudan cực kỳ nghiêm. Thanh máu trùm hiện ra: MUỖI.",
+    "Mắt dõi theo con muỗi bay qua bay lại.",
+    "Nó đậu lên sống mũi. Mắt lé vào.",
+    "Tự vả một cái. Thanh máu trùm còn nguyên."
+   ],
+   "ket": [
+    "Chị Hạnh đi ngang, kẹp gọn con muỗi bằng hai ngón tay, đi tiếp.",
+    "Muỗi đậu lên tsuba. Đành ngồi nhìn nhau.",
+    "Hiện chữ: MUỖI THẮNG. Nhân vật cúi chào muỗi."
+   ],
+   "mat_nguoi": "tập trung, mắt lé, tủi thân",
+   "dao_cu": "shinai, con muỗi, thanh máu trùm",
+   "tieng": "vo ve, nhạc trùm đứt quãng, chát",
+   "cat_ngang": "Muỗi bay mất, thanh trùm tắt theo."
+  },
+  {
+   "ma": "khan-tuot",
+   "ten": "Tenugui tuột",
+   "nhom": "mot",
+   "vai": [
+    "ban"
+   ],
+   "cho": "ghế dài",
+   "hiem": "thuong",
+   "nghi_phut": 20,
+   "giay": 11,
+   "dieu_kien": {
+    "dung": 10
+   },
+   "nhip": [
+    "Quấn tenugui rất điêu luyện, động tác nào ra động tác đó.",
+    "Buông tay. Khăn tuột xuống che kín mắt.",
+    "Đứng yên, coi như cố ý."
+   ],
+   "ket": [
+    "Quấn lại. Tuột đúng y như cũ, cùng một nhịp.",
+    "Mò mẫm bước đi, chào nhầm cái cột.",
+    "Lật khăn lên một bên như tóc mái, đi tiếp."
+   ],
+   "mat_nguoi": "tự tin rồi trống rỗng",
+   "dao_cu": "tenugui",
+   "tieng": "vải sột soạt",
+   "cat_ngang": "Khăn rơi hẳn, chụp lấy, đứng nghiêm."
+  },
+  {
+   "ma": "hakama-dam",
+   "ten": "Giẫm hakama",
+   "nhom": "mot",
+   "vai": [
+    "ban"
+   ],
+   "cho": "lối đi",
+   "hiem": "thuong",
+   "nghi_phut": 20,
+   "giay": 6,
+   "dieu_kien": {},
+   "nhip": [
+    "Quay người thật oai để đi.",
+    "Giẫm trúng gấu hakama của chính mình, khựng lại giữa chừng."
+   ],
+   "ket": [
+    "Biến cú vấp thành fumikomi, hô \"Men!\" nhỏ xíu.",
+    "Từ từ nhấc chân ra, nhìn xuống sàn như lỗi của sàn.",
+    "Đi lùi ra khỏi khung hình."
+   ],
+   "mat_nguoi": "oai, hoảng nửa giây, oai lại",
+   "dao_cu": "không",
+   "tieng": "vải căng, chân dậm",
+   "cat_ngang": "Bấm phím là bước vấp thành bước đi luôn."
+  },
+  {
+   "ma": "soi-guong",
+   "ten": "Nói chuyện với gương",
+   "nhom": "mot",
+   "vai": [
+    "ban"
+   ],
+   "cho": "trước gương",
+   "hiem": "thuong",
+   "nghi_phut": 25,
+   "giay": 12,
+   "dieu_kien": {
+    "dung": 10
+   },
+   "nhip": [
+    "Đứng trước gương chỉnh chudan từng chút.",
+    "Làm mặt dữ. Dữ hơn. Dữ hơn nữa.",
+    "Bất giác nháy mắt với mình."
+   ],
+   "ket": [
+    "Thầy hiện ra trong gương, đứng phía sau, cũng đang nhìn.",
+    "Cúi chào gương. Gương chào chậm hơn một nhịp. Đứng lặng.",
+    "Thử mặt dữ lần cuối, hắt hơi."
+   ],
+   "mat_nguoi": "dữ, làm duyên, muốn độn thổ",
+   "dao_cu": "gương",
+   "tieng": "không có gì, càng im càng tốt",
+   "cat_ngang": "Giả vờ lau gương."
+  },
+  {
+   "ma": "te-chan",
+   "ten": "Tê chân",
+   "nhom": "mot",
+   "vai": [
+    "ban"
+   ],
+   "cho": "hàng ngồi",
+   "hiem": "thuong",
+   "nghi_phut": 30,
+   "giay": 13,
+   "dieu_kien": {
+    "dung": 25
+   },
+   "nhip": [
+    "Ngồi seiza đẹp như tượng.",
+    "Đứng dậy. Nửa thân trên đứng, nửa dưới chưa tới.",
+    "Bước một bước bằng bàn chân không phải của mình."
+   ],
+   "ket": [
+    "Đi như robot tới cột, ôm cột, nét mặt vẫn thanh thản.",
+    "Ngồi xuống lại. \"Ngồi thêm chút cho tĩnh tâm.\"",
+    "Bảo chạy tới chọc đúng bắp chân. Hét không ra tiếng."
+   ],
+   "mat_nguoi": "thanh thản ở trên, đau khổ ở mắt",
+   "dao_cu": "không",
+   "tieng": "dây đàn căng dần",
+   "cat_ngang": "Đi được ngay, nhưng ba bước đầu cà nhắc."
+  },
+  {
+   "ma": "ngu-mokuso",
+   "ten": "Mokuso hơi sâu",
+   "nhom": "mot",
+   "vai": [
+    "ban"
+   ],
+   "cho": "hàng ngồi",
+   "hiem": "thuong",
+   "nghi_phut": 30,
+   "giay": 14,
+   "dieu_kien": {
+    "dung": 30
+   },
+   "nhip": [
+    "Nhắm mắt mokuso, hơi thở đều.",
+    "Đầu gật một cái, dựng lên. Gật cái nữa.",
+    "Ngả dần sang phải tới góc không thể tin được mà chưa đổ."
+   ],
+   "ket": [
+    "Tự giật mình, hô \"Men!\", mở mắt, nhìn quanh.",
+    "Tựa hẳn lên vai người bên cạnh. Người đó cũng đang ngủ.",
+    "Bật dậy ngồi thẳng, gật gù: \"Ngộ ra rồi.\""
+   ],
+   "mat_nguoi": "bình yên quá mức",
+   "dao_cu": "không",
+   "tieng": "ngáy nhẹ một tiếng",
+   "cat_ngang": "Mở mắt trong một khung hình, coi như chưa ngủ."
+  },
+  {
+   "ma": "can-bang-kiem",
+   "ten": "Kiếm trên ngón tay",
+   "nhom": "mot",
+   "vai": [
+    "ban"
+   ],
+   "cho": "giữa sảnh",
+   "hiem": "vua",
+   "nghi_phut": 25,
+   "giay": 11,
+   "dieu_kien": {
+    "dung": 15
+   },
+   "nhip": [
+    "Dựng shinai trên một ngón tay, giữ thăng bằng.",
+    "Kiếm nghiêng, chạy theo. Nghiêng nữa, chạy nữa.",
+    "Ra khỏi khung hình."
+   ],
+   "ket": [
+    "Tiếng \"cộp\". Quay lại, không còn kiếm, đi bộ thong thả.",
+    "Chạy ngược lại từ phía bên kia, kiếm vẫn đứng.",
+    "Thầy đưa trả cây kiếm. Hai người không nói gì."
+   ],
+   "mat_nguoi": "tập trung kiểu xiếc",
+   "dao_cu": "shinai",
+   "tieng": "chân trần chạy lạch bạch",
+   "cat_ngang": "Chụp kiếm lại, vào chudan."
+  },
+  {
+   "ma": "go-chuong",
+   "ten": "Hô thử",
+   "nhom": "mot",
+   "vai": [
+    "ban"
+   ],
+   "cho": "giữa sảnh",
+   "hiem": "thuong",
+   "nghi_phut": 25,
+   "giay": 8,
+   "dieu_kien": {},
+   "nhip": [
+    "Nhìn quanh, hít một hơi thật sâu.",
+    "Kiai hết cỡ. Ra tiếng vỡ giọng cao vút."
+   ],
+   "ket": [
+    "Ho hai cái, chỉ vào cổ, như bị cảm.",
+    "Cả hàng NPC quay đầu cùng lúc, rồi cùng quay lại.",
+    "Con thạch sùng trên tường đáp lại một tiếng, hay hơn."
+   ],
+   "mat_nguoi": "hùng hổ rồi sững",
+   "dao_cu": "không",
+   "tieng": "tiếng hô vỡ giọng, vọng xa",
+   "cat_ngang": "Nuốt tiếng hô vào trong."
+  },
+  {
+   "ma": "phui-san",
+   "ten": "Hạt bụi",
+   "nhom": "mot",
+   "vai": [
+    "ban"
+   ],
+   "cho": "mép sân",
+   "hiem": "thuong",
+   "nghi_phut": 20,
+   "giay": 10,
+   "dieu_kien": {},
+   "nhip": [
+    "Thấy một hạt bụi trên sàn gỗ vừa lau.",
+    "Cúi nhặt, không dính tay. Nhặt lần hai.",
+    "Thổi. Hạt bụi bay một vòng, đáp đúng chỗ cũ."
+   ],
+   "ket": [
+    "Lấy chân che hạt bụi, đứng nghiêm.",
+    "Lấy giẻ lau nguyên cả sân vì một hạt.",
+    "Cúi chào hạt bụi, nhường."
+   ],
+   "mat_nguoi": "kỹ tính, bực, chịu thua",
+   "dao_cu": "giẻ lau",
+   "tieng": "một tiếng thổi",
+   "cat_ngang": "Hạt bụi còn đó cho lần sau."
+  },
+  {
+   "ma": "dem-tien-shinai",
+   "ten": "Kiểm tra tre",
+   "nhom": "mot",
+   "vai": [
+    "ban"
+   ],
+   "cho": "giá kiếm",
+   "hiem": "thuong",
+   "nghi_phut": 25,
+   "giay": 11,
+   "dieu_kien": {},
+   "nhip": [
+    "Ngắm dọc thân shinai một mắt như thợ súng.",
+    "Vuốt tìm dằm. Gật đầu. Không có dằm.",
+    "Khựng. Từ từ giơ ngón tay lên nhìn."
+   ],
+   "ket": [
+    "Rút dằm ra: bé tới mức phải ngửi mới thấy. Mặt như trúng tên.",
+    "Xin băng cá nhân, quấn hết nửa bàn tay.",
+    "Đưa kiếm cho Bảo: \"Kiểm tra hộ anh.\" Hai giây sau: \"Á.\""
+   ],
+   "mat_nguoi": "chuyên gia rồi mếu",
+   "dao_cu": "shinai",
+   "tieng": "tre cọ tay",
+   "cat_ngang": "Giấu ngón tay, cầm kiếm lại."
+  },
+  {
+   "ma": "day-men",
+   "ten": "Dây men",
+   "nhom": "mot",
+   "vai": [
+    "ban"
+   ],
+   "cho": "ghế dài",
+   "hiem": "thuong",
+   "nghi_phut": 25,
+   "giay": 13,
+   "dieu_kien": {
+    "dung": 12
+   },
+   "nhip": [
+    "Buộc dây men sau đầu, tay làm nhanh như máy.",
+    "Buông ra. Hai dây dài lệch nhau cả gang.",
+    "Tháo, buộc lại. Lệch y như cũ, đổi bên."
+   ],
+   "ket": [
+    "Lấy tay bẻ cho một bên ngắn lại bằng niềm tin.",
+    "Người phía sau thò tay buộc hộ trong một giây rồi đi.",
+    "Đội luôn, nghiêng đầu để hai dây trông bằng nhau."
+   ],
+   "mat_nguoi": "qua khe men chỉ thấy mắt đảo; người đọc bằng vai và cổ",
+   "dao_cu": "men",
+   "tieng": "dây rít",
+   "cat_ngang": "Đứng nghiêm, dây vẫn lệch."
+  },
+  {
+   "ma": "tap-ngau",
+   "ten": "Tập cho ngầu",
+   "nhom": "mot",
+   "vai": [
+    "ban"
+   ],
+   "cho": "giữa sảnh",
+   "hiem": "vua",
+   "nghi_phut": 30,
+   "giay": 10,
+   "dieu_kien": {
+    "dung": 18
+   },
+   "nhip": [
+    "Quay lưng về phía máy quay, kiếm vác vai, ngoái đầu lại.",
+    "Đợi gió. Không có gió.",
+    "Tự lấy tay phẩy cho hakama bay."
+   ],
+   "ket": [
+    "Có gió thật, tenugui bay dính vào mặt.",
+    "Giữ dáng lâu quá, chuột rút cổ.",
+    "Chị Hạnh bật quạt máy giúp, số 3."
+   ],
+   "mat_nguoi": "lạnh lùng gượng gạo",
+   "dao_cu": "shinai, quạt",
+   "tieng": "một nốt shakuhachi, tắt giữa chừng",
+   "cat_ngang": "Bỏ dáng, gãi đầu."
+  },
+  {
+   "ma": "nhac-chan",
+   "ten": "Ngón chân",
+   "nhom": "mot",
+   "vai": [
+    "ban"
+   ],
+   "cho": "giữa sảnh",
+   "hiem": "thuong",
+   "nghi_phut": 20,
+   "giay": 9,
+   "dieu_kien": {},
+   "nhip": [
+    "Tập suri-ashi, lướt rất êm.",
+    "Ngón út gặp chân ghế dài.",
+    "Đứng im. Mười giây không thở."
+   ],
+   "ket": [
+    "Tiếp tục lướt, êm hơn, chậm hơn, mắt ngấn nước.",
+    "Cúi chào cái ghế.",
+    "Fumikomi bằng chân kia cho quên."
+   ],
+   "mat_nguoi": "mím môi, cánh mũi phập phồng",
+   "dao_cu": "ghế dài",
+   "tieng": "cộp, rồi im tuyệt đối",
+   "cat_ngang": "Đi được ngay, tập tễnh."
+  },
+  {
+   "ma": "nuoc-chai",
+   "ten": "Chai nước",
+   "nhom": "mot",
+   "vai": [
+    "ban"
+   ],
+   "cho": "ghế dài",
+   "hiem": "thuong",
+   "nghi_phut": 20,
+   "giay": 8,
+   "dieu_kien": {},
+   "nhip": [
+    "Đang đeo men, khát quá, cầm chai nước lên uống.",
+    "Miệng chai gõ cạch vào nan men."
+   ],
+   "ket": [
+    "Thử nghiêng đầu ba góc khác nhau. Cạch, cạch, cạch.",
+    "Lấy ống hút ra, thao tác của người đã từng trải.",
+    "Đổ thẳng qua men. Gật đầu hài lòng."
+   ],
+   "mat_nguoi": "đọc bằng cổ và vai",
+   "dao_cu": "men, chai nước",
+   "tieng": "cạch",
+   "cat_ngang": "Đặt chai xuống."
+  },
+  {
+   "ma": "kiem-noi",
+   "ten": "Micro shinai",
+   "nhom": "mot",
+   "vai": [
+    "ban"
+   ],
+   "cho": "giữa sảnh",
+   "hiem": "vua",
+   "nghi_phut": 35,
+   "giay": 10,
+   "dieu_kien": {
+    "dung": 25
+   },
+   "nhip": [
+    "Cầm ngược shinai, gõ gõ vào đầu chuôi như thử micro.",
+    "Mấp máy hát, tay đưa ra phía khán giả tưởng tượng.",
+    "Lên nốt cao, quỳ một gối."
+   ],
+   "ket": [
+    "Có tiếng vỗ tay thật. Một người. Thầy.",
+    "Mở mắt ra, đang quỳ trước cô lao công.",
+    "Cúi chào bốn phía, có mời cả cọc rơm lên chào."
+   ],
+   "mat_nguoi": "say sưa",
+   "dao_cu": "shinai",
+   "tieng": "chỉ có tiếng thở và gõ chuôi, không có lời hát",
+   "cat_ngang": "Kiếm quay một vòng về lại hông."
+  },
+  {
+   "ma": "lat-zekken",
+   "ten": "Zekken ngược",
+   "nhom": "mot",
+   "vai": [
+    "ban"
+   ],
+   "cho": "trước bảng tên",
+   "hiem": "vua",
+   "nghi_phut": 30,
+   "giay": 9,
+   "dieu_kien": {},
+   "nhip": [
+    "Thấy ai cũng nhìn bụng mình.",
+    "Ưỡn ngực, tưởng được ngưỡng mộ.",
+    "Nhìn xuống: zekken đeo ngược."
+   ],
+   "ket": [
+    "Trồng cây chuối cho mọi người đọc.",
+    "Giả vờ là chữ nghệ thuật.",
+    "Xoay lại. Giờ thì lộn trái."
+   ],
+   "mat_nguoi": "hãnh diện rồi đơ",
+   "dao_cu": "zekken",
+   "tieng": "không",
+   "cat_ngang": "Lấy hai tay che bụng."
+  },
+  {
+   "ma": "khoi-dong",
+   "ten": "Khởi động quá đà",
+   "nhom": "mot",
+   "vai": [
+    "ban"
+   ],
+   "cho": "giữa sảnh",
+   "hiem": "thuong",
+   "nghi_phut": 20,
+   "giay": 10,
+   "dieu_kien": {},
+   "nhip": [
+    "Xoay cổ, xoay vai, xoay hông, càng lúc càng nhanh.",
+    "Nghe \"rắc\" một tiếng to.",
+    "Dừng. Kiểm tra từng bộ phận."
+   ],
+   "ket": [
+    "Hóa ra là cây shinai trên giá.",
+    "Thấy khỏe hơn hẳn, xoay tiếp bên kia để \"rắc\" cho đều.",
+    "Đi thẳng tới ghế, ngồi xuống, tập xong."
+   ],
+   "mat_nguoi": "nhiệt tình, nghi ngờ",
+   "dao_cu": "không",
+   "tieng": "rắc",
+   "cat_ngang": "Đứng nghiêm, cổ còn hơi vẹo."
+  },
+  {
+   "ma": "vo-sam-seme",
+   "ten": "Seme cây cột",
+   "nhom": "mot",
+   "vai": [
+    "ban"
+   ],
+   "cho": "cây cột",
+   "hiem": "thuong",
+   "nghi_phut": 25,
+   "giay": 11,
+   "dieu_kien": {
+    "dung": 20
+   },
+   "nhip": [
+    "Vào chudan trước cây cột, từ từ ép tới.",
+    "Cột không lùi. Lùi lại nửa bước, tôn trọng.",
+    "Đổi góc. Cột vẫn giữ trung tâm."
+   ],
+   "ket": [
+    "Cúi chào: \"Em thua.\"",
+    "Đánh nhẹ một cái, tự giơ cờ cho cột.",
+    "Nói nhỏ với người đi qua: \"Nó đọc được mình.\""
+   ],
+   "mat_nguoi": "nghiêm túc tuyệt đối",
+   "dao_cu": "shinai",
+   "tieng": "sàn gỗ kêu nhẹ",
+   "cat_ngang": "Tra kiếm, chào cột."
+  },
+  {
+   "ma": "nguoi-doi-dien-cui",
+   "ten": "Cúi chào không dứt",
+   "nhom": "nhieu",
+   "vai": [
+    "ban",
+    "bao"
+   ],
+   "cho": "cửa sảnh",
+   "hiem": "thuong",
+   "nghi_phut": 25,
+   "giay": 12,
+   "dieu_kien": {},
+   "nhip": [
+    "Hai người cúi chào nhau. Đứng lên cùng lúc, thấy người kia còn cúi, vội cúi lại.",
+    "Lệch nhịp. Cúi nữa. Thấp hơn."
+   ],
+   "ket": [
+    "Hai cái đầu cụng nhau. Cùng cúi xin lỗi. Cụng nữa.",
+    "Cả hai xuống tới zarei, nằm chào.",
+    "Chị Hạnh đi qua giữa, hai người đứng nghiêm."
+   ],
+   "mat_nguoi": "lễ phép tăng dần thành hoảng",
+   "dao_cu": "không",
+   "tieng": "cốp",
+   "cat_ngang": "Bạn đứng thẳng, Bảo vẫn còn cúi."
+  },
+  {
+   "ma": "mui-lan",
+   "ten": "Cái kẹp mũi",
+   "nhom": "nhieu",
+   "vai": [
+    "hanh",
+    "bao"
+   ],
+   "cho": "ghế dài",
+   "hiem": "thuong",
+   "nghi_phut": 20,
+   "giay": 10,
+   "dieu_kien": {
+    "can": "mui"
+   },
+   "nhip": [
+    "Từ sau vụ kote, Chị Hạnh ngồi đọc sách, mũi kẹp một cái kẹp phơi đồ, mặt bình thản.",
+    "Bảo đi tới, há miệng định hỏi."
+   ],
+   "ket": [
+    "Chị lấy sẵn cái kẹp thứ hai, kẹp cho Bảo.",
+    "Cả hàng ngồi phía sau đều đã kẹp.",
+    "Chị nhìn sang bạn. Nhìn rất lâu."
+   ],
+   "mat_nguoi": "bình thản",
+   "dao_cu": "kẹp phơi đồ",
+   "tieng": "tách",
+   "cat_ngang": "Mọi người gỡ kẹp cùng lúc, coi như không có gì."
+  },
+  {
+   "ma": "gia-cua-khoa",
+   "ten": "Bảng giá sống",
+   "nhom": "nhieu",
+   "vai": [
+    "khoa",
+    "bao"
+   ],
+   "cho": "giá đồ",
+   "hiem": "thuong",
+   "nghi_phut": 25,
+   "giay": 13,
+   "dieu_kien": {},
+   "nhip": [
+    "Bảo khoe đôi kote mới. Khoa chỉ liếc: \"Bốn mũi, da máy, đi được một mùa.\"",
+    "Bảo khoe men. \"Đẹp. Của ai cho mượn vậy?\""
+   ],
+   "ket": [
+    "Thầy đi qua. Khoa nhìn bộ đồ cũ của thầy, quỳ xuống.",
+    "Bảo hỏi: \"Còn em?\" Khoa nghĩ lâu quá, Bảo bỏ đi.",
+    "Bảo hỏi giá bộ của Khoa. Khoa nhìn trước nhìn sau: \"Đừng nói vợ anh.\""
+   ],
+   "mat_nguoi": "chuyên gia, xẹp dần",
+   "dao_cu": "kote, men",
+   "tieng": "không",
+   "cat_ngang": "Khoa liếc đồ bạn, gật nhẹ, không nói giá."
+  },
+  {
+   "ma": "tra-chu-tu",
+   "ten": "Ly trà của chú Tư",
+   "nhom": "nhieu",
+   "vai": [
+    "tu",
+    "ban"
+   ],
+   "cho": "bàn thấp",
+   "hiem": "thuong",
+   "nghi_phut": 25,
+   "giay": 12,
+   "dieu_kien": {
+    "tha": "tra"
+   },
+   "nhip": [
+    "Chú Tư rót trà cho bạn, rót tới tràn mới dừng.",
+    "Bạn uống một ngụm. Mắt mở to dần."
+   ],
+   "ket": [
+    "\"Trà này chú pha từ thứ Hai.\"",
+    "Bạn hô \"Men!\" không kiểm soát, chú gật: \"Tỉnh chưa?\"",
+    "Chú rót ly hai. Bạn nhìn vào máy quay, cầu cứu."
+   ],
+   "mat_nguoi": "lịch sự cố gắng",
+   "dao_cu": "bình trà, ly",
+   "tieng": "rót nước rất dài",
+   "cat_ngang": "Bạn đặt ly xuống, chú rót đầy lại."
+  },
+  {
+   "ma": "dep-1",
+   "ten": "Dép ai",
+   "nhom": "nhieu",
+   "vai": [
+    "tu",
+    "bao",
+    "vy"
+   ],
+   "cho": "thềm cửa",
+   "hiem": "thuong",
+   "nghi_phut": 15,
+   "giay": 11,
+   "dieu_kien": {
+    "tha": "dep"
+   },
+   "nhip": [
+    "Hàng dép xếp thẳng tắp ngoài thềm. Chú Tư đếm. Đếm lại.",
+    "Cầm lên một chiếc màu xanh, một chiếc màu nâu."
+   ],
+   "ket": [
+    "Nhìn từng bàn chân người đi qua.",
+    "Mang luôn, đi rất ngẩng cao đầu.",
+    "Hỏi Bảo. Bảo rút chân vào trong hakama."
+   ],
+   "mat_nguoi": "điều tra viên",
+   "dao_cu": "dép tổ ong",
+   "tieng": "dép kéo lẹp kẹp",
+   "cat_ngang": "Chú nhìn chân bạn."
+  },
+  {
+   "ma": "dep-2",
+   "ten": "Dép ai, phần hai",
+   "nhom": "nhieu",
+   "vai": [
+    "tu",
+    "khoa"
+   ],
+   "cho": "thềm cửa",
+   "hiem": "vua",
+   "nghi_phut": 15,
+   "giay": 12,
+   "dieu_kien": {
+    "can": "dep",
+    "tha": "dep2"
+   },
+   "nhip": [
+    "Chú Tư dán một tờ giấy lên cột: \"Ai cầm nhầm dép xanh, chú không giận.\"",
+    "Đứng cạnh tờ giấy, khoanh tay, rất giận."
+   ],
+   "ket": [
+    "Khoa chấm: \"Dép tổ ong đời đầu, bản đó giờ hiếm.\"",
+    "Vy đọc xong, nhìn xuống chân mình, đi lùi ra.",
+    "Gió thổi tờ giấy dính vào mặt chú."
+   ],
+   "mat_nguoi": "giận có giáo dục",
+   "dao_cu": "tờ giấy",
+   "tieng": "không",
+   "cat_ngang": "Chú chỉ vào tờ giấy."
+  },
+  {
+   "ma": "dep-3",
+   "ten": "Dép ai, hồi kết",
+   "nhom": "nhieu",
+   "vai": [
+    "tu",
+    "thay"
+   ],
+   "cho": "thềm cửa",
+   "hiem": "hiem",
+   "nghi_phut": 30,
+   "giay": 13,
+   "dieu_kien": {
+    "can": "dep2"
+   },
+   "nhip": [
+    "Thầy bước ra thềm. Chân trái dép nâu, chân phải dép xanh.",
+    "Chú Tư nhìn thấy. Thời gian ngừng."
+   ],
+   "ket": [
+    "Chú cúi chào thật sâu, mang chân đất đi về.",
+    "Thầy: \"Dép võ đường rộng rãi.\" Chú: \"Dạ, rộng rãi.\"",
+    "Chú gỡ tờ giấy xuống, nhai."
+   ],
+   "mat_nguoi": "nhận ra sự thật",
+   "dao_cu": "dép, tờ giấy",
+   "tieng": "một tiếng mõ",
+   "cat_ngang": "Hai người cùng nhìn bạn, im lặng."
+  },
+  {
+   "ma": "quat-may",
+   "ten": "Chiến tranh quạt máy",
+   "nhom": "nhieu",
+   "vai": [
+    "bao",
+    "khoa",
+    "vy"
+   ],
+   "cho": "cạnh quạt",
+   "hiem": "thuong",
+   "nghi_phut": 25,
+   "giay": 13,
+   "dieu_kien": {},
+   "nhip": [
+    "Trời nóng, một cây quạt, ba người. Quạt quay tới ai người đó giang tay áo.",
+    "Bảo lén giữ đầu quạt lại."
+   ],
+   "ket": [
+    "Hai người kia đi theo hướng quạt như hoa hướng dương.",
+    "Thầy tới, đứng yên trước quạt. Không ai nói gì nữa.",
+    "Vy rút phích. \"Tĩnh tâm tự nhiên mát.\""
+   ],
+   "mat_nguoi": "sung sướng theo nhịp quay",
+   "dao_cu": "quạt máy",
+   "tieng": "quạt cọt kẹt",
+   "cat_ngang": "Quạt quay về phía bạn, ba cái đầu quay theo."
+  },
+  {
+   "ma": "dien-thoai-mokuso",
+   "ten": "Chuông lúc mokuso",
+   "nhom": "nhieu",
+   "vai": [
+    "bao",
+    "thay",
+    "hanh"
+   ],
+   "cho": "hàng ngồi",
+   "hiem": "thuong",
+   "nghi_phut": 30,
+   "giay": 13,
+   "dieu_kien": {},
+   "nhip": [
+    "Cả hàng nhắm mắt mokuso. Im phăng phắc.",
+    "Điện thoại rung bần bật trong túi ai đó. Không ai mở mắt.",
+    "Rung lần hai. Từng người lén hé một mắt."
+   ],
+   "ket": [
+    "Là của thầy. Mọi người nhắm mắt lại, rất chặt.",
+    "Bảo nghe máy, thì thầm: \"Má, con đang mokuso.\"",
+    "Tài xế gọi: \"Anh ơi, em tới cổng rồi.\" Ba người cùng định đứng dậy."
+   ],
+   "mat_nguoi": "nhắm một mắt",
+   "dao_cu": "điện thoại",
+   "tieng": "rung trên sàn gỗ",
+   "cat_ngang": "Mọi người nhắm lại ngay."
+  },
+  {
+   "ma": "ho-diem",
+   "ten": "Trọng tài tay ngang",
+   "nhom": "nhieu",
+   "vai": [
+    "bao",
+    "ban",
+    "khoa"
+   ],
+   "cho": "mép sân",
+   "hiem": "thuong",
+   "nghi_phut": 25,
+   "giay": 11,
+   "dieu_kien": {},
+   "nhip": [
+    "Hai người đi ngược chiều, né cùng bên, rồi cùng bên kia, ba lần.",
+    "Khoa đứng ngoài giơ tay như phất cờ."
+   ],
+   "ket": [
+    "\"Hansoku, ra khỏi lối đi.\"",
+    "Hai người vào sonkyo, chào, rồi mới đi qua nhau.",
+    "Khoa phất cờ cho người thứ ba vừa lách qua giữa."
+   ],
+   "mat_nguoi": "lịch sự bế tắc",
+   "dao_cu": "hai cái quạt giấy làm cờ",
+   "tieng": "chân lướt",
+   "cat_ngang": "Bạn bước thẳng, Bảo dạt ra."
+  },
+  {
+   "ma": "vy-lau-san",
+   "ten": "Đua lau sàn",
+   "nhom": "nhieu",
+   "vai": [
+    "vy",
+    "bao"
+   ],
+   "cho": "dọc sảnh",
+   "hiem": "vua",
+   "nghi_phut": 30,
+   "giay": 12,
+   "dieu_kien": {},
+   "nhip": [
+    "Vy và Bảo chống giẻ ở vạch, nhìn nhau.",
+    "Lao đi, mông cao hơn đầu.",
+    "Vy dẫn trước, ngoái lại cười."
+   ],
+   "ket": [
+    "Rồi hết sàn. Tiếng \"rầm\" ngoài khung hình.",
+    "Thầy đứng cuối đường chạy. Cả hai thắng gấp, dừng ngay ngón chân thầy.",
+    "Chú Tư lau rất chậm ở làn ba, về nhất vì đi từ đầu."
+   ],
+   "mat_nguoi": "quyết thắng",
+   "dao_cu": "giẻ lau",
+   "tieng": "chân trần dồn dập",
+   "cat_ngang": "Hai người dạt sang hai bên bạn."
+  },
+  {
+   "ma": "chi-hanh-doc",
+   "ten": "Đọc đòn quá giỏi",
+   "nhom": "nhieu",
+   "vai": [
+    "hanh",
+    "bao"
+   ],
+   "cho": "giữa sảnh",
+   "hiem": "vua",
+   "nghi_phut": 25,
+   "giay": 11,
+   "dieu_kien": {},
+   "nhip": [
+    "Bảo rón rén tới sau lưng định hù.",
+    "Chị Hạnh không quay lại: \"Chân phải.\"",
+    "Bảo đổi chân. \"Trái.\""
+   ],
+   "ket": [
+    "Bảo đứng một chân, bí.",
+    "Bảo bỏ cuộc quay đi. \"Dây hakama tuột rồi.\"",
+    "Bảo hù được thật. Chị không nhúc nhích. Ba giây sau mới: \"A.\""
+   ],
+   "mat_nguoi": "bình thản và cụt hứng",
+   "dao_cu": "không",
+   "tieng": "sàn kẽo kẹt",
+   "cat_ngang": "Chị nói số bước bạn vừa đi."
+  },
+  {
+   "ma": "chup-anh",
+   "ten": "Chụp ảnh đội",
+   "nhom": "nhieu",
+   "vai": [
+    "khoa",
+    "bao",
+    "vy",
+    "tu"
+   ],
+   "cho": "giữa sảnh",
+   "hiem": "vua",
+   "nghi_phut": 40,
+   "giay": 13,
+   "dieu_kien": {},
+   "nhip": [
+    "Khoa đặt điện thoại hẹn giờ, chạy về hàng.",
+    "Mọi người gồng mặt nghiêm. Đếm ba, hai.",
+    "Điện thoại đổ xuống."
+   ],
+   "ket": [
+    "Ảnh ra: trần nhà, rất nét.",
+    "Lần hai Khoa chạy, trượt, có mặt trong ảnh dưới dạng một vệt mờ.",
+    "Chụp được, chỉ thầy đứng phía sau là cười."
+   ],
+   "mat_nguoi": "gồng, tan rã",
+   "dao_cu": "điện thoại",
+   "tieng": "tiếng tách",
+   "cat_ngang": "Mọi người vẫy bạn vào hàng."
+  },
+  {
+   "ma": "muon-bang",
+   "ten": "Mượn chút",
+   "nhom": "nhieu",
+   "vai": [
+    "bao",
+    "ban"
+   ],
+   "cho": "ghế dài",
+   "hiem": "thuong",
+   "nghi_phut": 20,
+   "giay": 11,
+   "dieu_kien": {},
+   "nhip": [
+    "Bảo mượn tenugui. Rồi mượn dây. Rồi mượn kote.",
+    "Bạn đưa hết món này tới món kia, mỗi lúc một chậm."
+   ],
+   "ket": [
+    "Bảo mặc đủ bộ của bạn, chào: \"Anh tập không? Đồ đâu?\"",
+    "Bảo trả lại: một chiếc kote. Chiếc kia \"đang phơi\".",
+    "Bảo mượn luôn chỗ ngồi."
+   ],
+   "mat_nguoi": "rộng lượng cạn dần",
+   "dao_cu": "tenugui, dây, kote",
+   "tieng": "không",
+   "cat_ngang": "Bảo ôm đồ đứng nghiêm."
+  },
+  {
+   "ma": "sua-dong-tac",
+   "ten": "Chuỗi sửa lỗi",
+   "nhom": "nhieu",
+   "vai": [
+    "vy",
+    "khoa",
+    "tu",
+    "thay"
+   ],
+   "cho": "góc tập",
+   "hiem": "thuong",
+   "nghi_phut": 30,
+   "giay": 14,
+   "dieu_kien": {},
+   "nhip": [
+    "Vy sửa tay cho người mới. Khoa sửa tay cho Vy. Chú Tư sửa tay cho Khoa.",
+    "Một hàng dài người sửa tay cho nhau."
+   ],
+   "ket": [
+    "Thầy đứng cuối hàng, nhìn. Tất cả bỏ tay xuống.",
+    "Người mới quay lại, sửa tay cho thầy. Đúng thật.",
+    "Sửa xong cả hàng cầm ngược hết."
+   ],
+   "mat_nguoi": "ai cũng là sư phụ",
+   "dao_cu": "shinai",
+   "tieng": "không",
+   "cat_ngang": "Cả hàng quay sang nhìn tay bạn."
+  },
+  {
+   "ma": "bo-quen",
+   "ten": "Bạn đi đâu rồi",
+   "nhom": "phanung",
+   "vai": [
+    "ban"
+   ],
+   "cho": "giữa sảnh",
+   "hiem": "thuong",
+   "nghi_phut": 10,
+   "giay": 13,
+   "dieu_kien": {
+    "dung": 60
+   },
+   "nhip": [
+    "Đứng chờ. Nhìn vào máy quay. Nhìn đi.",
+    "Gõ gõ vào màn hình từ phía trong, áp mặt nhìn ra.",
+    "Lấy tay che mắt nhìn xa xa."
+   ],
+   "ket": [
+    "Ngồi xuống, mở bánh mì ra ăn. Bạn quay lại, giấu vào men.",
+    "Thì thầm với NPC: \"Chắc đi lấy nước.\" Cả hai gật.",
+    "Tự bấm thử phím tưởng tượng, tự đi được, giật mình."
+   ],
+   "mat_nguoi": "chán, tò mò, chột dạ",
+   "dao_cu": "bánh mì",
+   "tieng": "gõ kính",
+   "cat_ngang": "Bánh mì biến mất, nuốt vội."
+  },
+  {
+   "ma": "bo-quen-lau",
+   "ten": "Bạn đi thật rồi",
+   "nhom": "phanung",
+   "vai": [
+    "ban",
+    "hanh",
+    "bao"
+   ],
+   "cho": "giữa sảnh",
+   "hiem": "vua",
+   "nghi_phut": 20,
+   "giay": 14,
+   "dieu_kien": {
+    "dung": 180
+   },
+   "nhip": [
+    "Đèn sảnh hạ bớt. Mọi người thôi giữ dáng, ngồi xuống thở.",
+    "Chị Hạnh cởi dép ra xoa chân. Bảo hát."
+   ],
+   "ket": [
+    "Bạn động chuột: đèn bật, tất cả ở đúng vị trí, hơi thở hổn hển.",
+    "Có người vào quét, quét luôn quanh chân nhân vật.",
+    "Họ bắt đầu đóng vai bạn: \"Để tao đánh men, à hụt.\""
+   ],
+   "mat_nguoi": "tan ca",
+   "dao_cu": "chổi, dép",
+   "tieng": "tiếng thở dài tập thể",
+   "cat_ngang": "Về vị trí trong nửa giây."
+  },
+  {
+   "ma": "thua-1",
+   "ten": "Thua về",
+   "nhom": "phanung",
+   "vai": [
+    "ban"
+   ],
+   "cho": "cửa sảnh",
+   "hiem": "thuong",
+   "nghi_phut": 10,
+   "giay": 10,
+   "dieu_kien": {
+    "xong": "thua"
+   },
+   "nhip": [
+    "Vào sảnh, đứng yên một lúc.",
+    "Diễn lại đòn vừa thua bằng tay không, chậm rãi.",
+    "Dừng ở chỗ sai. Gật gù."
+   ],
+   "ket": [
+    "Diễn lại, lần này thắng, tự giơ cờ cho mình rất nhỏ.",
+    "Chỉ vào chân mình, mắng nó.",
+    "Chú Tư đưa ly trà. Không nói gì. Đỡ hẳn."
+   ],
+   "mat_nguoi": "tiếc, rồi tỉnh ra",
+   "dao_cu": "không",
+   "tieng": "không",
+   "cat_ngang": "Hít một hơi, về tư thế."
+  },
+  {
+   "ma": "thua-3",
+   "ten": "Thua ba trận",
+   "nhom": "phanung",
+   "vai": [
+    "ban",
+    "tu",
+    "hanh"
+   ],
+   "cho": "cửa sảnh",
+   "hiem": "thuong",
+   "nghi_phut": 20,
+   "giay": 13,
+   "dieu_kien": {
+    "thua": 3
+   },
+   "nhip": [
+    "Bước vào, cả sảnh đang ồn bỗng im. Ai cũng rất tử tế.",
+    "Bảo kéo ghế. Vy quạt."
+   ],
+   "ket": [
+    "Chị Hạnh: \"Chị từng thua một năm.\" Dừng. \"Năm lớp Một.\"",
+    "Chú Tư rót trà. Mùi trà làm bạn quên hẳn trận đấu.",
+    "Cọc rơm được đẩy tới trước mặt: đối thủ vừa sức."
+   ],
+   "mat_nguoi": "ngượng vì được thương",
+   "dao_cu": "ghế, ly trà",
+   "tieng": "sảnh im bớt",
+   "cat_ngang": "Mọi người giải tán như tình cờ."
+  },
+  {
+   "ma": "thua-5",
+   "ten": "Đánh thử cọc rơm",
+   "nhom": "phanung",
+   "vai": [
+    "ban"
+   ],
+   "cho": "góc tập",
+   "hiem": "vua",
+   "nghi_phut": 40,
+   "giay": 13,
+   "dieu_kien": {
+    "thua": 5
+   },
+   "nhip": [
+    "Đứng trước cọc rơm, xin một trận lấy lại tinh thần.",
+    "Chào. Sonkyo. Cọc rơm không sonkyo.",
+    "Đánh một men thật đẹp."
+   ],
+   "ket": [
+    "Cánh tay cọc rơm bật lại trúng mặt. Aiuchi.",
+    "Bảng tên võ đường: thẻ cọc rơm được treo cao hơn một hàng.",
+    "Thắng! Chạy một vòng. Chào lại cọc rơm, lễ phép."
+   ],
+   "mat_nguoi": "mong manh",
+   "dao_cu": "cọc rơm",
+   "tieng": "rơm xào xạc",
+   "cat_ngang": "Chào cọc rơm rồi thôi."
+  },
+  {
+   "ma": "thang-1",
+   "ten": "Thắng về",
+   "nhom": "phanung",
+   "vai": [
+    "ban"
+   ],
+   "cho": "cửa sảnh",
+   "hiem": "thuong",
+   "nghi_phut": 10,
+   "giay": 9,
+   "dieu_kien": {
+    "xong": "thang"
+   },
+   "nhip": [
+    "Bước vào, mặt lạnh như chưa có gì.",
+    "Đi ngang qua NPC chậm hơn bình thường.",
+    "Không ai hỏi. Đi lại lần nữa, chậm hơn."
+   ],
+   "ket": [
+    "Ho một tiếng. Vẫn không ai hỏi.",
+    "Bảo hỏi: \"Anh mới tới hả?\"",
+    "Chị Hạnh, không ngẩng lên: \"Men thứ hai đẹp.\" Cười cả buổi."
+   ],
+   "mat_nguoi": "giấu đầu hở đuôi",
+   "dao_cu": "không",
+   "tieng": "bước chân cố ý hơi to",
+   "cat_ngang": "Thôi không khoe nữa."
+  },
+  {
+   "ma": "thang-5",
+   "ten": "Chuỗi thắng",
+   "nhom": "phanung",
+   "vai": [
+    "ban",
+    "bao",
+    "vy",
+    "khoa"
+   ],
+   "cho": "cửa sảnh",
+   "hiem": "vua",
+   "nghi_phut": 30,
+   "giay": 12,
+   "dieu_kien": {
+    "thang": 5,
+    "tha": "chuoi"
+   },
+   "nhip": [
+    "Bạn đi tới đâu mọi người dạt ra tới đó, sàn như tự mở.",
+    "Bảo xin chữ ký lên đầu mình."
+   ],
+   "ket": [
+    "Hào quang tới cái cửa thì cụng đầu vào xà.",
+    "Khoa định giá lại đồ bạn: \"Tăng rồi.\"",
+    "Thầy gọi tên bạn. \"Lau sàn.\""
+   ],
+   "mat_nguoi": "thần thái rồi về với đất",
+   "dao_cu": "bút lông",
+   "tieng": "bước chân vang",
+   "cat_ngang": "Mọi người bình thường lại."
+  },
+  {
+   "ma": "dut-chuoi",
+   "ten": "Đứt chuỗi thắng",
+   "nhom": "phanung",
+   "vai": [
+    "ban",
+    "bao"
+   ],
+   "cho": "cửa sảnh",
+   "hiem": "vua",
+   "nghi_phut": 20,
+   "giay": 10,
+   "dieu_kien": {
+    "xong": "thua",
+    "can": "chuoi"
+   },
+   "nhip": [
+    "Bảo đang giơ tấm giấy \"8 TRẬN THẮNG\" chờ ở cửa.",
+    "Thấy mặt bạn. Lật tấm giấy lại."
+   ],
+   "ket": [
+    "Mặt sau: \"KHÔNG SAO ĐÂU\", viết sẵn từ trước.",
+    "Mặt sau: danh sách đi chợ.",
+    "Bảo ăn luôn tấm giấy."
+   ],
+   "mat_nguoi": "nhanh trí",
+   "dao_cu": "tấm giấy",
+   "tieng": "giấy sột",
+   "cat_ngang": "Bảo giấu tấm giấy sau lưng."
+  },
+  {
+   "ma": "khuya",
+   "ten": "Nửa đêm",
+   "nhom": "phanung",
+   "vai": [
+    "ban"
+   ],
+   "cho": "giữa sảnh",
+   "hiem": "thuong",
+   "nghi_phut": 30,
+   "giay": 13,
+   "dieu_kien": {
+    "gio": [
+     23,
+     4
+    ]
+   },
+   "nhip": [
+    "Sảnh chỉ còn một ngọn đèn. Nhân vật ngáp, mắt nhắm mắt mở.",
+    "Đứng ngủ, kiếm chống cằm."
+   ],
+   "ket": [
+    "Chỉ đồng hồ. Chỉ bạn. Chỉ đồng hồ.",
+    "Mộng du tập suburi, rất đúng kỹ thuật, hơn lúc thức.",
+    "Chăn từ đâu rơi xuống vai. Chú Tư rón rén đi ra."
+   ],
+   "mat_nguoi": "díp mắt",
+   "dao_cu": "shinai, chăn, đồng hồ",
+   "tieng": "dế kêu, thạch sùng",
+   "cat_ngang": "Mở mắt, tỉnh được đúng bốn giây."
+  },
+  {
+   "ma": "sang-som",
+   "ten": "Sáng tinh mơ",
+   "nhom": "phanung",
+   "vai": [
+    "ban",
+    "tu"
+   ],
+   "cho": "thềm cửa",
+   "hiem": "thuong",
+   "nghi_phut": 30,
+   "giay": 11,
+   "dieu_kien": {
+    "gio": [
+     4,
+     7
+    ]
+   },
+   "nhip": [
+    "Năm giờ sáng, chú Tư đã tập dưỡng sinh ngoài thềm bằng shinai.",
+    "Vẫy bạn vào tập cùng. Động tác chậm vô tận."
+   ],
+   "ket": [
+    "Bạn thấy oải hơn cả đấu ba trận.",
+    "Chú dừng giữa động tác. Chú ngủ rồi.",
+    "Chú: \"Tuổi trẻ dậy sớm vậy là có chuyện buồn hả con?\""
+   ],
+   "mat_nguoi": "ngái ngủ và rạng rỡ",
+   "dao_cu": "shinai, bình trà",
+   "tieng": "gà gáy xa",
+   "cat_ngang": "Chú vẫn tập một mình."
+  },
+  {
+   "ma": "lau-khong-gap",
+   "ten": "Lâu quá không gặp",
+   "nhom": "phanung",
+   "vai": [
+    "ban",
+    "bao",
+    "hanh"
+   ],
+   "cho": "cửa sảnh",
+   "hiem": "thuong",
+   "nghi_phut": 60,
+   "giay": 13,
+   "dieu_kien": {
+    "vang": 3
+   },
+   "nhip": [
+    "Bạn vào sảnh. Mạng nhện trên giá đồ của bạn.",
+    "Mọi người dừng lại, nheo mắt nhìn."
+   ],
+   "ket": [
+    "Bảo: \"Anh là người mới hả? Để em chỉ.\"",
+    "Chị Hạnh đưa lại cây kiếm, đã bôi dầu sẵn. \"Biết em sẽ quay lại.\"",
+    "Con nhện dọn đồ dời nhà, quay lại chào."
+   ],
+   "mat_nguoi": "ngại, ấm lòng",
+   "dao_cu": "mạng nhện, shinai",
+   "tieng": "cửa kéo kẽo kẹt",
+   "cat_ngang": "Mọi người vẫy tay."
+  },
+  {
+   "ma": "do-moi",
+   "ten": "Đồ mới",
+   "nhom": "phanung",
+   "vai": [
+    "ban",
+    "khoa"
+   ],
+   "cho": "phòng thay đồ ra sảnh",
+   "hiem": "thuong",
+   "nghi_phut": 15,
+   "giay": 11,
+   "dieu_kien": {
+    "moi": 1
+   },
+   "nhip": [
+    "Mặc đồ mới bước ra, đi cứng đơ vì sợ nhăn.",
+    "Đứng ở chỗ nhiều ánh sáng nhất."
+   ],
+   "ket": [
+    "Quên gỡ tem giá sau lưng. Khoa gỡ hộ, đọc giá, ngồi xuống.",
+    "Màu chàm dính hết ra tay. Lỡ quệt lên mặt.",
+    "Áo mới kêu sột soạt, mokuso ai cũng nghe."
+   ],
+   "mat_nguoi": "trưng bày",
+   "dao_cu": "tem giá",
+   "tieng": "vải mới sột soạt",
+   "cat_ngang": "Đi lại bình thường, tem vẫn còn."
+  },
+  {
+   "ma": "len-cap",
+   "ten": "Thẻ tên lên hàng",
+   "nhom": "phanung",
+   "vai": [
+    "ban",
+    "thay",
+    "vy"
+   ],
+   "cho": "trước bảng tên",
+   "hiem": "thuong",
+   "nghi_phut": 60,
+   "giay": 13,
+   "dieu_kien": {
+    "len": 1
+   },
+   "nhip": [
+    "Thầy treo thẻ tên của bạn lên hàng trên.",
+    "Bạn nhìn thẻ. Lùi ra nhìn. Lại gần nhìn."
+   ],
+   "ket": [
+    "Thẻ rơi. Bạn chụp được bằng tốc độ chưa từng có trong trận.",
+    "Vy: \"Chúc mừng! Giờ anh dạy em nhé.\" Mặt bạn tái đi.",
+    "Thẻ hơi nghiêng. Cả đêm không ai ngủ được cho tới khi có người chỉnh lại."
+   ],
+   "mat_nguoi": "rưng rưng, hoảng nhẹ",
+   "dao_cu": "thẻ gỗ",
+   "tieng": "gỗ gõ gỗ",
+   "cat_ngang": "Chỉnh thẻ lại ngay ngắn."
+  },
+  {
+   "ma": "an-mung-som",
+   "ten": "Ăn mừng sớm",
+   "nhom": "hiem",
+   "vai": [
+    "bao",
+    "hanh",
+    "ban"
+   ],
+   "cho": "sân ở sảnh",
+   "hiem": "hiem",
+   "nghi_phut": 90,
+   "giay": 14,
+   "dieu_kien": {},
+   "nhip": [
+    "Bảo đánh trúng một men đẹp. Trọng tài giơ cờ.",
+    "Bảo nhảy lên, giơ hai tay, chạy vòng.",
+    "Trọng tài hội ý. Vẫy chéo hai cờ phía dưới: torikeshi."
+   ],
+   "ket": [
+    "Bảo đứng im giữa cú nhảy thứ hai, đáp xuống rất khẽ.",
+    "Bảo ăn mừng tiếp nhưng chậm dần, chuyển thành bài khởi động.",
+    "Chị Hạnh: \"Đẹp lắm. Tiếc thật.\" Chụp một tấm."
+   ],
+   "mat_nguoi": "đỉnh cao và vực thẳm",
+   "dao_cu": "cờ trọng tài",
+   "tieng": "trống, rồi tắt",
+   "cat_ngang": "Trận tập tan, ai về chỗ nấy."
+  },
+  {
+   "ma": "thay-cuoi",
+   "ten": "Thầy cười",
+   "nhom": "hiem",
+   "vai": [
+    "thay",
+    "ban",
+    "bao",
+    "khoa"
+   ],
+   "cho": "giữa sảnh",
+   "hiem": "cuc",
+   "nghi_phut": 240,
+   "giay": 12,
+   "dieu_kien": {
+    "dem": 15
+   },
+   "nhip": [
+    "Thầy đọc tờ giấy trên cột. Khóe miệng thầy nhích lên nửa phân.",
+    "Cả sảnh chết lặng."
+   ],
+   "ket": [
+    "Có người đánh rơi khay ly.",
+    "Bảo khóc.",
+    "Khóe miệng về chỗ cũ. \"Các em nhìn gì?\" Sau này không ai tin bạn đã thấy."
+   ],
+   "mat_nguoi": "nửa phân",
+   "dao_cu": "tờ giấy",
+   "tieng": "im tới nghe được ruồi",
+   "cat_ngang": "Thầy đã nghiêm lại, bạn không chắc mình thấy gì."
+  },
+  {
+   "ma": "coc-rom-song",
+   "ten": "Cọc rơm",
+   "nhom": "hiem",
+   "vai": [
+    "ban"
+   ],
+   "cho": "góc tập",
+   "hiem": "cuc",
+   "nghi_phut": 240,
+   "giay": 12,
+   "dieu_kien": {
+    "gio": [
+     22,
+     4
+    ]
+   },
+   "nhip": [
+    "Nhân vật chào cọc rơm rồi quay đi.",
+    "Phía sau, cọc rơm cúi chào lại. Nhân vật không thấy. Chỉ bạn thấy."
+   ],
+   "ket": [
+    "Quay phắt lại. Cọc rơm đứng yên. Nghiêng đầu nhìn nó rất lâu.",
+    "Lần này có gió. Có gió không?",
+    "Hôm sau thẻ tên cọc rơm có thật trên bảng."
+   ],
+   "mat_nguoi": "vô tư",
+   "dao_cu": "cọc rơm",
+   "tieng": "rơm sột một tiếng",
+   "cat_ngang": "Cọc rơm đứng yên như chưa từng."
+  },
+  {
+   "ma": "doi-vai",
+   "ten": "Đổi vai",
+   "nhom": "hiem",
+   "vai": [
+    "ban",
+    "hanh"
+   ],
+   "cho": "giữa sảnh",
+   "hiem": "hiem",
+   "nghi_phut": 180,
+   "giay": 13,
+   "dieu_kien": {
+    "dung": 45,
+    "dem": 8
+   },
+   "nhip": [
+    "Nhân vật nhìn ra ngoài, giơ tay điều khiển như đang cầm chuột kéo bạn.",
+    "Kéo lên trên. Chờ. Kéo mạnh hơn."
+   ],
+   "ket": [
+    "Lắc đầu: \"Trễ quá.\"",
+    "Quay sang chị Hạnh: \"Con này không nghe lời.\"",
+    "Tự vào seme, hết stamina, thở dốc."
+   ],
+   "mat_nguoi": "nghiêm nghị của huấn luyện viên",
+   "dao_cu": "không",
+   "tieng": "tiếng nhấp chuột",
+   "cat_ngang": "Giật mình, đổi lại vai ngay."
+  },
+  {
+   "ma": "mua-dot",
+   "ten": "Mưa dột",
+   "nhom": "hiem",
+   "vai": [
+    "tu",
+    "bao",
+    "vy",
+    "thay"
+   ],
+   "cho": "giữa sảnh",
+   "hiem": "hiem",
+   "nghi_phut": 180,
+   "giay": 14,
+   "dieu_kien": {},
+   "nhip": [
+    "Một giọt nước rơi trúng đầu Bảo. Bảo dịch sang. Giọt nữa trúng tiếp.",
+    "Chú Tư đặt ly trà hứng. Vy đặt men ngửa hứng."
+   ],
+   "ket": [
+    "Tiếng nhỏ giọt thành nhịp, cả hội vô thức suburi theo.",
+    "Thầy bước đúng giữa các giọt, khô nguyên.",
+    "Chú Tư uống ly vừa hứng: \"Nhạt hơn trà chú.\""
+   ],
+   "mat_nguoi": "chịu trận",
+   "dao_cu": "ly, men, xô",
+   "tieng": "mưa mái tôn, tách tách",
+   "cat_ngang": "Mọi người hứng nước tiếp quanh bạn."
+  },
+  {
+   "ma": "hop-mat-doi-thu",
+   "ten": "Đối thủ ghé chơi",
+   "nhom": "hiem",
+   "vai": [
+    "ban",
+    "bao"
+   ],
+   "cho": "cửa sảnh",
+   "hiem": "hiem",
+   "nghi_phut": 120,
+   "giay": 13,
+   "dieu_kien": {
+    "xong": "thua",
+    "dem": 5
+   },
+   "nhip": [
+    "Đối thủ vừa thắng bạn bước vào sảnh. Hai bên nhìn nhau, nhạc trùm nổi lên.",
+    "Đi về phía nhau. Rất chậm."
+   ],
+   "ket": [
+    "\"Lúc nãy tôi để quên khăn.\"",
+    "Cùng rút ra... danh thiếp quán phở gần đó.",
+    "Hỏi: \"Đòn cuối của anh, chỉ lại được không?\" Hai người tập tới khuya, bạn thấy bóng họ sau shoji."
+   ],
+   "mat_nguoi": "căng rồi hiền",
+   "dao_cu": "tenugui",
+   "tieng": "trống trầm, tắt phụt",
+   "cat_ngang": "Đối thủ cúi chào bạn."
+  }
+ ],
+ "goi_an_mung": [
+  {
+   "ma": "khong-co-gi",
+   "ten": "Không Có Gì Đâu",
+   "chu_de": "Khiêm tốn, cố lắm mới giấu được",
+   "dong_tac": [
+    {
+     "ten": "Quay lưng lại đấm khẽ ba cái vào không khí, quay lại mặt lạnh tanh",
+     "giay": 5.6
+    },
+    {
+     "ten": "Phủi bụi vai, nhìn thẳng, khóe miệng lọt ra nụ cười rồi giật lại",
+     "giay": 5.2
+    },
+    {
+     "ten": "Cúi chào hơi lâu, vai rung bần bật, đứng lên mặt nghiêm",
+     "giay": 5.6
+    }
+   ],
+   "may_quay": "Ngang ngực, máy đứng yên, cắt chậm hơn cần thiết nửa giây",
+   "tieng": "Im lặng, tiếng vải, một tiếng mõ nhỏ ở cuối",
+   "cach_mo": "Có sẵn"
+  },
+  {
+   "ma": "chu-nha",
+   "ten": "Chủ Nhà Hiếu Khách",
+   "chu_de": "Thắng xong lo tiếp đãi",
+   "dong_tac": [
+    {
+     "ten": "Rót trà mời đối thủ, ly của mình đầy hơn",
+     "giay": 6
+    },
+    {
+     "ten": "Kéo ghế, phủi ghế, mời người thua ngồi",
+     "giay": 5
+    },
+    {
+     "ten": "Gói bánh mì đưa mang về, dặn đi đường cẩn thận",
+     "giay": 6
+    }
+   ],
+   "may_quay": "Từ sau vai đối thủ, nhìn lên",
+   "tieng": "Rót nước, ghế kéo, quạt máy",
+   "cach_mo": "Thắng 10 trận"
+  },
+  {
+   "ma": "giao-su",
+   "ten": "Giáo Sư Zanshin",
+   "chu_de": "Phân tích chiến thắng không ai hỏi",
+   "dong_tac": [
+    {
+     "ten": "Dùng mũi shinai vẽ lên sàn sơ đồ đòn cuối, càng vẽ càng rối",
+     "giay": 7
+    },
+    {
+     "ten": "Chiếu lại đòn bằng tay không, tự đóng hai vai, tự thua một lần",
+     "giay": 7
+    },
+    {
+     "ten": "Đẩy gọng kính không tồn tại, gật với chính mình",
+     "giay": 4
+    }
+   ],
+   "may_quay": "Máy từ trên xuống ở động tác vẽ, sau đó cận mặt",
+   "tieng": "Phấn viết bảng, một người vỗ tay lẻ",
+   "cach_mo": "Đọc hết 29 trang sách"
+  },
+  {
+   "ma": "quen-tay",
+   "ten": "Tay Nhanh Hơn Não",
+   "chu_de": "Người thắng nhưng đồ đạc thì không",
+   "dong_tac": [
+    {
+     "ten": "Ném kote lên bắt sau lưng, trượt, bắt lại bằng chân",
+     "giay": 5
+    },
+    {
+     "ten": "Tra kiếm vào hông thật oai, trượt ba lần, lần bốn kẹp nách",
+     "giay": 6
+    },
+    {
+     "ten": "Vuốt tóc, tenugui bay ra, kéo theo luôn vẻ ngầu",
+     "giay": 5
+    }
+   ],
+   "may_quay": "Chếch thấp, đẩy tới chậm như phim, rồi giật lùi khi hỏng",
+   "tieng": "Trống phim đứt đoạn",
+   "cach_mo": "Thua 3 trận liền rồi thắng"
+  },
+  {
+   "ma": "ngu-ngon",
+   "ten": "Dễ Như Ngủ",
+   "chu_de": "Buồn ngủ vì thắng dễ quá",
+   "dong_tac": [
+    {
+     "ten": "Ngáp, chống shinai ngủ đứng, đổ nghiêng, tự đỡ",
+     "giay": 6
+    },
+    {
+     "ten": "Lấy men làm gối, chỉnh gối hai lần cho đúng ý",
+     "giay": 6
+    },
+    {
+     "ten": "Mộng du vào chudan, vẫn đúng tư thế",
+     "giay": 5
+    }
+   ],
+   "may_quay": "Máy đứng yên ở tầm sàn",
+   "tieng": "Dế, một tiếng ngáy",
+   "cach_mo": "Thắng 2:0 dưới 60 giây"
+  },
+  {
+   "ma": "gia-dinh",
+   "ten": "Gọi Về Nhà",
+   "chu_de": "Thắng thì phải khoe má",
+   "dong_tac": [
+    {
+     "ten": "Gọi điện: \"Má, con thắng!\" Nghe. Nghe tiếp. \"Dạ, con ăn rồi.\"",
+     "giay": 7
+    },
+    {
+     "ten": "Giơ điện thoại quay một vòng cho má xem sảnh, má chỉ thấy trần",
+     "giay": 6
+    },
+    {
+     "ten": "Cúi chào điện thoại, cúi thấp hơn cả chào thầy",
+     "giay": 5
+    }
+   ],
+   "may_quay": "Cận mặt, ngang mắt",
+   "tieng": "Tiếng má nghe loáng thoáng, không rõ lời",
+   "cach_mo": "Vào sảnh 7 ngày khác nhau"
+  },
+  {
+   "ma": "trum-cuoi",
+   "ten": "Trùm Cuối",
+   "chu_de": "Tự thắp sáng cho mình như trùm game",
+   "dong_tac": [
+    {
+     "ten": "Đi chậm về máy, đèn từng cột bật theo bước, bước cuối đèn hỏng",
+     "giay": 7
+    },
+    {
+     "ten": "Cắm shinai đứng xuống sàn, không đứng, giữ bằng một ngón tay cho tới hết cảnh",
+     "giay": 6
+    },
+    {
+     "ten": "Thanh máu trùm tên mình hiện ra, còn một vạch, vội lấy tay che",
+     "giay": 5
+    }
+   ],
+   "may_quay": "Từ thấp lên, lùi theo bước",
+   "tieng": "Hợp xướng trầm, tắt theo đèn",
+   "cach_mo": "Thắng Musashi hai kiếm"
+  },
+  {
+   "ma": "dong-doi",
+   "ten": "Có Phước Cùng Hưởng",
+   "chu_de": "Cả đội ăn mừng, bạn chịu trận",
+   "dong_tac": [
+    {
+     "ten": "Đội tung bạn lên, lần ba quên đỡ",
+     "giay": 6
+    },
+    {
+     "ten": "Năm người cùng cúi chào, lệch nhau thành làn sóng",
+     "giay": 5
+    },
+    {
+     "ten": "Chụp ảnh đội, bạn bị che đúng cái mặt",
+     "giay": 6
+    }
+   ],
+   "may_quay": "Máy lùi rộng, có người chạy qua ống kính",
+   "tieng": "Hò dô, dép lẹp kẹp",
+   "cach_mo": "Thắng một trận đội"
+  },
+  {
+   "ma": "tinh-lang",
+   "ten": "Tĩnh",
+   "chu_de": "Gói duy nhất không hài",
+   "dong_tac": [
+    {
+     "ten": "Quay về phía sân, cúi chào thật sâu, giữ ba giây",
+     "giay": 6
+    },
+    {
+     "ten": "Lau dọc thân shinai bằng khăn, chậm, một lần",
+     "giay": 7
+    },
+    {
+     "ten": "Ngồi seiza đặt men trước mặt, nhắm mắt, một hơi thở thấy khói",
+     "giay": 8
+    }
+   ],
+   "may_quay": "Rất xa, rất chậm, ngược sáng",
+   "tieng": "Gió qua shoji",
+   "cach_mo": "Đạt 1 Dan"
+  }
+ ]
+}
