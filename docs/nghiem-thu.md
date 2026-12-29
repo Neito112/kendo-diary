@@ -14,6 +14,6 @@
 | 8 | Bước nhỏ, đúp A, D, S, đúp S rồi W | Có | Chưa |
 | 9 | Fumikomi và zanshin đúng hướng phím | Có, chuyển động còn thô | Chưa |
 | 10 | Hai kiếm tự tìm về nhau, chậm theo thể lực, mất dấu khi bị né | Có | Chưa |
-| 11 | HUD đúng PC, hiện theo trạng thái | Có, hình phím còn tạm | Chưa |
+| 11 | HUD đúng PC, hiện theo trạng thái | Có trên trình duyệt: chỉ phím đang bấm mới hiện và lún xuống. Bản Unreal chưa có hình phím | Chưa |
 | 12 | Máy quay thấy trọn hai shinai | Có một phần: trung bình thấy khoảng 98% lưỡi kiếm, vài khoảnh khắc lướt qua nhau vẫn bị thân che | Chưa |
 | 13 | Người giống thật, bogu tách món, dojo sàn gỗ | Chưa có | Chưa |

@@ -10,6 +10,7 @@ Game đấu kendo cho PC, làm bằng Unreal Engine 5.9. Trận đấu làm trư
 | Thư mục | Nội dung |
 |---|---|
 | `Source/KendoCore` | Luật đấu, điều khiển, đối thủ máy, tư thế, máy quay. C++ thuần, không phụ thuộc Unreal |
+| `web/src/inputs.js` | Hình phím và chuột trong trận, chạy theo đúng tín hiệu mà lõi nhận |
 | `Source/KendoDiary` | Phần nối với Unreal: đọc phím chuột, dựng hình tạm, HUD |
 | `tests` | Kiểm thử lõi |
 | `web` | Mã nguồn bản chơi thử trên trình duyệt, dùng chung `KendoCore` |
@@ -49,3 +50,5 @@ Mở bằng Unreal 5.9: cài Visual Studio với bộ công cụ C++ mà Unreal 
 ## Giấy phép
 
 Repo này công khai, nên không đưa vào đây nội dung của Epic (mẫu, MetaHuman, file engine) hay đồ tải về chưa rõ giấy phép. Bản trình duyệt có kèm three.js, giấy phép MIT.
+
+Kho này công khai. Đồ của Epic (MetaHuman, Fab, Megascans, mẫu có sẵn) chỉ để trên máy, không đăng lên đây. `.gitignore` chặn cả `Content/` và `Plugins/`, trừ `Content/NhatKyKendo` là đồ tự làm.

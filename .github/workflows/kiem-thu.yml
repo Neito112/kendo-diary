@@ -33,7 +33,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: sudo apt-get update -q && sudo apt-get install -yq clang lld ffmpeg
+      - name: Gói cần dùng
+        run: |
+          get() { sudo timeout 75 apt-get update -q && sudo timeout 100 apt-get install -yq --no-install-recommends clang lld ffmpeg; }
+          command -v clang++ && command -v wasm-ld && command -v ffmpeg || get || get || get
       - run: npm ci && npm run build && npm test
         working-directory: web
       - run: npm run e2e
