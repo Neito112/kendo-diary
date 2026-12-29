@@ -55,6 +55,9 @@ export async function loadCore(bytes) {
       const [line, technique, flags, result, blade, special, age] = f32(x.kd_judge(who), 7);
       return { line, technique, flags, result, blade, special, age };
     },
+    demo: x.kd_demo, demoTime: x.kd_demo_t,
+    demos: () => Array.from({ length: x.kd_demo_count() }, (_, i) => ({ name: text(x.kd_demo_name(i)), note: text(x.kd_demo_note(i)) })),
+    callName: (l) => text(x.kd_call_name(l)),
     lineName: (l) => text(x.kd_line_name(l)),
     counterName: (i) => text(x.kd_counter_name(i)),
     counterIndex: x.kd_counter_index,

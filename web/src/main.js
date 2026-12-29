@@ -39,7 +39,7 @@ resize();
 
 // ---------- Cài đặt
 const MODES = {
-  dau: { id: 0, name: "Đấu với máy" }, do: { id: 1, name: "Tập đỡ" }, danh: { id: 2, name: "Tập đánh" }, xem: { id: 3, name: "Xem hai máy đấu" },
+  dau: { id: 0, name: "Đấu với máy" }, do: { id: 1, name: "Tập đỡ" }, danh: { id: 2, name: "Tập đánh" }, xem: { id: 3, name: "Xem hai máy đấu" }, dongtac: { id: 2, name: "Xem từng động tác" },
 };
 const opt = Object.assign({ rank: 3, rank2: 6, side: 1, zoom: 1, first: false, hint: true, minutes: 3, nitou: false, keys: true }, store.get("opt", {}));
 const saveOpt = () => store.set("opt", opt);
@@ -83,6 +83,8 @@ const applyCam = () => core.camera(opt.side, opt.zoom, opt.first ? 1 : 0);
 
 function start(m) {
   mode = m;
+  $("#moves").hidden = m !== "dongtac";
+  if (m === "dongtac") { moves.open(); return; }
   core.matchSeconds(opt.minutes * 60);
   core.start(MODES[m].id, opt.rank, opt.rank2, manual ? +(params.get("hat") ?? 12345) : (Math.random() * 1e9) | 0, opt.nitou && m !== "xem" ? 1 : 0);
   applyCam();
@@ -93,6 +95,47 @@ function start(m) {
   wake();
   if (m !== "xem" && !manual) lock();
 }
+// ---------- Xem từng động tác: chậm một lượt, nhanh một lượt, nhìn ngang và nhìn từ trước cùng lúc
+const moves = {
+  items: core.demos(), i: 0, slow: true, length: 1, side: new THREE.PerspectiveCamera(30, 1, 0.05, 60), front: new THREE.PerspectiveCamera(30, 1, 0.05, 60), mid: new THREE.Vector3(), at: new THREE.Vector3(),
+  open() {
+    running = true; paused = false; hud.reset();
+    $("#menu").hidden = true; $("#pause").hidden = true;
+    $("#move-list").replaceChildren(...this.items.map((d, k) => { const b = document.createElement("button"); b.textContent = d.name; b.onclick = () => { this.play(k, true); b.blur(); }; return b; }));
+    this.play(this.i, true); wake();
+  },
+  play(i, slow) {
+    this.i = i; this.slow = slow; this.length = core.demo(i);
+    while (core.event()); // bỏ các hiệu lệnh lúc dựng cảnh
+    for (const f of figs) f.hist.length = 0;
+    $("#move-name").textContent = this.items[i].name; $("#move-note").textContent = this.items[i].note;
+    $("#move-speed").textContent = slow ? "Chậm bốn lần" : "Tốc độ thật";
+    [...$("#move-list").children].forEach((b, k) => b.classList.toggle("on", k === i));
+    this.fresh = true;
+  },
+  tick() { if (core.demoTime() >= this.length) this.play(this.i, !this.slow); },
+  speed() { return this.slow ? 0.25 : 1; },
+  draw(s, dt) {
+    const [a, b] = s.f, k = this.fresh ? 1 : Math.min(1, dt * 5);
+    this.fresh = false;
+    this.mid.lerp(new THREE.Vector3((a.x + b.x) / 2, 0, (a.z + b.z) / 2), k); this.at.lerp(new THREE.Vector3(a.x, 0, a.z), Math.min(1, k * 2));
+    const W = innerWidth, H = innerHeight, cut = Math.round(W * 0.6);
+    const wide = Math.max(3.1, Math.abs(a.z - b.z) + 1.5) / (cut / H), tall = 2.5;
+    this.zoom = THREE.MathUtils.lerp(this.zoom ?? 5, Math.max(wide, tall) / 2 / Math.tan(Math.PI / 12), k);
+    this.side.position.copy(this.mid).add(new THREE.Vector3(this.zoom, 1.25, 0)); this.side.aspect = cut / H;
+    this.side.lookAt(this.mid.x, 1.02, this.mid.z);
+    this.front.position.copy(this.at).add(new THREE.Vector3(0, 1.35, -4.7)); this.front.aspect = (W - cut) / H;
+    this.front.lookAt(this.at.x, 1.02, this.at.z);
+    renderer.setScissorTest(true);
+    for (const [cam, x, w] of [[this.side, 0, cut], [this.front, cut, W - cut]]) {
+      const alone = cam === this.front;
+      figs[1].group.visible = figs[1].trail.visible = !alone; // nhìn từ trước thì đối thủ sẽ che mất
+      cam.updateProjectionMatrix(); renderer.setViewport(x, 0, w, H); renderer.setScissor(x, 0, w, H); renderer.render(scene, cam);
+    }
+    figs[1].group.visible = figs[1].trail.visible = true;
+    renderer.setScissorTest(false); renderer.setViewport(0, 0, W, H);
+  },
+};
 function lock() {
   try { const p = canvas.requestPointerLock({ unadjustedMovement: true }); p?.catch?.(() => canvas.requestPointerLock()?.catch?.(() => {})); } catch { /* chơi không khóa con trỏ */ }
 }
@@ -103,19 +146,25 @@ function pause() {
   $("#pause").hidden = false; $("#pause-title").textContent = MODES[mode].name;
   if (document.pointerLockElement) document.exitPointerLock();
 }
-function resume() { paused = false; $("#pause").hidden = true; if (mode !== "xem") lock(); }
-function toMenu() { running = false; paused = true; releaseAll(); $("#pause").hidden = true; $("#menu").hidden = false; if (document.pointerLockElement) document.exitPointerLock(); }
+const watching = () => mode === "xem" || mode === "dongtac";
+function resume() { paused = false; $("#pause").hidden = true; if (!watching()) lock(); }
+function toMenu() { running = false; $("#moves").hidden = true; paused = true; releaseAll(); $("#pause").hidden = true; $("#menu").hidden = false; if (document.pointerLockElement) document.exitPointerLock(); }
 
 document.querySelectorAll("[data-mode]").forEach((b) => { b.onclick = () => start(b.dataset.mode); });
-$("#resume").onclick = resume; $("#again").onclick = () => start(mode); $("#quit").onclick = toMenu;
+$("#moves-quit").onclick = toMenu; $("#resume").onclick = resume; $("#again").onclick = () => start(mode); $("#quit").onclick = toMenu;
 $("#over-again").onclick = () => start(mode); $("#over-quit").onclick = toMenu;
-document.addEventListener("pointerlockchange", () => { if (!document.pointerLockElement && running && !paused && mode !== "xem" && !hud.over) pause(); });
-if (!params.has("kiem")) addEventListener("blur", pause);
+document.addEventListener("pointerlockchange", () => { if (!document.pointerLockElement && running && !paused && !watching() && !hud.over) pause(); });
+if (!params.has("kiem")) addEventListener("blur", () => { if (mode !== "dongtac") pause(); });
 
 // ---------- Phím và chuột
 const playing = () => running && !paused;
 addEventListener("keydown", (e) => {
-  if (e.code === "Escape" && mode === "xem") { pause(); return; }
+  if (e.code === "Escape" && watching()) { if (mode === "xem") pause(); else toMenu(); return; }
+  if (mode === "dongtac" && running) {
+    const n = moves.items.length;
+    if (e.code === "ArrowDown") moves.play((moves.i + 1) % n, true); else if (e.code === "ArrowUp") moves.play((moves.i + n - 1) % n, true); else return;
+    e.preventDefault(); return;
+  }
   if (!playing()) return;
   if (KEY[e.code]) { e.preventDefault(); if (!e.repeat) core.key(KEY[e.code], 1); return; }
   if (e.repeat) return;
@@ -129,12 +178,12 @@ addEventListener("contextmenu", (e) => { if (e.target === canvas || playing()) e
 canvas.addEventListener("mousedown", (e) => {
   if (!playing()) return;
   e.preventDefault();
-  if (mode !== "xem" && !manual && !document.pointerLockElement) lock();
+  if (!watching() && !manual && !document.pointerLockElement) lock();
   if (e.button === 0) core.key(KEY.Lmb, 1);
   if (e.button === 2) core.key(KEY.Rmb, 1);
 });
 addEventListener("mouseup", (e) => { if (e.button === 0) core.key(KEY.Lmb, 0); if (e.button === 2) core.key(KEY.Rmb, 0); });
-addEventListener("mousemove", (e) => { if (playing()) core.mouse(e.movementX / innerHeight, -e.movementY / innerHeight); });
+addEventListener("mousemove", (e) => { if (playing() && !watching()) core.mouse(e.movementX / innerHeight, -e.movementY / innerHeight); });
 canvas.addEventListener("wheel", (e) => { e.preventDefault(); opt.zoom = Math.min(1.45, Math.max(0.9, opt.zoom + Math.sign(e.deltaY) * 0.05)); saveOpt(); applyCam(); }, { passive: false });
 
 buildInputs();
@@ -148,7 +197,7 @@ const hud = {
   note: $("#note"), big: $("#big"), hint: $("#cue"),
   reset() { this.over = false; this.noteT = this.tickT = this.bigT = this.pickT = 0; this.pick = -1; inputs.reset(); $("#over").hidden = true; this.note.className = ""; this.big.className = ""; },
   strokeName(line, tech, special) {
-    const n = tech > 0 ? core.counterName(tech - 1) : core.lineName(line);
+    const n = tech > 0 ? core.counterName(tech - 1) : core.callName(line);
     return special ? `${SPECIAL[special]}-${n.toLowerCase()}` : n;
   },
   showTick(x, y, name, kind) {
@@ -184,6 +233,14 @@ function onInputEvent(e) {
   if (e.type === EV.Locked) inputs.deny();
 }
 function onEvent(e) {
+  if (mode === "dongtac") {
+    if (e.type === EV.Strike || e.type === EV.CounterGo) sound.swish();
+    if (e.type === EV.Hit) sound.hit((e.b & 15) === 15);
+    if (e.type === EV.Perfect || e.type === EV.Clash) sound.clash(1);
+    if (e.type === EV.Stamp) sound.stamp();
+    if (e.type === EV.StepSmall) sound.step();
+    return;
+  }
   const mine = e.who === me && mode !== "xem";
   if (e.who === me) onInputEvent(e);
   switch (e.type) {
@@ -289,7 +346,7 @@ function frame(t) {
 }
 function advance(dt, draw) {
   if (!paused || !running) {
-    if (freeze > 0) freeze -= dt; else core.step(dt * (params.has("cham") ? +params.get("cham") : 1));
+    if (freeze > 0) freeze -= dt; else core.step(dt * (running && mode === "dongtac" ? moves.speed() : params.has("cham") ? +params.get("cham") : 1));
   }
   for (let e; (e = core.event());) if (running) onEvent(e);
   if (!running && core.state().phase === PHASE.Over) core.start(3, opt.rank, opt.rank2, (Math.random() * 1e9) | 0, 0);
@@ -301,10 +358,13 @@ function advance(dt, draw) {
   camera.lookAt(...s.look);
   sun.target.position.set((s.f[0].x + s.f[1].x) / 2, 0, (s.f[0].z + s.f[1].z) / 2);
   sun.position.copy(sun.target.position).add(new THREE.Vector3(-6.5, 7.5, 3.5));
-  if (running) drawHud(s, dt);
+  const show = running && mode === "dongtac";
+  if (running && !show) drawHud(s, dt);
+  document.body.classList.toggle("show", show);
   document.body.classList.toggle("play", running);
-  document.body.classList.toggle("locked", playing() && mode !== "xem" && !hud.over);
-  if (draw) renderer.render(scene, camera);
+  document.body.classList.toggle("locked", playing() && !watching() && !hud.over);
+  if (draw) { if (show) moves.draw(s, dt); else renderer.render(scene, camera); }
+  if (show && !paused) moves.tick();
 }
 // Nền của màn hình chính là một trận hai máy đấu thật.
 core.start(3, 7, 8, 11, 0);
@@ -313,4 +373,4 @@ if (manual) advance(0.02, true); else requestAnimationFrame(frame);
 $("#loading").remove();
 $("#menu").hidden = false;
 if (params.has("che-do") && MODES[params.get("che-do")]) start(params.get("che-do"));
-window.kendo = { core, start, advance, fps: () => Math.round(fps) };
+window.kendo = { core, start, advance, moves, fps: () => Math.round(fps) };

@@ -38,8 +38,10 @@ enum JudgeFlag : unsigned int {
 };
 
 struct PoseParam {
-  V3 butt{0.0f, 0.98f, 0.24f};  // đầu chuôi, hệ trục của thân: x phải, y lên, z tới trước
-  float el = 16.0f * kDeg;      // góc ngẩng của kiếm
+  // Chudan: nắm tay trái ngang rốn, trước bụng một nắm tay; mũi kiếm ngang họng,
+  // kéo dài ra thì chỉ vào mắt đối thủ. Nguồn: docs/dong-tac-kendo.md.
+  V3 butt{0.0f, 0.985f, 0.235f};  // đầu chuôi, hệ trục của thân: x phải, y lên, z tới trước
+  float el = 20.0f * kDeg;        // góc ngẩng của kiếm
   float az = 0.0f;              // góc lệch phải của kiếm
   float lean = 0.03f;           // thân ngả tới trước (mét ở ngực)
   float roll = 0.0f;            // lưỡi nghiêng quanh thân kiếm
@@ -49,7 +51,9 @@ struct Step {
   StepKind kind = StepKind::None;
   float t = 0.0f, dur = 0.0f, rest = 0.0f;
   V3 delta;
-  float done = 0.0f;
+  V3 side;                 // phần lách ngang, xong sớm hơn phần tiến
+  float v0 = 0.0f, v1 = 0.0f;  // đà lúc vào và lúc ra, để thân không khựng giữa hai bước
+  float done = 0.0f, doneSide = 0.0f;
 };
 
 struct StrikeInfo {
@@ -81,6 +85,7 @@ struct Fighter {
   float swordYaw = 0.0f;  // hướng mũi kiếm đang bám
   V3 footL, footR, footFromL, footFromR;
   float footLiftL = 0.0f, footLiftR = 0.0f;
+  V3 vel;  // vận tốc thân, mét mỗi giây
   Stance stance = Stance::Chudan;
 
   // Trạng thái
@@ -147,10 +152,12 @@ enum Joint : int {
   kJointCount
 };
 
+constexpr float kHipHeight = 0.942f;  // hông khi đứng: chân trái gần duỗi hết, gối phải hơi chùng
 constexpr float kShinaiLen = 1.18f;
 constexpr float kTsubaAt = 0.30f;
 constexpr float kBladeLen = kShinaiLen - kTsubaAt;
 
+KENDOCORE_API V3 BodyOrigin(const Fighter& f);
 KENDOCORE_API void SolveSkeleton(const Fighter& f, V3 out[kJointCount]);
 KENDOCORE_API V3 TargetPoint(const Fighter& victim, Line line);
 
@@ -169,7 +176,8 @@ struct CounterDef {
 };
 KENDOCORE_API const CounterDef& CounterFor(Line guard, bool right);
 KENDOCORE_API int CounterIndex(Line guard, bool right);
-KENDOCORE_API const char* LineName(Line line, bool swapDou);
+KENDOCORE_API const char* LineName(Line line, bool swapDou);  // tên theo hướng kéo chuột
+KENDOCORE_API const char* CallName(Line line);                // tên trọng tài gọi
 KENDOCORE_API const char* CounterName(int index);
 
 }  // namespace kendo

@@ -69,6 +69,16 @@ const parry = async (s, answer) => {
 };
 // Quay một đoạn có bấm phím và kéo chuột thật, mỗi đoạn chạy riêng để không phải chờ nhau
 if (process.env.CLIP) {
+  if (process.env.CLIP.startsWith("dongtac:")) { // từng động tác: chậm một lượt, nhanh một lượt
+    await page.setViewport({ width: 1120, height: 630 });
+    const [from, to] = process.env.CLIP.slice(8).split("-").map(Number);
+    await page.evaluate(() => { window.kendo.start("dongtac"); document.querySelector("#move-list").hidden = true; document.querySelector("#moves-quit").hidden = true; });
+    for (let i = from; i <= to; i++) {
+      const len = await page.evaluate((k) => { window.kendo.moves.play(k, true); return window.kendo.moves.length; }, i);
+      filming = true; await go(len / 0.25); await go(len); filming = false;
+    }
+    await finish();
+  }
   const [what, secs] = process.env.CLIP.split(":"), full = () => clip >= +secs * 30;
   await page.select("#rank", what === "xem" ? "9" : "1"); await page.select("#rank2", "8");
   await begin(what); filming = true;
@@ -98,6 +108,16 @@ if (process.env.CLIP) {
 
 await go(1.2, true);
 await shot("01-man-hinh-chinh");
+
+// Xem từng động tác
+await page.evaluate(() => window.kendo.start("dongtac"));
+assert.equal(await page.$$eval("#move-list button", (b) => b.length), 15, "đủ mười lăm động tác");
+await go(1); await shot("20-dong-tac-chudan");
+for (const [i, name, t] of [[2, "men-gio", 1.0], [2, "men-cham", 1.205], [2, "men-qua", 1.5], [3, "kote-cham", 1.105], [4, "dou-cham", 1.225], [6, "tsuki-cham", 1.11], [9, "men-kaeshi-dou", 1.68]]) {
+  await page.evaluate((k) => window.kendo.moves.play(k, false), i); await go(t); await shot("21-" + name);
+}
+await page.click("#moves-quit");
+assert.equal(await page.$eval("#menu", (e) => e.hidden), false, "quay về được màn hình chính");
 
 await begin("danh");
 await shot("02-kamae");

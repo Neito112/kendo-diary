@@ -210,7 +210,7 @@ export class Figure {
     [["AnL", "ToL"], ["AnR", "ToR"]].forEach(([a, t], i) => {
       const f = this.feet[i];
       d.subVectors(v[J[t]], v[J[a]]);
-      const pitch = Math.atan2(d.y + 0.055, Math.hypot(d.x, d.z));
+      const pitch = Math.atan2(d.y, Math.hypot(d.x, d.z)) + 0.2966; // bàn chân đặt bằng thì góc này bằng 0
       f.position.copy(v[J[a]]).addScaledVector(UP, -0.045);
       f.quaternion.setFromAxisAngle(UP, Math.atan2(-v[J.Fwd].x, -v[J.Fwd].z)).multiply(q.setFromAxisAngle(new THREE.Vector3(1, 0, 0), pitch));
     });

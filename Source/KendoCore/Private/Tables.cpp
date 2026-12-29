@@ -32,21 +32,21 @@ const TuningEntry* TuningTable(int& count) {
   return kTable;
 }
 
-// Mỗi thế đỡ cho hai kỹ thuật khác nhau. sourced = false nghĩa là chưa có tài liệu,
-// cần người tập kendo xem lại.
+// Mỗi thế đỡ cho hai kỹ thuật khác nhau. Tên gọi theo sách hướng dẫn của Nippon Budokan:
+// đòn của đối thủ trước, cách đáp trả sau. sourced = false nghĩa là sách không có đòn này.
 static const CounterDef kCounters[] = {
-    {Line::Men, false, "Kaeshi-men", Line::Men, Move::Left, 0.45f, true},
-    {Line::Men, true, "Kaeshi-dou", Line::DouMigi, Move::Right, 0.50f, true},
-    {Line::KoteMigi, false, "Kaeshi-kote", Line::KoteMigi, Move::Left, 0.40f, true},
-    {Line::KoteMigi, true, "Suriage-men", Line::Men, Move::Fwd, 0.0f, true},
-    {Line::KoteHidari, false, "Suriage-men (bên kia)", Line::Men, Move::Fwd, 0.0f, false},
-    {Line::KoteHidari, true, "Kaeshi-kote (bên kia)", Line::KoteMigi, Move::Right, 0.40f, false},
-    {Line::DouMigi, false, "Uchiotoshi-men", Line::Men, Move::Left, 0.35f, true},
-    {Line::DouMigi, true, "Kaeshi-men", Line::Men, Move::Right, 0.35f, true},
-    {Line::DouHidari, false, "Kaeshi-men (bên kia)", Line::Men, Move::Left, 0.35f, false},
-    {Line::DouHidari, true, "Uchiotoshi-men (bên kia)", Line::Men, Move::Right, 0.35f, false},
-    {Line::Tsuki, false, "Suriage-men mặt trái", Line::Men, Move::Left, 0.15f, true},
-    {Line::Tsuki, true, "Suriage-men mặt phải", Line::Men, Move::Right, 0.15f, true},
+    {Line::Men, false, "Men-kaeshi-men", Line::Men, Move::Left, 0.45f, true},
+    {Line::Men, true, "Men-kaeshi-dou", Line::DouMigi, Move::Right, 0.50f, true},
+    {Line::KoteMigi, false, "Kote-kaeshi-kote", Line::KoteMigi, Move::Left, 0.40f, true},
+    {Line::KoteMigi, true, "Kote-suriage-men", Line::Men, Move::Fwd, 0.0f, true},
+    {Line::KoteHidari, false, "Hidari-kote-suriage-men", Line::Men, Move::Fwd, 0.0f, false},
+    {Line::KoteHidari, true, "Hidari-kote-kaeshi-kote", Line::KoteMigi, Move::Right, 0.40f, false},
+    {Line::DouMigi, false, "Dou-uchiotoshi-men", Line::Men, Move::Left, 0.35f, true},
+    {Line::DouMigi, true, "Dou-kaeshi-men", Line::Men, Move::Right, 0.35f, true},
+    {Line::DouHidari, false, "Gyaku-dou-kaeshi-men", Line::Men, Move::Left, 0.35f, false},
+    {Line::DouHidari, true, "Gyaku-dou-uchiotoshi-men", Line::Men, Move::Right, 0.35f, false},
+    {Line::Tsuki, false, "Tsuki-suriage-men trái", Line::Men, Move::Left, 0.15f, true},
+    {Line::Tsuki, true, "Tsuki-suriage-men phải", Line::Men, Move::Right, 0.15f, true},
 };
 static constexpr int kCounterCount = static_cast<int>(sizeof(kCounters) / sizeof(kCounters[0]));
 
@@ -68,6 +68,19 @@ const char* LineName(Line line, bool swapDou) {
     case Line::KoteHidari: return "Kote (bên kia)";
     case Line::DouMigi: return swapDou ? "Dou phải" : "Dou trái";
     case Line::DouHidari: return swapDou ? "Dou trái" : "Dou phải";
+    case Line::Tsuki: return "Tsuki";
+    default: return "";
+  }
+}
+
+// Tên đòn khi trọng tài gọi. Dou là bên phải của người bị đánh, bên trái gọi là gyaku-dou.
+const char* CallName(Line line) {
+  switch (line) {
+    case Line::Men: return "Men";
+    case Line::KoteMigi: return "Kote";
+    case Line::KoteHidari: return "Hidari-kote";
+    case Line::DouMigi: return "Dou";
+    case Line::DouHidari: return "Gyaku-dou";
     case Line::Tsuki: return "Tsuki";
     default: return "";
   }

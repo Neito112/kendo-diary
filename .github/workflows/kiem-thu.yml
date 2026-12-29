@@ -27,6 +27,14 @@ jobs:
           - { phan: clip-danh, clip: "danh:12" }
           - { phan: clip-do, clip: "do:8" }
           - { phan: clip-dau, clip: "dau:12" }
+          - { phan: dong-tac-1, clip: "dongtac:0-1" }
+          - { phan: dong-tac-2, clip: "dongtac:2-3" }
+          - { phan: dong-tac-3, clip: "dongtac:4-5" }
+          - { phan: dong-tac-4, clip: "dongtac:6-7" }
+          - { phan: dong-tac-5, clip: "dongtac:8-9" }
+          - { phan: dong-tac-6, clip: "dongtac:10-11" }
+          - { phan: dong-tac-7, clip: "dongtac:12-13" }
+          - { phan: dong-tac-8, clip: "dongtac:14-14" }
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

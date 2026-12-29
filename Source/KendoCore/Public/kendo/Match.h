@@ -45,6 +45,7 @@ class KENDOCORE_API Match {
 
   void Reset(bool practiceMode);
   void Tick(const Input& a, const Input& b);
+  void SetGap(float gap);  // đặt hai bên cách nhau gap mét, dùng khi trình diễn và kiểm thử
   bool PollEvent(Event& out);
   float Distance() const { return DistXZ(f[0].pos, f[1].pos); }
   bool Live() const { return phase == Phase::Fight || phase == Phase::Encho; }

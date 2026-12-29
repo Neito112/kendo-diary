@@ -2,8 +2,14 @@
 
 namespace kendo {
 
+// Gốc thân: nằm giữa điểm đứng và khoảng giữa hai chân, nên chân bước tới đâu thân theo tới đó.
+V3 BodyOrigin(const Fighter& f) {
+  const V3 mid = (f.footL + f.footR) * 0.5f;
+  return LerpV(f.pos, V3{mid.x, 0.0f, mid.z}, 0.35f);
+}
+
 static V3 ToWorld(const Fighter& f, V3 local) {
-  return f.pos + Right(f.yaw) * local.x + V3{0.0f, local.y, 0.0f} + Forward(f.yaw) * local.z;
+  return BodyOrigin(f) + Right(f.yaw) * local.x + V3{0.0f, local.y, 0.0f} + Forward(f.yaw) * local.z;
 }
 
 // Hai đoạn xương từ gốc a tới ngọn b, khuỷu nghiêng về phía pole.
@@ -17,31 +23,81 @@ static V3 Elbow(V3 a, V3 b, float l1, float l2, V3 pole) {
   return a + d * along + side * up;
 }
 
+// Bàn chân quay quanh mũi: góc nhấc gót tính bằng radian. Trả về cổ chân.
+static constexpr float kAnkleUp = 0.085f;
+static constexpr float kToeAt = 0.19f;
+static constexpr float kThigh = 0.43f, kShin = 0.42f;
+
+static V3 Ankle(V3 foot, V3 fwd, float heel, float lift) {
+  const float c = Cos(heel), s = Sin(heel);
+  return foot + fwd * (kToeAt - kToeAt * c + kAnkleUp * s) + V3{0.0f, kToeAt * s + kAnkleUp * c + lift, 0.0f};
+}
+
+// Hông cao nhất mà chân này còn với tới đất.
+static float HipLimit(V3 hip, V3 ankle) {
+  const float dx = hip.x - ankle.x, dz = hip.z - ankle.z;
+  const float l = (kThigh + kShin) * 0.992f;
+  return ankle.y + Sqrt(MaxF(0.04f, l * l - dx * dx - dz * dz));
+}
+
+// Chân ở phía sau thì gót nhấc dần cho tới khi chân duỗi vừa đủ, như lúc đạp chân trái.
+static float HeelFor(V3 hip, V3 foot, V3 fwd, float lift, float base) {
+  const float behind = ClampF(-Dot(foot - hip, fwd) / 0.20f, 0.0f, 1.0f);
+  float lo = base, hi = base + (0.95f - base) * behind;
+  if (HipLimit(hip, Ankle(foot, fwd, lo, lift)) >= hip.y) return lo;
+  for (int k = 0; k < 9; ++k) {
+    const float m = 0.5f * (lo + hi);
+    if (HipLimit(hip, Ankle(foot, fwd, m, lift)) >= hip.y) hi = m; else lo = m;
+  }
+  return hi;
+}
+
 void SolveSkeleton(const Fighter& f, V3 out[kJointCount]) {
   const V3 fwd = Forward(f.yaw);
   const V3 rgt = Right(f.yaw);
   const V3 up{0.0f, 1.0f, 0.0f};
-  const float spread = DistXZ(f.footL, f.footR);
-  const float hip = 0.925f - 0.10f * ClampF(spread - 0.40f, 0.0f, 0.9f) + 0.004f * Sin(f.breath);
-  const V3 mid = (f.footL + f.footR) * 0.5f;
-  V3 pelvis = LerpV(f.pos, V3{mid.x, 0.0f, mid.z}, 0.35f);
-  pelvis.y = hip;
+  V3 pelvis = BodyOrigin(f);
+  pelvis.y = kHipHeight + 0.004f * Sin(f.breath);
+
+  // Chân: gót trái luôn hơi nhấc, chân phải đặt cả bàn. Bước dài thì hông hạ vừa đủ cho chân với tới.
+  V3 hipL = pelvis - rgt * 0.095f - up * 0.02f;
+  V3 hipR = pelvis + rgt * 0.095f - up * 0.02f;
+  float heelL = 0.0f, heelR = 0.0f, drop = 0.0f;
+  V3 anL, anR;
+  for (int pass = 0; pass < 2; ++pass) {  // lượt hai: hông đã hạ thì gót sau hạ theo cho chân duỗi
+    heelL = HeelFor(hipL, f.footL, fwd, f.footLiftL, 0.20f);
+    heelR = HeelFor(hipR, f.footR, fwd, f.footLiftR, 0.02f);
+    anL = Ankle(f.footL, fwd, heelL, f.footLiftL);
+    anR = Ankle(f.footR, fwd, heelR, f.footLiftR);
+    const float more = MaxF(0.0f, hipL.y - MinF(HipLimit(hipL, anL), HipLimit(hipR, anR)));
+    drop += more;
+    hipL.y -= more;
+    hipR.y -= more;
+  }
+  pelvis.y -= drop;
+
+  // Thân thẳng, chỉ hơi ngả khi đánh. Hai vai vuông với đối thủ.
   const float lean = f.pose.lean;
   const V3 chest = pelvis + up * (0.485f - 0.35f * lean * lean) + fwd * lean;
   const V3 neck = chest + up * 0.075f + fwd * (0.012f + lean * 0.15f);
   const V3 head = neck + up * 0.150f + fwd * 0.030f;
-  const float twist = ClampF(f.pose.butt.z - 0.24f, 0.0f, 0.3f) * 0.22f;
-  const V3 shR = chest + rgt * 0.180f - up * 0.015f + fwd * (0.035f + twist);
-  const V3 shL = chest - rgt * 0.180f - up * 0.015f + fwd * (0.010f + twist * 0.7f);
 
-  const V3 butt = ToWorld(f, f.pose.butt);
+  // Tay cầm bám vào thân, nên hông hạ bao nhiêu thì kiếm hạ bấy nhiêu.
+  const V3 butt = ToWorld(f, f.pose.butt) - up * drop;
   const float ce = Cos(f.pose.el), se = Sin(f.pose.el);
   const V3 flat = Forward(f.yaw + f.pose.az);
   const V3 dir = flat * ce + up * se;
-  const V3 haL = butt + dir * 0.045f;
-  const V3 haR = butt + dir * 0.240f;
-  const V3 poleL = rgt * -0.55f - up * 0.8f - fwd * 0.15f;
-  const V3 poleR = rgt * 0.55f - up * 0.8f - fwd * 0.15f;
+  const V3 haL = butt + dir * 0.045f;  // ngón út trái trùm hết đầu chuôi
+  const V3 haR = butt + dir * 0.240f;  // tay phải cách tsuba một chút
+  const float raise = Smooth((f.pose.butt.y - 1.20f) / 0.45f);
+  const float reach = ClampF((f.pose.butt.z - 0.24f) / 0.30f, 0.0f, 1.0f);
+  const V3 shUp = up * (0.045f * raise - 0.015f);
+  const V3 shR = chest + rgt * 0.180f + shUp + fwd * (0.030f + 0.060f * reach);
+  const V3 shL = chest - rgt * 0.180f + shUp + fwd * (0.015f + 0.050f * reach);
+  // Khuỷu thả tự nhiên khi thủ thế; khi giơ kiếm thì mở ra hai bên để nhìn qua giữa hai tay.
+  const V3 low = up * -0.85f - fwd * 0.10f, high = up * -0.20f + fwd * 0.45f;
+  const V3 pole = LerpV(low, high, raise);
+  const float out1 = Lerp(0.42f, 0.95f, raise);
   out[jPelvis] = pelvis;
   out[jChest] = chest;
   out[jNeck] = neck;
@@ -50,21 +106,21 @@ void SolveSkeleton(const Fighter& f, V3 out[kJointCount]) {
   out[jShR] = shR;
   out[jHaL] = haL;
   out[jHaR] = haR;
-  out[jElL] = Elbow(shL, haL, 0.30f, 0.29f, poleL);
-  out[jElR] = Elbow(shR, haR, 0.30f, 0.29f, poleR);
+  out[jElL] = Elbow(shL, haL, 0.30f, 0.29f, pole - rgt * out1);
+  out[jElR] = Elbow(shR, haR, 0.30f, 0.29f, pole + rgt * out1);
 
-  const V3 hipL = pelvis - rgt * 0.095f - up * 0.02f;
-  const V3 hipR = pelvis + rgt * 0.095f - up * 0.02f;
-  const V3 anL = f.footL + up * (0.125f + f.footLiftL);  // gót trái nhấc
-  const V3 anR = f.footR + up * (0.085f + f.footLiftR);
   out[jHipL] = hipL;
   out[jHipR] = hipR;
   out[jAnL] = anL;
   out[jAnR] = anR;
-  out[jKnL] = Elbow(hipL, anL, 0.43f, 0.42f, fwd);
-  out[jKnR] = Elbow(hipR, anR, 0.43f, 0.42f, fwd);
-  out[jToL] = f.footL + fwd * 0.17f + up * (0.03f + f.footLiftL);
-  out[jToR] = f.footR + fwd * 0.18f + up * (0.03f + f.footLiftR * 1.15f);
+  out[jKnL] = Elbow(hipL, anL, kThigh, kShin, fwd - rgt * 0.10f);
+  out[jKnR] = Elbow(hipR, anR, kThigh, kShin, fwd + rgt * 0.10f);
+  const auto toe = [&](V3 ankle, float heel) {
+    const float c = Cos(heel), s = Sin(heel);
+    return ankle + fwd * (0.18f * c - 0.055f * s) - up * (0.18f * s + 0.055f * c);
+  };
+  out[jToL] = toe(anL, heelL);
+  out[jToR] = toe(anR, heelR);
 
   out[jButt] = butt;
   out[jTsuba] = butt + dir * kTsubaAt;

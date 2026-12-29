@@ -1,5 +1,6 @@
 // Cửa nối lõi trận đấu với trình duyệt. Không chứa luật chơi nào.
 #include "kendo/Ai.h"
+#include "kendo/Demo.h"
 #include "kendo/Match.h"
 
 using namespace kendo;
@@ -19,6 +20,8 @@ extern "C" void* memset(void* d, int v, unsigned long n) {
 }
 
 static Match gMatch;
+static Demo gDemo;
+static bool gShowing = false;  // đang trình diễn từng động tác
 static Ai gAi[2];
 static Camera gCam;
 static bool gAuto = false;
@@ -38,6 +41,7 @@ static void Snap() {
 // mode: 0 đấu, 1 tập đỡ, 2 tập đòn, 3 xem máy đấu máy
 KD_EXPORT(kd_start)(int mode, int rank, int rank2, int seed, int nitou) -> void {
   gAuto = mode == 3;
+  gShowing = false;
   gAi[1].mode = mode == 1 ? AiMode::Feeder : (mode == 2 ? AiMode::Dummy : AiMode::Duel);
   gAi[1].rank = rank;
   gAi[0].mode = AiMode::Duel;
@@ -57,6 +61,23 @@ KD_EXPORT(kd_start)(int mode, int rank, int rank2, int seed, int nitou) -> void 
   for (int i = 0; i < 2; ++i)
     for (int k = 0; k < kJointCount; ++k) gPrev[i][k] = gNow[i][k];
 }
+// Trình diễn động tác thứ i. Trả về số giây ở tốc độ thật.
+KD_EXPORT(kd_demo)(int i) -> float {
+  kd_start(2, 0, 0, 1, 0);
+  gShowing = true;
+  gDemo.Start(gMatch, i);
+  gMatch.f[1].footEarly = 0.0f;
+  UpdateCamera(gCam, gMatch, 0, Match::kDt);
+  Snap();
+  for (int f = 0; f < 2; ++f)
+    for (int k = 0; k < kJointCount; ++k) gPrev[f][k] = gNow[f][k];
+  return DemoAt(i).length;
+}
+KD_EXPORT(kd_demo_t)() -> float { return gDemo.t; }
+KD_EXPORT(kd_demo_count)() -> int { return DemoCount(); }
+KD_EXPORT(kd_demo_name)(int i) -> const char* { return DemoAt(i).name; }
+KD_EXPORT(kd_demo_note)(int i) -> const char* { return DemoAt(i).note; }
+KD_EXPORT(kd_call_name)(int l) -> const char* { return CallName(static_cast<Line>(l)); }
 KD_EXPORT(kd_key)(int key, int down) -> void {
   const unsigned int k = static_cast<unsigned int>(key);
   if (down != 0) {
@@ -76,8 +97,13 @@ KD_EXPORT(kd_step)(float dt) -> void {
   while (gAcc >= Match::kDt) {
     gAcc -= Match::kDt;
     gIn.held = gHeld;
-    const Input b = gAi[1].Think(gMatch, 1);
-    const Input a = gAuto ? gAi[0].Think(gMatch, 0) : gIn;
+    Input a, b;
+    if (gShowing) {
+      gDemo.Think(gMatch, a, b);
+    } else {
+      b = gAi[1].Think(gMatch, 1);
+      a = gAuto ? gAi[0].Think(gMatch, 0) : gIn;
+    }
     gShow.held = a.held;
     gShow.pressed |= a.pressed;
     gShow.dx += a.dx;

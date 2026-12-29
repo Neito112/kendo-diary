@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "kendo/Ai.h"
+#include "kendo/Demo.h"
 #include "kendo/Match.h"
 
 using namespace kendo;
@@ -587,6 +588,102 @@ static void T16_SwordTouchesWhereScored() {
   }
 }
 
+// Hình thể theo giáo trình: số đo lấy ở docs/dong-tac-kendo.md.
+static void T19_ChudanForm() {
+  Rig r(2.4f);
+  r.Run(0.6f);
+  V3 a[kJointCount], b[kJointCount];
+  SolveSkeleton(r.m.f[0], a);
+  SolveSkeleton(r.m.f[1], b);
+  CHECK(Abs(a[jHaL].x) < 0.02f && Abs(a[jHaR].x) < 0.02f && Abs(a[jTip].x) < 0.02f);  // hai tay và mũi kiếm trên đường giữa thân
+  CHECK(a[jHaL].y > 0.95f && a[jHaL].y < 1.06f);                                       // nắm tay trái ngang rốn
+  CHECK(a[jPelvis].z - a[jHaL].z > 0.20f && a[jPelvis].z - a[jHaL].z < 0.34f);         // trước bụng khoảng một nắm tay
+  CHECK(a[jTip].y > 1.28f && a[jTip].y < a[jNeck].y + 0.05f);                          // mũi kiếm từ ngực tới họng
+  const V3 d = Norm(a[jTip] - a[jButt]);
+  const float at = a[jButt].y + d.y * (Abs(b[jHead].z - a[jButt].z) / Abs(d.z));
+  CHECK(Abs(at - b[jHead].y) < 0.16f);                                                 // kéo dài vào mắt đối thủ
+  const Fighter& f = r.m.f[0];
+  CHECK(Abs((f.footR.x - f.footL.x) - 0.20f) < 0.03f);                                 // hai bàn chân cách nhau một bàn chân
+  CHECK(a[jAnL].y > a[jAnR].y + 0.02f);                                                // gót trái hơi nhấc
+  CHECK(Abs((a[jToL].z) - (f.footR.z + 0.06f)) < 0.09f);                               // mũi chân trái ngang gót chân phải
+}
+
+static void T20_StrikeForm() {
+  const struct { V2 d; float lo, hi; } cs[] = {{kUp, 1.08f, 1.30f}, {kUL, 0.95f, 1.15f}, {kLeft, 0.95f, 1.15f}, {kDown, 0.95f, 1.18f}};
+  for (const auto& c : cs) {
+    Rig r;
+    r.Strike(0, c.d, kW);
+    float top = 0, hand = 0, stamp = 0, still = 9, apart = 0, cross = 0;
+    int hit = -1, t = 0;
+    r.each = [&] {
+      ++t;
+      V3 j[kJointCount];
+      SolveSkeleton(r.m.f[0], j);
+      const Fighter& f = r.m.f[0];
+      const V3 fw = Forward(f.yaw);
+      top = MaxF(top, j[jHaL].y);
+      if (hit < 0 && r.Count(Ev::Hit, 0)) { hit = t; hand = j[jHaL].y; CHECK(Abs(j[jHaL].x - f.pos.x) < 0.09f); }
+      if (stamp == 0 && r.Count(Ev::Stamp, 0)) stamp = static_cast<float>(t - hit) / 120.0f;
+      if (hit >= 0 && t - hit < 60) still = MinF(still, Len(f.vel));
+      if (hit >= 0 && t - hit < 80) cross = MaxF(cross, Dot(f.footL - f.footR, fw));
+      if (t - hit == 170 && hit >= 0) apart = r.m.Distance();
+    };
+    r.Run(2.6f);
+    CHECK(hit > 0);
+    CHECK(hand > c.lo && hand < c.hi);
+    CHECK(stamp > 0.0f && stamp < 0.075f);   // kiếm chạm trước, chân xuống sau vài phần trăm giây
+    if (c.d.y > -0.9f) CHECK(still > 1.0f);  // không khựng lại sau khi đánh; tsuki thì rút về
+    CHECK(cross < 0.06f);                    // okuri-ashi: chân trái không vượt chân phải
+    if (apart <= 1.8f) std::printf("    con %.2f m\n", static_cast<double>(apart));
+    CHECK(apart > 1.8f);                     // quay lại ở cự ly an toàn
+    if (c.d.y > 0.9f) CHECK(top > 1.62f);    // men: hai tay lên trên trán
+    if (c.d.y < -0.9f) CHECK(top < 1.20f);   // tsuki: không giơ kiếm
+  }
+}
+
+static void T21_DemoPlaysEveryMove() {
+  for (int k = 0; k < DemoCount(); ++k) {
+    Match m;
+    Demo d;
+    d.Start(m, k);
+    int hit = 0, perfect = 0, steps = 0;
+    while (!d.Done()) {
+      Input a, b;
+      d.Think(m, a, b);
+      m.Tick(a, b);
+      Event e;
+      while (m.PollEvent(e)) {
+        hit += e.type == Ev::Hit && e.who == 0;
+        perfect += e.type == Ev::Perfect && e.who == 0;
+        steps += e.type == Ev::StepSmall;
+      }
+    }
+    const DemoItem& it = DemoAt(k);
+    if (it.walk != 0) CHECK(steps >= (it.walk == 2 ? 8 : 2)); else CHECK(hit == 1);
+    if (it.counter >= 0) {
+      CHECK(perfect == 1);
+      CHECK(std::strncmp(CounterName(CounterIndex(it.line, it.counter == 1)), it.name, std::strlen(it.name)) == 0);
+    }
+    if (it.walk == 0 && hit != 1) std::printf("    %s: trung %d, do hoan hao %d\n", it.name, hit, perfect);
+  }
+}
+
+static void T22_JogaiNeedsWholeFoot() {
+  Rig r(2.4f);
+  const float half = r.m.tune.courtHalf;
+  const auto stand = [&](float x) {
+    const V3 d{x - r.m.f[0].pos.x, 0, 0};
+    r.m.f[0].pos = r.m.f[0].pos + d;
+    r.m.f[0].footL = r.m.f[0].footL + d;
+    r.m.f[0].footR = r.m.f[0].footR + d;
+    r.Tick();
+  };
+  stand(half - 0.08f);   // bàn chân phải đè lên vạch
+  CHECK(r.Count(Ev::Hansoku) == 0);
+  stand(half + 0.05f);   // bàn chân phải ra hẳn ngoài
+  CHECK(r.Count(Ev::Hansoku, 0) == 1);
+}
+
 static void T17_AiLadder() {
   int win[3] = {0, 0, 0};
   const int games = 24;
@@ -647,6 +744,10 @@ int main() {
       {"kiếm chạm đúng chỗ trên hình", T16_SwordTouchesWhereScored},
       {"máy hạng cao thắng hạng thấp", T17_AiLadder},
       {"chạy lại ra y hệt", T18_Deterministic},
+      {"hình thể: chudan đúng giáo trình", T19_ChudanForm},
+      {"hình thể: đòn, chân và zanshin đúng giáo trình", T20_StrikeForm},
+      {"trình diễn đủ mọi động tác", T21_DemoPlaysEveryMove},
+      {"jogai khi cả bàn chân ra ngoài", T22_JogaiNeedsWholeFoot},
   };
   int bad = 0;
   for (const auto& t : all) {
