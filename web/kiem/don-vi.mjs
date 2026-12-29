@@ -6,7 +6,7 @@ import vm from "node:vm";
 
 const web = new URL("../", import.meta.url), root = new URL("../../", import.meta.url);
 // Không đặt MUC thì chạy các mục của đợt đang làm, ghi ở dot.json. MUC=tat-ca là chạy hết.
-const muc = process.env.MUC ?? JSON.parse(readFileSync(new URL("dot.json", import.meta.url), "utf8")).muc.join();
+const dot = JSON.parse(readFileSync(new URL("dot.json", import.meta.url), "utf8")), muc = process.env.MUC ?? [...dot.muc, ...dot.donvi].join();
 const only = process.env.TU_SOI || muc === "tat-ca" ? null : muc.split(",");
 let ok = 0, bad = 0;
 const check = async (item, name, fn) => {

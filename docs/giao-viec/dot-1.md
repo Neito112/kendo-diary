@@ -2,7 +2,7 @@
 
 Mỗi mục đứng riêng: có tệp phải đụng, cách chạy, trường hợp lạ, thứ không được đổi, và bài kiểm của nó. Làm theo thứ tự. Xong mục nào thì chạy bài kiểm mục đó, rồi một commit.
 
-Mục C, D của đợt 0 (`book.json`, `questions.json`, `exam.js`) đợt này chưa cần tới màn hình, nhưng bài kiểm của chúng vẫn phải qua.
+Đợt 0 đã có `save.js`, `progress.js`, `exam.js`, `book.json`, `questions.json`. Phần nào chưa xong thì làm nốt trước, theo tên hàm trong `web/kiem/don-vi.mjs`. Sách và đề thi đợt này chưa cần màn hình, nhưng bài kiểm đơn vị của chúng vẫn phải qua.
 
 ## Quy ước chung
 
@@ -217,6 +217,6 @@ npm run cham:man
 npm run e2e
 ```
 
-`cham:donvi` và `cham:man` không đặt `MUC` thì chạy đủ các mục của đợt. Ảnh từng màn ở `web/anh/cham`. Mở xem từng ảnh cạnh `docs/man-hinh/anh`: chữ đè nhau, chữ tràn, cảnh tối om là lỗi dù bài kiểm qua.
+`cham:donvi` và `cham:man` không đặt `MUC` thì chạy đủ các mục của đợt, ghi ở `web/kiem/dot.json`. `MUC=tat-ca` chạy cả các mục của đợt sau, lúc này hỏng là bình thường. Ảnh từng màn ở `web/anh/cham`. Mở xem từng ảnh cạnh `docs/man-hinh/anh`: chữ đè nhau, chữ tràn, cảnh tối om là lỗi dù bài kiểm qua.
 
 Chơi tay một lượt: màn 01, sảnh, đi tới sân đấu, đấu hạng một trận, xem lại, lưu một đòn, về sảnh, tải lại trang, mở đòn đã lưu.
