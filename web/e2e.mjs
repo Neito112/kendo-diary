@@ -48,11 +48,51 @@ const finish = async () => {
   console.log("DAT chơi thử bằng Chrome");
   process.exit(0);
 };
-// Chỉ quay một đoạn hai máy đấu, chạy riêng để không bắt phần kiểm thử phải chờ
+const seen = (id) => page.$eval(id, (e) => +getComputedStyle(e).opacity);
+const cap = (k) => page.$eval(`#keys [data-key=${k}]`, (e) => ({ seen: +e.style.opacity, down: e.classList.contains("down"), call: e.classList.contains("call") }));
+const tap = async (k, hold = 0.05, after = 0.08) => { await page.keyboard.down(k); await go(hold); await page.keyboard.up(k); await go(after); };
+const home = async () => { mx = 640; my = 360; await page.mouse.move(mx, my); };
+const DIR = { men: [0, -62], kote: [-46, -46], trai: [-62, 0], phai: [62, 0], tsuki: [0, 62] };
+const cutTo = async (name, seme = 0.35, foot = "KeyW") => {
+  await home(); await page.mouse.down(); await go(seme);
+  if (foot) await page.keyboard.down(foot);
+  const [dx, dy] = DIR[name]; await drag(dx, dy, 5); await go(0.6);
+  await page.mouse.up(); if (foot) await page.keyboard.up(foot);
+};
+const incoming = (s) => s.f[1].act === 2 && !s.f[1].resolved && s.f[1].contact - s.f[1].actT < 0.17;
+const parry = async (s, answer) => {
+  await home();
+  const [gx, gy] = await page.evaluate((l) => window.kendo.core.drag(l), s.f[1].line);
+  await page.mouse.down({ button: "right" }); await drag(gx * 40, -gy * 40, 1);
+  for (let i = 0; i < 16; i++) { await go(1 / 60); if ((await st()).f[0].act === 6) { await go(0.22); await page.keyboard.down(answer); await go(0.12); await page.keyboard.up(answer); break; } }
+  await go(0.2); await page.mouse.up({ button: "right" });
+};
+// Quay một đoạn có bấm phím và kéo chuột thật, mỗi đoạn chạy riêng để không phải chờ nhau
 if (process.env.CLIP) {
-  await page.select("#rank", "9"); await page.select("#rank2", "8");
-  await begin("xem");
-  filming = true; await go(+process.env.CLIP); filming = false;
+  const [what, secs] = process.env.CLIP.split(":"), full = () => clip >= +secs * 30;
+  await page.select("#rank", what === "xem" ? "9" : "1"); await page.select("#rank2", "8");
+  await begin(what); filming = true;
+  if (what === "xem") await go(+secs);
+  if (what === "danh") {
+    await tap("KeyA", 0.12, 0.1); await tap("KeyD", 0.12, 0.25);
+    await cutTo("men"); await go(1.1);
+    await begin("danh"); await cutTo("kote"); await go(0.9);
+    await begin("danh"); await tap("KeyS"); await tap("KeyS"); await tap("KeyW", 0.2, 0.5); await cutTo("phai", 0.25); await go(0.8);
+  }
+  if (what === "do") while (!full()) { const s = await st(); if (incoming(s)) { await parry(s, clip % 2 ? "KeyQ" : "KeyE"); await go(0.5); } else await go(1 / 30); }
+  if (what === "dau") {
+    const plan = ["kote", "men", "phai", "men", "tsuki", "trai"];
+    for (let n = 0, wait = 0.5; !full();) {
+      const s = await st();
+      if (s.phase !== 1) { await go(1 / 30); continue; }
+      if (incoming(s) && s.f[0].act < 2) { await parry(s, n % 2 ? "KeyQ" : "KeyE"); wait = 0.4; continue; }
+      if (s.f[0].act !== 0 || wait > 0) { wait -= 1 / 30; await go(1 / 30); continue; }
+      if (s.gap > 2.7) { await tap("KeyW", 0.1, 0.12); continue; }
+      if (n % 3 === 1) { await tap("KeyA"); await tap("KeyA", 0.05, 0.2); }
+      await cutTo(plan[n++ % plan.length], 0.3); wait = 0.7;
+    }
+  }
+  filming = false;
   await finish();
 }
 
@@ -61,21 +101,33 @@ await shot("01-man-hinh-chinh");
 
 await begin("danh");
 await shot("02-kamae");
+for (const k of "WASD") assert.equal((await cap(k)).seen, 0, "không bấm thì không hiện phím");
+assert.equal(await seen("#mouse"), 0, "không bấm thì không hiện chuột");
 assert.equal(await on("#ring"), false, "đứng thủ thế không hiện vòng");
 await page.mouse.down(); await go(0.25);
 await drag(12, -14);
 assert.equal(await on("#ring"), true, "giữ chuột trái phải hiện vòng seme");
+assert.ok(await seen("#mouse") > 0.9, "ấn chuột thì hiện chuột");
 await shot("03-seme");
 await page.keyboard.down("KeyW");
 await drag(-12, -50);
 assert.equal((await st()).f[0].act, 2, "kéo ra khỏi vòng là đánh");
 assert.equal(await on("#ring"), false);
 assert.equal(await on("#tick"), true, "hiện một vạch đúng hướng");
+assert.deepEqual(await cap("W"), { seen: 1, down: true, call: false }, "giữ W thì phím W lún xuống");
+assert.equal((await cap("A")).seen, 0, "chỉ hiện phím đang bấm");
+await shot("03b-keo-men");
 await go(0.30); await shot("04-men-gio-kiem");
 await go(0.32); await shot("05-men-cham");
 await go(0.35); await shot("06-men-zanshin");
 await page.mouse.up(); await page.keyboard.up("KeyW");
 await go(0.5); await shot("07-ippon");
+assert.equal((await cap("W")).down, false, "nhả thì phím nảy lên");
+await go(0.6); assert.equal((await cap("W")).seen, 0, "nhả một lúc thì phím biến mất");
+await begin("danh"); await tap("KeyS"); await tap("KeyS", 0.05, 0.06);
+assert.equal((await cap("W")).call, true, "lùi sâu xong thì phím W sáng mời ấn");
+await shot("07b-dup-s-moi-w");
+await page.keyboard.down("KeyW"); await go(0.1); assert.equal((await cap("W")).down, true); await page.keyboard.up("KeyW");
 
 for (const [name, dx, dy, t] of [["08-kote", -46, -46, 0.55], ["09-dou-trai", -62, 0, 0.67], ["10-dou-phai", 62, 0, 0.67], ["11-tsuki", 0, 62, 0.55]]) {
   await begin("danh");
@@ -99,15 +151,20 @@ assert.equal((await st()).f[0].act, 6, "đỡ đúng lúc phải mở phản đ�
 assert.equal(await on("#choice"), true, "hiện Q và E");
 await shot("14-chon-phan-don");
 await page.mouse.up({ button: "right" });
-await page.keyboard.press("KeyE");
-await go(0.36); await shot("15-phan-don");
+await page.keyboard.down("KeyE"); await go(0.1);
+assert.equal(await page.$eval("#choice", (e) => e.dataset.pick), "1", "chọn E thì chỉ E lún");
+await shot("14b-an-e");
+await page.keyboard.up("KeyE");
+await go(0.26); await shot("15-phan-don");
 
 // Hết thể lực: vòng tối, chuột phải khóa
 await begin("danh");
 await page.mouse.down(); await go(6.4);
 assert.equal(await page.$eval("#ring", (e) => e.classList.contains("spent")), true);
 assert.equal(await on("#locked"), true);
+await page.mouse.down({ button: "right" }); await go(0.1);
 await shot("16-het-the-luc");
+await page.mouse.up({ button: "right" });
 await page.mouse.up();
 await page.keyboard.press("KeyV"); await go(0.8); await shot("17-goc-nhin-thu-nhat"); await page.keyboard.press("KeyV");
 

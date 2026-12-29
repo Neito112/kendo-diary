@@ -25,6 +25,7 @@ static bool gAuto = false;
 static Input gIn;
 static unsigned int gHeld = 0;
 static float gAcc = 0.0f;
+static Input gShow;  // phím và chuột của kiếm thủ đỏ kể từ lần đọc trước, để vẽ lên màn hình
 static V3 gPrev[2][kJointCount], gNow[2][kJointCount];
 static float gPose[2 * kJointCount * 3];
 static float gState[80];
@@ -49,6 +50,7 @@ KD_EXPORT(kd_start)(int mode, int rank, int rank2, int seed, int nitou) -> void 
   gMatch.Reset(mode == 1 || mode == 2);
   gIn = Input();
   gHeld = 0;
+  gShow = Input();
   gAcc = 0.0f;
   gCam.started = false;
   Snap();
@@ -76,6 +78,10 @@ KD_EXPORT(kd_step)(float dt) -> void {
     gIn.held = gHeld;
     const Input b = gAi[1].Think(gMatch, 1);
     const Input a = gAuto ? gAi[0].Think(gMatch, 0) : gIn;
+    gShow.held = a.held;
+    gShow.pressed |= a.pressed;
+    gShow.dx += a.dx;
+    gShow.dy += a.dy;
     gMatch.Tick(a, b);
     gIn = Input();
     for (int i = 0; i < 2; ++i)
@@ -83,6 +89,17 @@ KD_EXPORT(kd_step)(float dt) -> void {
     Snap();
     UpdateCamera(gCam, gMatch, 0, Match::kDt);
   }
+}
+// Tín hiệu bấm mà lõi thật sự nhận: đang giữ, vừa ấn, chuột đi bao nhiêu. Đọc xong thì xóa phần cộng dồn.
+KD_EXPORT(kd_input)() -> float* {
+  static float r[4];
+  r[0] = static_cast<float>(gShow.held);
+  r[1] = static_cast<float>(gShow.pressed);
+  r[2] = gShow.dx;
+  r[3] = gShow.dy;
+  gShow.pressed = 0;
+  gShow.dx = gShow.dy = 0.0f;
+  return r;
 }
 KD_EXPORT(kd_pose)() -> float* {
   const float a = gAcc / Match::kDt;

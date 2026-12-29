@@ -66,6 +66,7 @@ body.play #hud{opacity:1}
 #ring svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 2px #000a)}
 #ring circle{fill:none}
 #rim{stroke:#fffaf0;stroke-width:1.1;opacity:.75}
+#pull{stroke:#fffaf0;stroke-width:1.8;stroke-linecap:round;opacity:.6}
 #arc{stroke:var(--gold);stroke-width:2.6;transform:rotate(-90deg);transform-origin:50% 50%}
 #ring.spent #rim{stroke:#7d2a22;opacity:.95}#ring.spent #arc{stroke:#7d2a22}
 #dot{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:#fffaf0;box-shadow:0 0 4px #000}
@@ -80,10 +81,26 @@ body.play #hud{opacity:1}
 #locked.on{opacity:1}
 #choice{position:absolute;transform:translate(-50%,-50%);top:29vh;opacity:0;display:grid;grid-template-columns:1fr 1fr;gap:0 min(17vw,250px);text-shadow:0 1px 5px #000}
 #choice.on{opacity:1}
-#choice div{display:grid;gap:9px;justify-items:center;font:400 19px/1.2 var(--serif);white-space:nowrap;width:210px}
-#choice kbd{min-width:50px;height:50px;font-size:23px;border-radius:8px}
+#choice>div{display:grid;gap:9px;justify-items:center;font:400 19px/1.2 var(--serif);white-space:nowrap;width:210px}
+#choice .cap{width:10vh;height:10vh}
+#choice>div{transition:opacity .12s}
+#choice[data-pick="0"]>div:nth-of-type(2),#choice[data-pick="1"]>div:nth-of-type(1),#choice:not([data-pick="-1"]) #choice-bar{opacity:.12}
+#choice[data-pick="0"]>div:nth-of-type(1),#choice[data-pick="1"]>div:nth-of-type(2){color:#ffdf9a}
+.cap{display:block;filter:drop-shadow(0 .5vh .5vh #000a);will-change:transform,opacity}
+.cap.call{animation:call .32s ease-in-out infinite alternate}
+@keyframes call{from{filter:drop-shadow(0 0 .2vh #ffbf5a)}to{filter:drop-shadow(0 0 1.6vh #ffbf5a)}}
+#inputs{position:absolute;bottom:4.5vh;display:flex;align-items:flex-end;gap:7vh}
+#inputs[data-side=right]{right:5vw}#inputs[data-side=left]{left:5vw}#inputs[data-side=mid]{left:50%;transform:translateX(-50%)}
+#keys{position:relative;width:25.8vh;height:17.4vh}
+#keys .cap{position:absolute;width:9.4vh;height:9.4vh;opacity:0}
+#keys [data-key=W]{left:8.2vh;top:0}#keys [data-key=A]{left:0;top:8vh}#keys [data-key=S]{left:8.2vh;top:8vh}#keys [data-key=D]{left:16.4vh;top:8vh}
+#mouse{position:relative;width:17vh;height:17vh;opacity:0}
+#mouse-body{width:100%;height:100%;display:block;filter:drop-shadow(0 .7vh .8vh #000b)}
+#mouse-trail{position:absolute;left:50%;top:50%;width:34vh;height:34vh;margin:-17vh}
+#who{position:absolute;right:0;bottom:-3.2vh;font:400 16px/1 var(--serif);text-shadow:0 1px 4px #000;white-space:nowrap}
+#locked canvas{width:9vh;height:9vh;display:block;filter:drop-shadow(0 .4vh .5vh #000b)}
 #choice-bar{grid-column:1/-1;height:3px;margin-top:16px;background:var(--gold);transform-origin:50% 50%}
-#note{position:absolute;left:50%;bottom:7vh;transform:translateX(-50%);max-width:90vw;font:400 21px/1.3 var(--serif);text-align:center;opacity:0;transition:opacity .2s;text-shadow:0 1px 6px #000,0 0 2px #000}
+#note{position:absolute;left:50%;bottom:24vh;transform:translateX(-50%);max-width:90vw;font:400 21px/1.3 var(--serif);text-align:center;opacity:0;transition:opacity .2s;text-shadow:0 1px 6px #000,0 0 2px #000}
 #note.on{opacity:1}#note.good{color:#f3dba4}#note.bad{color:#f0a59c}
 #big{position:absolute;left:50%;top:17vh;transform:translateX(-50%);text-align:center;opacity:0;transition:opacity .14s;padding:10px 46px 14px;text-shadow:0 2px 12px #000c}
 #big.on{opacity:1}
@@ -100,11 +117,12 @@ body.play #hud{opacity:1}
 <div id="hud">
   <div id="top"><div class="score" id="red"></div><div id="clock"></div><div class="score" id="white"></div></div>
   <div id="centre">
-    <div id="ring"><svg viewBox="0 0 100 100"><circle id="rim" cx="50" cy="50" r="44"/><circle id="arc" cx="50" cy="50" r="47"/></svg><div id="dot"></div></div>
+    <div id="ring"><svg viewBox="0 0 100 100"><circle id="rim" cx="50" cy="50" r="44"/><circle id="arc" cx="50" cy="50" r="47"/><line id="pull" x1="50" y1="50" x2="50" y2="50"/></svg><div id="dot"></div></div>
     <div id="cue"></div><div id="tick"></div><div id="tick-name"></div>
-    <div id="locked"><svg width="30" height="42" viewBox="0 0 30 42"><rect x="2" y="2" width="26" height="38" rx="13" fill="#17110ccc" stroke="#efe6d3" stroke-width="1.6"/><path d="M15 2v15M2 17h26" stroke="#efe6d3" stroke-width="1.4"/><path d="M15 3.2A12 12 0 0 1 26.8 16.3H15z" fill="#a22b22"/><path d="M7 25l16 11M23 25L7 36" stroke="#e2675c" stroke-width="2.4"/></svg></div>
-    <div id="choice"><div><kbd>Q</kbd><span id="cq"></span></div><div><kbd>E</kbd><span id="ce"></span></div><i id="choice-bar"></i></div>
+    <div id="locked"><canvas></canvas></div>
+    <div id="choice"><div><div id="cap-q"></div><span id="cq"></span></div><div><div id="cap-e"></div><span id="ce"></span></div><i id="choice-bar"></i></div>
   </div>
+  <div id="inputs"><div id="keys"></div><div id="mouse"><canvas id="mouse-trail"></canvas><canvas id="mouse-body"></canvas></div><div id="who" hidden>Kiếm thủ đỏ đang bấm</div></div>
   <div id="big"><div id="big-main"></div><div id="big-sub"></div></div>
   <div id="note" role="status"></div>
 </div>
@@ -123,6 +141,7 @@ body.play #hud{opacity:1}
     <label>Máy bên đỏ khi xem <select id="rank2"></select></label>
     <label>Thời gian <select id="minutes"><option value="3">3 phút</option><option value="5">5 phút</option></select></label>
     <label><input type="checkbox" id="hint"> Mũi tên khi tập đỡ</label>
+    <label><input type="checkbox" id="show-keys"> Hiện phím đang bấm</label>
     <label><input type="checkbox" id="nitou"> Tính đối thủ là nitou (chưa có hình hai kiếm)</label>
   </div>
   <details open><summary>Cách bấm</summary>

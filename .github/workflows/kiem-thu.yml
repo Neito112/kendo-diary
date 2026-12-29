@@ -1,7 +1,7 @@
 name: Kiểm thử
 on:
   push:
-    branches: [main]
+    branches: [main, "thu/**"]
     paths: ["Source/KendoCore/**", "tests/**", "web/**", ".github/workflows/**"]
   pull_request:
 permissions:
@@ -24,7 +24,9 @@ jobs:
       matrix:
         include:
           - { phan: anh, clip: "" }
-          - { phan: clip, clip: "12" }
+          - { phan: clip-danh, clip: "danh:12" }
+          - { phan: clip-do, clip: "do:8" }
+          - { phan: clip-dau, clip: "dau:14" }
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -41,7 +43,7 @@ jobs:
           CLIP: ${{ matrix.clip }}
           HAT: "316"
       - if: matrix.clip != ''
-        run: ffmpeg -v error -framerate 30 -i web/anh/clip/%04d.jpg -c:v libx264 -crf 21 -pix_fmt yuv420p web/anh/hai-may-dau.mp4 && rm -r web/anh/clip
+        run: ffmpeg -v error -framerate 30 -i web/anh/clip/%04d.jpg -c:v libx264 -crf 21 -pix_fmt yuv420p web/anh/${{ matrix.phan }}.mp4 && rm -r web/anh/clip
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -9,3 +9,20 @@ Saved/
 node_modules/
 build/
 web/anh/
+
+# Kho này công khai: đồ của Epic (MetaHuman, Fab, Megascans, Starter Content, mẫu có sẵn) không được phép đăng lên.
+# Vì vậy chặn cả Content/ và Plugins/, chỉ mở đúng thư mục đồ do mình tự làm.
+/Content/*
+!/Content/NhatKyKendo/
+/Plugins/*
+!/Plugins/NhatKyKendo/
+**/[Mm]eta[Hh]uman*/
+**/[Mm]egascans*/
+**/[Ff]ab/
+**/[Qq]uixel*/
+**/StarterContent/
+**/Mannequin*/
+*.dna
+*.mhb
+*.mhpkg
+*.mhproj

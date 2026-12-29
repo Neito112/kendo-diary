@@ -1,7 +1,8 @@
 import * as THREE from "three";
-import { ACT, EV, FLAG, KEY, PHASE, RESULT, loadCore } from "./core.js";
+import { ACT, EV, FLAG, KEY, MOVE, PHASE, RESULT, loadCore } from "./core.js";
 import { buildDojo } from "./dojo.js";
 import { Figure } from "./figure.js";
+import { InputView, buildInputs } from "./inputs.js";
 import { sound, wake } from "./audio.js";
 
 const $ = (s) => document.querySelector(s);
@@ -40,7 +41,7 @@ resize();
 const MODES = {
   dau: { id: 0, name: "Đấu với máy" }, do: { id: 1, name: "Tập đỡ" }, danh: { id: 2, name: "Tập đánh" }, xem: { id: 3, name: "Xem hai máy đấu" },
 };
-const opt = Object.assign({ rank: 3, rank2: 6, side: 1, zoom: 1, first: false, hint: true, minutes: 3, nitou: false }, store.get("opt", {}));
+const opt = Object.assign({ rank: 3, rank2: 6, side: 1, zoom: 1, first: false, hint: true, minutes: 3, nitou: false, keys: true }, store.get("opt", {}));
 const saveOpt = () => store.set("opt", opt);
 const defaults = core.tuning();
 const DEFAULTS = Object.fromEntries(defaults.map((t) => [t.key, t.value]));
@@ -51,11 +52,12 @@ for (const t of defaults) if (t.key in saved) setTune(t, saved[t.key]);
 
 const rankSel = $("#rank"), rank2Sel = $("#rank2");
 for (const sel of [rankSel, rank2Sel]) for (let r = 0; r < 12; r++) sel.append(new Option(core.rankName(r), r));
-rankSel.value = opt.rank; rank2Sel.value = opt.rank2; $("#minutes").value = opt.minutes; $("#nitou").checked = opt.nitou; $("#hint").checked = opt.hint;
+rankSel.value = opt.rank; rank2Sel.value = opt.rank2; $("#minutes").value = opt.minutes; $("#nitou").checked = opt.nitou; $("#hint").checked = opt.hint; $("#show-keys").checked = opt.keys;
 rankSel.onchange = () => { opt.rank = +rankSel.value; saveOpt(); };
 rank2Sel.onchange = () => { opt.rank2 = +rank2Sel.value; saveOpt(); };
 $("#minutes").onchange = (e) => { opt.minutes = +e.target.value; saveOpt(); };
 $("#nitou").onchange = (e) => { opt.nitou = e.target.checked; saveOpt(); };
+$("#show-keys").onchange = (e) => { opt.keys = e.target.checked; saveOpt(); };
 $("#hint").onchange = (e) => { opt.hint = e.target.checked; saveOpt(); };
 
 function buildTuning() {
@@ -94,7 +96,7 @@ function start(m) {
 function lock() {
   try { const p = canvas.requestPointerLock({ unadjustedMovement: true }); p?.catch?.(() => canvas.requestPointerLock()?.catch?.(() => {})); } catch { /* chơi không khóa con trỏ */ }
 }
-function releaseAll() { for (const k of Object.values(KEY)) core.key(k, 0); }
+function releaseAll() { for (const k of Object.values(KEY)) core.key(k, 0); inputs.reset(); }
 function pause() {
   if (!running || paused) return;
   paused = true; releaseAll();
@@ -135,13 +137,16 @@ addEventListener("mouseup", (e) => { if (e.button === 0) core.key(KEY.Lmb, 0); i
 addEventListener("mousemove", (e) => { if (playing()) core.mouse(e.movementX / innerHeight, -e.movementY / innerHeight); });
 canvas.addEventListener("wheel", (e) => { e.preventDefault(); opt.zoom = Math.min(1.45, Math.max(0.9, opt.zoom + Math.sign(e.deltaY) * 0.05)); saveOpt(); applyCam(); }, { passive: false });
 
+buildInputs();
+const inputs = new InputView();
+
 // ---------- HUD theo trạng thái: mỗi lúc chỉ hiện đúng thứ đang cần
 const SPECIAL = ["", "Debana", "Hikibana", "Nuki", "Hiki"];
 const hud = {
-  over: false, noteT: 0, tickT: 0, bigT: 0,
-  ring: $("#ring"), arc: $("#arc"), dot: $("#dot"), tick: $("#tick"), tickName: $("#tick-name"), lock: $("#locked"), choice: $("#choice"),
+  over: false, noteT: 0, tickT: 0, bigT: 0, pick: -1, pickT: 0,
+  pair: [-1, -1], pull: $("#pull"), rim: $("#rim"), ring: $("#ring"), arc: $("#arc"), dot: $("#dot"), tick: $("#tick"), tickName: $("#tick-name"), lock: $("#locked"), choice: $("#choice"),
   note: $("#note"), big: $("#big"), hint: $("#cue"),
-  reset() { this.over = false; this.noteT = this.tickT = this.bigT = 0; $("#over").hidden = true; this.note.className = ""; this.big.className = ""; },
+  reset() { this.over = false; this.noteT = this.tickT = this.bigT = this.pickT = 0; this.pick = -1; inputs.reset(); $("#over").hidden = true; this.note.className = ""; this.big.className = ""; },
   strokeName(line, tech, special) {
     const n = tech > 0 ? core.counterName(tech - 1) : core.lineName(line);
     return special ? `${SPECIAL[special]}-${n.toLowerCase()}` : n;
@@ -171,8 +176,16 @@ function reason(j) {
   if (!(j.flags & FLAG.Zanshin)) miss.push("thiếu zanshin");
   return miss.length ? "Trúng nhưng " + miss.join(", ") : "";
 }
+// Hình phím và chuột đi theo sự kiện của lõi: kiếm nhận hướng nào thì nét bút quét hướng đó.
+function onInputEvent(e) {
+  if (e.type === EV.Strike || e.type === EV.Change) inputs.stroke(...core.drag(e.a), "strike");
+  if (e.type === EV.GuardUp) inputs.stroke(...core.drag(e.a), "guard");
+  if (e.type === EV.Dodge) { inputs.double(e.a); if (e.a === MOVE.Back) inputs.call("W", now.tLungeAfterBack + 0.1); }
+  if (e.type === EV.Locked) inputs.deny();
+}
 function onEvent(e) {
   const mine = e.who === me && mode !== "xem";
+  if (e.who === me) onInputEvent(e);
   switch (e.type) {
     case EV.Hajime: hud.shout("Hajime", "", "mid", 0.9); sound.whistle(); break;
     case EV.Strike: sound.swish(); if (mine) { const [x, y] = core.drag(e.a); hud.showTick(x, y, core.lineName(e.a), "strike"); } break;
@@ -181,7 +194,7 @@ function onEvent(e) {
     case EV.GuardUp: if (mine) { const [x, y] = core.drag(e.a); hud.showTick(x, y, "Đỡ " + core.lineName(e.a).toLowerCase(), "guard"); } break;
     case EV.Clash: sound.clash(1); if (mine) hud.say("Đỡ được", "good", 1.2); break;
     case EV.Perfect: sound.clash(1.4); freeze = 0.07; break;
-    case EV.CounterGo: sound.swish(); if (mine) hud.say(core.counterName(e.a), "good", 1.4); break;
+    case EV.CounterGo: sound.swish(); if (mine) { hud.pick = e.a === hud.pair[0] ? 0 : 1; hud.pickT = 0.42; } if (mine) hud.say(core.counterName(e.a), "good", 1.4); break;
     case EV.Hit: { const clean = (e.b & 15) === 15; sound.hit(clean); if (clean) freeze = 0.085; break; }
     case EV.Stamp: sound.stamp(); break;
     case EV.StepSmall: sound.step(); break;
@@ -228,13 +241,25 @@ function drawHud(s, dt) {
     hud.ring.style.width = hud.ring.style.height = d + "px";
     hud.arc.style.strokeDasharray = `${CIRC * p.sta / 100} ${CIRC}`;
     hud.dot.style.transform = `translate(${p.ringX * h}px,${-p.ringY * h}px)`;
+    hud.pull.setAttribute("x2", 50 + p.ringX / tune * 44); hud.pull.setAttribute("y2", 50 - p.ringY / tune * 44);
+    hud.rim.style.opacity = (0.55 + 0.45 * Math.min(1, Math.hypot(p.ringX, p.ringY) / tune)).toFixed(2); // vành sáng dần khi sắp kéo ra khỏi vòng
   }
-  hud.lock.classList.toggle("on", !watch && (p.lock > 0 || (p.exhausted && p.act === ACT.Seme)));
+  const denied = p.lock > 0 || (p.exhausted && p.act === ACT.Seme);
+  hud.lock.classList.toggle("on", !watch && denied);
+  inputs.box.hidden = !opt.keys;
+  inputs.box.dataset.side = opt.first ? "mid" : opt.side > 0 ? "right" : "left";
+  $("#who").hidden = !watch;
+  inputs.update(dt, core.input(), denied);
   const choose = p.act === ACT.Choice && !watch;
-  hud.choice.classList.toggle("on", choose);
+  hud.pickT -= dt;
+  if (choose) { hud.pick = -1; hud.pickT = 0; }
+  const picked = !choose && hud.pickT > 0 ? hud.pick : -1; // vừa chọn xong: phím đã chọn lún xuống, phím kia mờ đi
+  hud.choice.classList.toggle("on", choose || picked >= 0);
+  hud.choice.dataset.pick = picked;
   if (choose) {
-    $("#cq").textContent = core.counterName(core.counterIndex(p.guard, 0));
-    $("#ce").textContent = core.counterName(core.counterIndex(p.guard, 1));
+    hud.pair = [core.counterIndex(p.guard, 0), core.counterIndex(p.guard, 1)];
+    $("#cq").textContent = core.counterName(hud.pair[0]);
+    $("#ce").textContent = core.counterName(hud.pair[1]);
     $("#choice-bar").style.transform = `scaleX(${Math.max(0, 1 - p.actT / now.tChoice)})`;
   }
   hud.tickT -= dt; hud.tick.classList.toggle("on", hud.tickT > 0 && !choose); hud.tickName.classList.toggle("on", hud.tickT > 0 && !choose);

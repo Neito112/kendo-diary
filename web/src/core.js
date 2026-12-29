@@ -1,6 +1,7 @@
 // Nạp lõi trận đấu (C++ biên dịch sang WebAssembly).
 export const KEY = { KeyW: 1, KeyA: 2, KeyS: 4, KeyD: 8, Lmb: 16, Rmb: 32, KeyQ: 64, KeyE: 128 };
 export const ACT = { Kamae: 0, Seme: 1, Strike: 2, Zanshin: 3, Guard: 4, Recover: 5, Choice: 6, Stun: 7 };
+export const MOVE = { Fwd: 1, Left: 2, Back: 3, Right: 4 };
 export const PHASE = { Ready: 0, Fight: 1, Encho: 2, Yame: 3, Over: 4 };
 export const RESULT = { Pending: 0, Whiff: 1, Blocked: 2, Perfect: 3, Landed: 4 };
 export const FLAG = { Place: 1, Blade: 2, Hasuji: 4, KiKenTai: 8, Zanshin: 16, Aiuchi: 32 };
@@ -39,6 +40,10 @@ export async function loadCore(bytes) {
     state: () => {
       const s = f32(x.kd_state(), 80);
       return { phase: s[0], phaseT: s[1], clock: s[2], winner: s[3], gap: s[4], cam: [s[5], s[6], s[7]], look: [s[8], s[9], s[10]], fov: s[11], f: [fighter(s, 0), fighter(s, 1)] };
+    },
+    input: () => {
+      const [held, pressed, dx, dy] = f32(x.kd_input(), 4);
+      return { held, pressed, dx, dy };
     },
     event: () => {
       const p = x.kd_event();
