@@ -194,7 +194,7 @@ function onEvent(e) {
     case EV.GuardUp: if (mine) { const [x, y] = core.drag(e.a); hud.showTick(x, y, "Đỡ " + core.lineName(e.a).toLowerCase(), "guard"); } break;
     case EV.Clash: sound.clash(1); if (mine) hud.say("Đỡ được", "good", 1.2); break;
     case EV.Perfect: sound.clash(1.4); freeze = 0.07; break;
-    case EV.CounterGo: sound.swish(); if (mine) { hud.pick = e.a === hud.pair[0] ? 0 : 1; hud.pickT = 0.42; } if (mine) hud.say(core.counterName(e.a), "good", 1.4); break;
+    case EV.CounterGo: sound.swish(); if (mine) { hud.pick = e.a === hud.pair[0] ? 0 : 1; hud.pickT = 0.42; } break;
     case EV.Hit: { const clean = (e.b & 15) === 15; sound.hit(clean); if (clean) freeze = 0.085; break; }
     case EV.Stamp: sound.stamp(); break;
     case EV.StepSmall: sound.step(); break;
@@ -256,6 +256,7 @@ function drawHud(s, dt) {
   const picked = !choose && hud.pickT > 0 ? hud.pick : -1; // vừa chọn xong: phím đã chọn lún xuống, phím kia mờ đi
   hud.choice.classList.toggle("on", choose || picked >= 0);
   hud.choice.dataset.pick = picked;
+  hud.choice.style.marginLeft = opt.first ? 0 : `${opt.side * 9}vh`; // né sang phía trống, không che người chơi
   if (choose) {
     hud.pair = [core.counterIndex(p.guard, 0), core.counterIndex(p.guard, 1)];
     $("#cq").textContent = core.counterName(hud.pair[0]);

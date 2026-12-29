@@ -144,10 +144,10 @@ export function buildInputs() {
   cam.position.set(0, 4.6, 2.1); cam.lookAt(0, 0.05, 0.02);
   mouseFrames = [];
   for (let l = 0; l < MSTEPS; l++) for (let q = 0; q < MSTEPS; q++) {
-    tilt(left, l / (MSTEPS - 1), 0xc8690f, 0.50); tilt(right, q / (MSTEPS - 1), 0x3f78b8, 0.50);
+    tilt(left, l / (MSTEPS - 1), 0xd67a14, 0.78); tilt(right, q / (MSTEPS - 1), 0x4a86c8, 0.62);
     mouseFrames.push(snap(MOUSE_PX));
   }
-  lockFrames = [0, 1].map((l) => { tilt(left, l, 0xc8690f, 0.50); tilt(right, 1, 0xb01a12, 0.70); return snap(MOUSE_PX); });
+  lockFrames = [0, 1].map((l) => { tilt(left, l, 0xd67a14, 0.78); tilt(right, 1, 0xb01a12, 0.70); return snap(MOUSE_PX); });
   scene.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); });
   pm.dispose(); r.dispose(); r.forceContextLoss();
 }

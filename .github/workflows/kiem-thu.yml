@@ -26,7 +26,7 @@ jobs:
           - { phan: anh, clip: "" }
           - { phan: clip-danh, clip: "danh:12" }
           - { phan: clip-do, clip: "do:8" }
-          - { phan: clip-dau, clip: "dau:14" }
+          - { phan: clip-dau, clip: "dau:12" }
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -44,7 +44,7 @@ jobs:
         timeout-minutes: 12
         env:
           CLIP: ${{ matrix.clip }}
-          HAT: "316"
+          HAT: "46"
       - if: matrix.clip != ''
         run: ffmpeg -v error -framerate 30 -i web/anh/clip/%04d.jpg -c:v libx264 -crf 21 -pix_fmt yuv420p web/anh/${{ matrix.phan }}.mp4 && rm -r web/anh/clip
       - uses: actions/upload-artifact@v4
