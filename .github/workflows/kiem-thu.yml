@@ -19,6 +19,7 @@ jobs:
       - run: ctest --test-dir build -C Release --output-on-failure
 
   trinh-duyet:
+    if: ${{ !startsWith(github.ref_name, 'thu/cham') }}
     strategy:
       fail-fast: false
       matrix:
@@ -59,8 +60,8 @@ jobs:
           path: web/anh
           retention-days: 14
 
-  # Bộ chấm của đợt giao cho Muse: chỉ chạy ở nhánh muse/** và khi tự soi bộ chấm.
-  dot1:
+  # Bộ chấm việc giao: chỉ chạy ở nhánh muse/** và khi tự soi bộ chấm.
+  cham:
     if: startsWith(github.ref_name, 'muse/') || startsWith(github.ref_name, 'thu/cham')
     runs-on: ubuntu-latest
     steps:
@@ -74,14 +75,14 @@ jobs:
           command -v clang++ && command -v wasm-ld || get || get || get
       - run: npm ci && npm run build
         working-directory: web
-      - run: mkdir -p anh/dot1 && npm run dot1:donvi | tee anh/dot1/don-vi.txt
+      - run: mkdir -p anh/cham && npm run cham:donvi | tee anh/cham/don-vi.txt
         working-directory: web
         if: always()
         shell: bash
       - if: startsWith(github.ref_name, 'thu/cham')
-        run: TU_SOI=1 npm run dot1:man
+        run: TU_SOI=1 npm run cham:man
         working-directory: web
-      - run: npm run dot1:man | tee anh/dot1/man.txt
+      - run: npm run cham:man | tee anh/cham/man.txt
         working-directory: web
         if: always()
         shell: bash
@@ -89,13 +90,13 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: dot1
+          name: cham
           path: web/anh
           retention-days: 14
 
   # Ảnh của lần chạy gần nhất nằm ở nhánh anh-kiem-thu để mở xem ngay trên GitHub.
   luu-anh:
-    needs: [trinh-duyet, dot1]
+    needs: [trinh-duyet, cham]
     if: always() && github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:
@@ -109,7 +110,7 @@ jobs:
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          noi=anh-kiem-thu; [[ "$GITHUB_REF_NAME" == muse/* ]] && noi=anh-kiem-thu-muse # để ảnh của hai bên không đè lên nhau
+          noi=anh-kiem-thu; [[ "$GITHUB_REF_NAME" == muse/* || "$GITHUB_REF_NAME" == thu/cham* ]] && noi=anh-kiem-thu-muse # để ảnh của hai bên không đè lên nhau
           git checkout --orphan "$noi"
           git rm -rfq .
           cp -r /tmp/anh/. .

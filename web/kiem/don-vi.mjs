@@ -1,11 +1,13 @@
-// Chấm đợt 1, phần không cần trình duyệt. Chạy: cd web && npm run dot1:donvi
-// Người làm đợt 1 không sửa thư mục web/kiem. Mỗi dòng in ra DAT hoặc HONG, cuối cùng là số đếm.
+// Chấm bài, phần không cần trình duyệt. Chạy: cd web && npm run cham:donvi
+// Người nhận việc không sửa thư mục web/kiem. Mỗi dòng in ra DAT hoặc HONG, cuối cùng là số đếm.
 import { createRequire } from "node:module";
 import { existsSync, readFileSync } from "node:fs";
 import vm from "node:vm";
 
 const web = new URL("../", import.meta.url), root = new URL("../../", import.meta.url);
-const only = process.env.MUC?.split(",");
+// Không đặt MUC thì chạy các mục của đợt đang làm, ghi ở dot.json. MUC=tat-ca là chạy hết.
+const muc = process.env.MUC ?? JSON.parse(readFileSync(new URL("dot.json", import.meta.url), "utf8")).muc.join();
+const only = process.env.TU_SOI || muc === "tat-ca" ? null : muc.split(",");
 let ok = 0, bad = 0;
 const check = async (item, name, fn) => {
   if (only && !only.includes(item)) return;
@@ -68,7 +70,7 @@ await check("5", "techniques.js: mức thuần thục tính từ 20 lượt gầ
   const { mastery } = await load("data/techniques.js"), n = (k) => mastery([...Array(k).fill(31), ...Array(20 - k).fill(15)]);
   return same([0, 2, 3, 5, 6, 9, 10, 13, 14, 17, 18, 20].map(n), [0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5]);
 });
-await check("5", "lõi: lưu một đòn rồi nạp lại, tua ra đúng từng khung", async () => {
+await check("L", "lõi: lưu một đòn rồi nạp lại, tua ra đúng từng khung", async () => {
   const { loadCore, PHASE } = await load("core.js"), bytes = readFileSync(new URL("choi/kendo.wasm", root)), core = await loadCore(bytes);
   if (!core.reelExport || !core.reelImport) return "chưa có core.reelExport và core.reelImport";
   core.start(3, 8, 9, 46, 0);

@@ -1,14 +1,14 @@
-// Chấm đợt 1 bằng Chrome thật: bấm phím như người chơi, rồi so chỗ đặt chữ với bản vẽ docs/man-hinh.
-// Chạy: cd web && npm run dot1:man            chỉ chạy mục 2 và 5: MUC=2,5 npm run dot1:man
+// Chấm bài bằng Chrome thật: bấm phím như người chơi, rồi so chỗ đặt chữ với bản vẽ docs/man-hinh.
+// Chạy: cd web && npm run cham:man            chỉ chạy mục 2 và 5: MUC=2,5 npm run cham:man
 // Máy không có Chrome ở /usr/bin/google-chrome thì đặt biến CHROME trỏ tới tệp chrome.
-// Ảnh từng màn nằm ở web/anh/dot1. Người làm đợt 1 không sửa thư mục web/kiem.
+// Ảnh từng màn nằm ở web/anh/cham. Người nhận việc không sửa thư mục web/kiem.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import puppeteer from "puppeteer-core";
 
-const root = fileURLToPath(new URL("../../", import.meta.url)), out = process.env.OUT ?? fileURLToPath(new URL("../anh/dot1/", import.meta.url));
+const root = fileURLToPath(new URL("../../", import.meta.url)), out = process.env.OUT ?? fileURLToPath(new URL("../anh/cham/", import.meta.url));
 mkdirSync(out, { recursive: true });
 const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".wasm": "application/wasm", ".woff2": "font/woff2", ".json": "application/json", ".webp": "image/webp", ".jpg": "image/jpeg", ".png": "image/png" };
 const PORT = 8124, server = createServer((q, r) => {
@@ -23,7 +23,9 @@ const browser = await puppeteer.launch({
 });
 const mau = JSON.parse(readFileSync(new URL("mau.json", import.meta.url), "utf8"));
 const spec = await browser.newPage();
-const only = process.env.MUC?.split(","), results = [];
+// Không đặt MUC thì chạy các mục của đợt đang làm, ghi ở dot.json. MUC=tat-ca là chạy hết.
+const muc = process.env.MUC ?? JSON.parse(readFileSync(new URL("dot.json", import.meta.url), "utf8")).muc.join();
+const only = process.env.TU_SOI || muc === "tat-ca" ? null : muc.split(","), results = [];
 let page, errors = [], n = 0;
 const note = (item, name, why) => { results.push({ item, name, ok: !why, why }); console.log(`${why ? "HONG" : "DAT "} [${item}] ${name}${why ? ": " + why : ""}`); };
 class Fail extends Error {}
@@ -196,7 +198,7 @@ await check("5", "màn 16 và 17: chữ đúng chỗ, ghi chú gõ được và 
 await check("5", "thư viện: L lưu kĩ thuật đang chọn, L lần nữa thì bỏ", async () => {
   await open("17", null); const count = async () => Object.values((await save())?.techniques ?? {}).filter((t) => t.saved).length; const a = await count(); await press("KeyL"); must(await count() === a + 1, "L phải lưu"); await press("KeyL"); must(await count() === a, "L lần nữa phải bỏ lưu");
 });
-await check("5", "xem lại trận: L lưu đòn, mở lại trang vẫn tua được đòn đó từ Nhật ký", async () => {
+await check("L", "xem lại trận: L lưu đòn, mở lại trang vẫn tua được đòn đó từ Nhật ký", async () => {
   await open("03"); await page.evaluate(() => window.kendo.ui.go("tran", { mode: "xem", rank: 8, rank2: 9 })); for (let i = 0; i < 400 && await page.evaluate(() => window.kendo.core.state().phase) !== 4; i++) await go(1);
   for (let i = 0; i < 12 && await at() !== "12"; i++) { await go(1.2); await page.keyboard.press("KeyF"); await go(0.3); } await expect("12", "hết trận"); await press("KeyL"); const m = (await save()).moves; must(m.length === 1 && m[0].data.length > 2000, "moves phải có một đòn kèm dữ liệu");
   await page.reload(); await page.waitForFunction(() => window.kendo?.ui, { timeout: 60000 }); await page.evaluate((id) => window.kendo.ui.go("don", { id }), m[0].id); await go(0.6); await expect("don", "mở đòn đã lưu"); await pic("don-da-luu");
