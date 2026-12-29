@@ -32,7 +32,11 @@ class Pose:
         """IK hai đoạn: a gốc, b khớp giữa, c đầu cuối"""
         A=s.T[a]; l1=np.linalg.norm(s.h(b)-s.h(a)); l2=np.linalg.norm(s.h(c)-s.h(b)); d=tgt-A; L=min(np.linalg.norm(d),(l1+l2)*.9995); d=nrmz(d); q=(l1*l1+L*L-l2*l2)/(2*L); hh=math.sqrt(max(l1*l1-q*q,0)); pl=nrmz(pole-(pole@d)*d); B=A+d*q+pl*hh; C=A+d*L
         u0,v0=s.h(b)-s.h(a),s.h(c)-s.h(b); n0=np.cross(u0,v0); u1,v1=B-A,C-B; n1=np.cross(u1,v1)
-        s.fix[a]=basis(u1,np.cross(n1,u1))@basis(u0,np.cross(n0,u0)).T; s.fix[b]=basis(v1,np.cross(n1,v1))@basis(v0,np.cross(n0,v0)).T; s.solve(); return B
+        s.fix[a]=basis(u1,np.cross(n1,u1))@basis(u0,np.cross(n0,u0)).T
+        if a.startswith('upperarm'):   # tách vung và xoắn
+            du=s.fix[a]; Rp=s.R[s.J[a][2]]; x=nrmz(Rp@u0); y=nrmz(u1); ax=np.cross(x,y); sw=rot(ax,math.atan2(np.linalg.norm(ax),x@y))@Rp if np.linalg.norm(ax)>1e-6 else Rp
+            D=du@sw.T; g=math.atan2(np.array([D[2,1]-D[1,2],D[0,2]-D[2,0],D[1,0]-D[0,1]])@y/2,(np.trace(D)-1)/2); s.fix[a]=rot(y,g*.25)@sw; s.fix['upperarm_twist_01_'+a[-1]]=du
+        s.fix[b]=basis(v1,np.cross(n1,v1))@basis(v0,np.cross(n0,v0)).T; s.solve(); return B
 def handframe(P,sd):
     w=P.h('hand_'+sd); f=nrmz(P.h('middle_01_'+sd)-w); s_=P.h('index_01_'+sd)-P.h('pinky_01_'+sd); return basis(f,s_)  # cột: ngón, phía ngón cái, pháp
 def curl(P,sd,am,thumb=(.35,.5,.5),spread=0):

@@ -9,3 +9,5 @@ P=[]
 for a,c in(('nam_choi','nam-do'),('nu_choi','nu-do'),('shinai_choi','shinai')):
     fix(f'out/{a}.glb',f'/tmp/{a}.glb'); P.append(subprocess.Popen(['npx','gltf-transform','optimize',f'/tmp/{a}.glb',B+c+'.glb','--compress','meshopt','--simplify','false','--join','false','--flatten','false','--palette','false','--instance','false','--prune-attributes','false'],cwd='/home/user/w',stdout=subprocess.DEVNULL))
 [p.wait() for p in P]
+P=[subprocess.Popen(['npx','gltf-transform','optimize',f'out/{a}_nguoi.glb' if 0 else f'/home/user/k/out/{a}_nguoi.glb',B+f'{a}-nguoi.glb','--compress','meshopt','--texture-compress','webp','--texture-size','1024','--simplify','false','--join','false','--flatten','false','--palette','false','--instance','false','--prune-attributes','false'],cwd='/home/user/w',stdout=subprocess.DEVNULL) for a in('nam','nu')]
+[p.wait() for p in P]

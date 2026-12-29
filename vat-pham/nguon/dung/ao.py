@@ -5,7 +5,7 @@ import body,pose
 TOR=('spine_01','spine_02','spine_03','clavicle_l','clavicle_r','pelvis')
 def dress(who):
     r=body.make(who); k=body.CFG[who]['H']/174.; P=pose.chudan(r['J'],k); r['P1']=P.skin(r['P'],r['wm'],r['names']); r['pose']=P; r['k']=k; return r
-def wsum(r,ns): return r['wm'][:,[r['names'].index(n) for n in ns]].sum(1)
+def wsum(r,ns): ns=list(ns)+['upperarm_twist_01_'+n[-1] for n in ns if n in('upperarm_l','upperarm_r')]; return r['wm'][:,[r['names'].index(n) for n in ns]].sum(1)
 def hullray(E,c,d):
     a=E[:,:3]@d.T; b=-(E[:,:3]@c+E[:,3])[:,None]; t=np.where(a>1e-6,b/np.maximum(a,1e-6),1e9); return t.min(0)
 def torso(r):
@@ -43,9 +43,10 @@ def keikogi(r,tint=None,name='keikogi',tx='sashiko'):
     # mép vạt trái đè phải
     # tay áo
     for sd,sg in(('l',1),('r',-1)):
-        S,E,H=P.T['upperarm_'+sd],P.T['lowerarm_'+sd],P.T['hand_'+sd]; ua=nrmz(E-S); st=S-ua*1.0*k+np.array([-sg*5.5*k,1.0,.6*k]); C=spline([st,S+ua*6*k,E-ua*4*k+[0,0,-.4],E+(H-E)*.22,E+(H-E)*.50],44); t,_,_=frames(C); dn=np.array([0,0,-1.]); dn=nrmz(dn-(t@dn)[:,None]*t); dn=nrmz(g1(dn,4,axis=0)); b=np.cross(t,dn)
-        a=np.linspace(0,2*np.pi,49); q=np.linspace(0,1,44); up=np.interp(q,[0,.25,.6,1],[5.3,5.2,4.7,4.6])*k; lo=np.interp(q,[0,.2,.6,1],[10.,11.4,12.6,13.6])*k; wd=np.interp(q,[0,.25,.6,1],[6.0,5.4,5.0,4.9])*k
-        c,s_=np.cos(a),np.sin(a); hh=np.where(c>0,lo[:,None],up[:,None])*c; T=C[:,None]+dn[:,None]*hh[...,None]+b[:,None]*(wd[:,None]*s_)[...,None]
+        S,E,H=P.T['upperarm_'+sd],P.T['lowerarm_'+sd],P.T['hand_'+sd]; ua=nrmz(E-S); st=S-ua*1.0*k+np.array([-sg*6.5*k,1.0,1.4*k]); C=spline([st,S+ua*6*k,E-ua*4*k+[0,0,-.4],E+(H-E)*.22,E+(H-E)*.50],44); t,_,_=frames(C); dn=np.array([0,0,-1.]); dn=nrmz(dn-(t@dn)[:,None]*t); dn=nrmz(g1(dn,4,axis=0)); b=np.cross(t,dn)
+        a=np.linspace(0,2*np.pi,49); q=np.linspace(0,1,44); up=np.interp(q,[0,.25,.6,1],[4.9,3.9,3.7,4.0])*k; lo=np.interp(q,[0,.2,.6,1],[10.,12.0,13.6,14.6])*k; wd=np.interp(q,[0,.25,.6,1],[5.9,4.5,4.5,4.9])*k
+        c,s_=np.cos(a),np.sin(a); hh=np.where(c>0,lo[:,None],up[:,None])*c; ph=np.clip((q-.12)/.3,0,1)[:,None]; bop=1-.52*ph*np.clip(c,0,1)[None]**1.5   # ống vải phẳng: dưới thuôn thành nếp gấp
+        nep=ph*(.55*np.sin(9*q[:,None]+3.2*a+sg)+.4*np.sin(15*q[:,None]-2.*a))*k*np.clip(.35+c,0,1); T=C[:,None]+dn[:,None]*hh[...,None]+b[:,None]*((wd[:,None]*bop+nep)*s_)[...,None]
         o=mesh('ao_tay_'+sd,T.reshape(-1,3),faces(44,49),(guv(T,4)).reshape(-1,2),M1); weldseam(o); r.setdefault('truc_tay',{})[sd]=(C,ua); O.append(('tay_'+sd,o))
     return O
 def vat_ao(r,name='keikogi'):
@@ -74,13 +75,16 @@ def sim(o,cols,pin,frames_=45,mass=.35,bend=2.,ten=25,shrink=0):
     m.collision_settings.distance_min=.004; m.collision_settings.collision_quality=3; m.point_cache.frame_end=frames_
     for f in range(1,frames_+1): s.frame_set(f)
     e=o.evaluated_get(bpy.context.evaluated_depsgraph_get()); a=np.zeros(len(e.data.vertices)*3); e.data.vertices.foreach_get('co',a); V=a.reshape(-1,3)*100; o.modifiers.remove(m); o.vertex_groups.remove(g); s.frame_set(1); setco(o,V)
-def muot(o,n=6):
+def muot(o,n=2):
     """là phẳng nếp vụn sau khi thả vải"""
     m=o.modifiers.new('m','SMOOTH'); m.factor=.5; m.iterations=n; bpy.context.view_layer.objects.active=o; bpy.ops.object.modifier_apply(modifier='m')
 def solid(o,th):
     m=o.modifiers.new('s','SOLIDIFY'); m.thickness=th*.01; m.offset=-1; m.use_even_offset=False; bpy.context.view_layer.objects.active=o; bpy.ops.object.modifier_apply(modifier='s')
 def poseddummy(r):
-    o=mesh('than_tam',r['P1'],r['F'],None,None); return o
+    V=r['P1'].copy(); P=r['pose']   # bắp tay thu nhỏ: phần này được giấu dưới áo, để vải rủ chứ không ôm cơ
+    for sd in'lr':
+        S,E=P.T['upperarm_'+sd],P.T['lowerarm_'+sd]; u=nrmz(E-S); w=np.clip(wsum(r,('upperarm_'+sd,)),0,1)[:,None]; t=np.clip((V-S)@u,0,None)[:,None]; V=V+(S+u*t-V)*w*.38
+    o=mesh('than_tam',V,r['F'],None,None); return o
 def poly_at(H,th,c):
     """bán kính bao lồi H (n,2) theo góc th quanh c"""
     e=ConvexHull(H).equations; d=np.stack([np.cos(th),np.sin(th)],-1); a=e[:,:2]@d.T; b=-(e[:,:2]@c+e[:,2])[:,None]; return np.where(a>1e-6,b/np.maximum(a,1e-6),1e9).min(0)

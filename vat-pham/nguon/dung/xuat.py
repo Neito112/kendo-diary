@@ -17,8 +17,12 @@ items={}
 W=[]; 
 for g,o in K:
     V=getco(o)
-    if g=='than': sel=notarm&(wsum(r,TOR+('upperarm_l','upperarm_r'))>.8); w=near(V,sel,40,3.); w[:,[ix['pelvis']]]+=0
-    else: sd=g[-1]; sel=wsum(r,('clavicle_'+sd,'upperarm_'+sd,'lowerarm_'+sd,'spine_03'))>.75; C_,_u=r['truc_tay'][sd]; q0=cKDTree(C_).query(V)[1]; Lc=np.concatenate([[0],np.cumsum(np.linalg.norm(np.diff(C_,axis=0),axis=1))]); at=lambda p:Lc[cKDTree(C_).query(p)[1]]; x_=Lc[q0]; sS,sE=at(P.T['upperarm_'+sd]),at(P.T['lowerarm_'+sd]); h_=lambda a,b:(lambda z:z*z*(3-2*z))(np.clip((x_-a)/(b-a),0,1)); u_=h_(sS-7*k,sS+8*k); e_=h_(sE-8*k,sE+7*k); w=Z(len(V)); w[:,ix['upperarm_'+sd]]=u_*(1-e_); w[:,ix['lowerarm_'+sd]]=u_*e_; w[:,ix['clavicle_'+sd]]=(1-u_)*.55; w[:,ix['spine_03']]=(1-u_)*.45
+    if g=='than':
+        sel=notarm&(wsum(r,TOR+('upperarm_l','upperarm_r'))>.8); w=near(V,sel,40,3.)
+        for sd in'lr':   # thân áo dưới nách đi theo ngực, không theo cánh tay
+            z_=P.T['upperarm_'+sd][2]; g_=np.clip((V[:,2]-z_+9*k)/(9*k),0,1); g_=g_*g_*(3-2*g_)*.6
+            for c_ in(ix['upperarm_'+sd],ix['upperarm_twist_01_'+sd]): bo=w[:,c_]*(1-g_); w[:,c_]-=bo; w[:,ix['spine_03']]+=bo
+    else: sd=g[-1]; sel=wsum(r,('clavicle_'+sd,'upperarm_'+sd,'lowerarm_'+sd,'spine_03'))>.75; C_,_u=r['truc_tay'][sd]; q0=cKDTree(C_).query(V)[1]; Lc=np.concatenate([[0],np.cumsum(np.linalg.norm(np.diff(C_,axis=0),axis=1))]); at=lambda p:Lc[cKDTree(C_).query(p)[1]]; x_=Lc[q0]; sS,sE=at(P.T['upperarm_'+sd]),at(P.T['lowerarm_'+sd]); h_=lambda a,b:(lambda z:z*z*(3-2*z))(np.clip((x_-a)/(b-a),0,1)); u_=h_(sS-7*k,sS+8*k); e_=h_(sE-8*k,sE+7*k); w=Z(len(V)); xo=h_(sS,sE-4*k); w[:,ix['upperarm_'+sd]]=u_*(1-e_)*(1-xo); w[:,ix['upperarm_twist_01_'+sd]]=u_*(1-e_)*xo; w[:,ix['lowerarm_'+sd]]=u_*e_; w[:,ix['clavicle_'+sd]]=(1-u_)*.55; w[:,ix['spine_03']]=(1-u_)*.45
     W.append(w)
 def pack(name,obs,ws):
     o=join(name,obs); return o,np.concatenate(ws)
@@ -29,7 +33,7 @@ for g,o in H:
     V=getco(o); w=Z(len(V)); 
     if g=='eo': w=near(V,notarm&(wsum(r,TOR)>.8),40,3.)
     else:
-        sd=g[-1]; q=np.clip((zt+2*k-V[:,2])/(26*k),0,1); q=q*q*(3-2*q); kn=P.T['calf_'+sd][2]; c=np.clip((kn+8*k-V[:,2])/(26*k),0,1)*.62; w[:,ix['pelvis']]=1-q; lr=1/(1+np.exp(-V[:,0]*(1 if sd=='l' else -1)/(3.2*k))); lr=np.maximum(lr,.5); od='r' if sd=='l' else 'l'; w[:,ix['thigh_'+sd]]=q*(1-c)*lr; w[:,ix['calf_'+sd]]=q*c*lr; w[:,ix['thigh_'+od]]=q*(1-c)*(1-lr); w[:,ix['calf_'+od]]=q*c*(1-lr)
+        sd=g[-1]; q=np.clip((zt+2*k-V[:,2])/(26*k),0,1); q=q*q*(3-2*q); kn=P.T['calf_'+sd][2]; ym=np.median(V[:,1]); tr=np.clip((ym-V[:,1])/(8*k)+.5,0,1); c=np.clip((kn+(8+6*tr)*k-V[:,2])/(26*k),0,1)*(.62+.26*tr); w[:,ix['pelvis']]=1-q; lr=1/(1+np.exp(-V[:,0]*(1 if sd=='l' else -1)/(3.2*k))); lr=np.maximum(lr,.5); od='r' if sd=='l' else 'l'; w[:,ix['thigh_'+sd]]=q*(1-c)*lr; w[:,ix['calf_'+sd]]=q*c*lr; w[:,ix['thigh_'+od]]=q*(1-c)*(1-lr); w[:,ix['calf_'+od]]=q*c*(1-lr)
     W.append(w)
 items['hakama']=pack('hakama',[o for _,o in H],W)
 o=do_(r); w=rigid(o,'spine_02'); V=getco(o); cyt=r['Gao'].reshape(-1,3)[:,1].mean(); q=np.clip((V[:,1]-cyt+7*k)/(9*k),0,1)[:,None]; q=q*q*(3-2*q); dm=np.zeros(len(V)); mid={i for i,m in enumerate(o.data.materials) if m.name.split('.')[0]=='day'}; [dm.__setitem__(list(p.vertices),1) for p in o.data.polygons if p.material_index in mid]; q=q*dm[:,None]; w=w*(1-q)+near(V,notarm&(wsum(r,TOR+('upperarm_l','upperarm_r'))>.8),40,3.)*q; items['do']=(o,w)

@@ -17,10 +17,10 @@ def target(V,name,w):
         p=l.split()
         if len(p)==4 and p[0]!='#': V[int(p[0])]+=w*np.array([float(p[1]),float(p[2]),float(p[3])])
 CFG=dict(
- nam=dict(sex='male',H=174.,m=.35,skin='op_ghost_m_young_lightskinned_male_diffuse3.png',hair='hair_short02',brow=1.0,
-   extra=[('head/head-square',.25),('nose/nose-width1-incr',.1),('eyes/{s}-eye-eyefold-down',.35),('eyes/{s}-eye-epicanthus-in',.35),('eyebrows/eyebrows-angle-up',.8),('eyebrows/eyebrows-trans-up',.35),('chin/chin-prominent-incr',.15),('cheek/{s}-cheek-bones-incr',.25)]),
- nu=dict(sex='female',H=162.,m=.2,skin='op_nova_f_young_lightskinned_female_diffuse3.png',hair='hair_ponytail01',brow=.8,
-   extra=[('eyebrows/eyebrows-angle-up',.9),('eyebrows/eyebrows-trans-up',.4),('head/head-oval',.35),('eyes/{s}-eye-eyefold-down',.25),('eyes/{s}-eye-epicanthus-in',.3)]))
+ nam=dict(sex='male',H=174.,m=.12,skin='op_ghost_m_young_lightskinned_male_diffuse3.png',hair='hair_short02',brow=1.0,
+   extra=[('torso/measure-shoulder-dist-decr',1.),('torso/torso-scale-horiz-decr',.25),('arms/{s}-upperarm-fat-decr',.3),('torso/torso-muscle-dorsi-decr',.35),('arms/{s}-upperarm-shoulder-muscle-decr',.5),('neck/neck-trans-backward',.35),('head/head-square',.25),('nose/nose-width1-incr',.1),('eyes/{s}-eye-eyefold-down',.35),('eyes/{s}-eye-epicanthus-in',.35),('eyebrows/eyebrows-angle-up',.8),('eyebrows/eyebrows-trans-up',.35),('chin/chin-prominent-incr',.15),('cheek/{s}-cheek-bones-incr',.25)]),
+ nu=dict(sex='female',H=162.,m=.1,skin='op_nova_f_young_lightskinned_female_diffuse3.png',hair='hair_ponytail01',brow=.8,
+   extra=[('torso/measure-shoulder-dist-decr',.5),('arms/{s}-upperarm-shoulder-muscle-decr',.4),('neck/neck-trans-backward',.35),('buttocks/buttocks-volume-decr',.3),('eyebrows/eyebrows-angle-up',.9),('eyebrows/eyebrows-trans-up',.4),('head/head-oval',.35),('eyes/{s}-eye-eyefold-down',.25),('eyes/{s}-eye-epicanthus-in',.3)]))
 def cv(V): return np.stack([V[:,0],-V[:,2],V[:,1]],-1)   # Y lên -> Z lên, mặt nhìn -Y
 def shape(c):
     V,VT,F,FT,G=readobj(); V=V.copy(); s=c['sex']; m=c['m']
@@ -44,7 +44,9 @@ def rigjoints(P,F,G):
         if st=='VERTEX': return P[e['vertex_index']]
         if st=='MEAN': return P[e['vertex_indices']].mean(0)
         raise Exception(e)
-    return {n:(pt(b['head']),pt(b['tail']),b['parent'],b['roll']) for n,b in rig.items()}
+    J={n:(pt(b['head']),pt(b['tail']),b['parent'],b['roll']) for n,b in rig.items()}
+    for s in'lr': h,t,_,r=J['upperarm_'+s]; e=J['lowerarm_'+s][0]; J['upperarm_twist_01_'+s]=((h+e)/2,e,'upperarm_'+s,r)   # xương xoắn: vai chỉ vung, phần xoắn dồn xuống gần khuỷu
+    return J
 def make(who):
     c=CFG[who]; P,VT,F,FT,G,body=shape(c); J=rigjoints(P,F,G)
     W=json.load(open(D+'rigs/standard/weights.game_engine.json'))['weights']
@@ -103,6 +105,8 @@ def make(who):
     for k,n in enumerate(names):
         for v,w in W.get(n,[]):
             if v<nb: wm[v,k]=w
+    for s in'lr':
+        a,b=names.index('upperarm_'+s),names.index('upperarm_twist_01_'+s); q=phan_xoan(P[:nb],J['upperarm_'+s][0],J['lowerarm_'+s][0]); wm[:,b]=wm[:,a]*q; wm[:,a]*=1-q
     setw(o,wm,names,ao)
     kb_=cKDTree(P[:nb])
     for x in parts:
@@ -111,6 +115,8 @@ def make(who):
         else: d,i=kb_.query(A,k=6); q=1/(d+.2); q/=q.sum(1,keepdims=True); w=(wm[i]*q[...,None]).sum(1)
         setw(x,w,names,ao)
     return dict(o=o,parts=parts,arm=ao,P=P[:nb],wm=wm,names=names,J=J,F=fb)
+def phan_xoan(V,S,E):
+    u=E-S; t=np.clip(((V-S)@u/(u@u)-.1)/.75,0,1); return t*t*(3-2*t)
 def setw(o,w,names,ao):
     w=np.where(w<.01,0,w); o4=np.sort(w,1)[:,-4][:,None]; w=np.where(w<o4,0,w); w/=np.maximum(w.sum(1,keepdims=True),1e-9)
     for k,n in enumerate(names):

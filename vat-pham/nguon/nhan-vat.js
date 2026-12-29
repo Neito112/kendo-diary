@@ -98,6 +98,7 @@ export async function taiKho({ THREE, GLTFLoader, MeshoptDecoder, goc = "./", ng
       P.fromBufferAttribute(g.attributes.position, i).applyMatrix4(dm[b]);
       if (v[i] === 1 && P.z > xuong.neck_01.h.z - 0.02 && P.y > xuong.neck_01.h.y - 0.17 && Math.abs(P.x) < 0.075) v[i] = 0; // ngực lộ ở cổ áo
       if (ten.startsWith("lowerarm") && P.distanceTo(xuong["hand" + ten.slice(8)].h) < 0.15) v[i] = 3; // phần cẳng tay nằm trong ống kote
+      if (ten.startsWith("calf") && P.distanceTo(xuong["foot" + ten.slice(4)].h) > 0.13) v[i] = 2; // ống chân nằm trong hakama
     }
     const nhom = [[], [], [], []];
     for (let i = 0; i < idx.length; i += 3) { const a = v[idx[i]], t = a === v[idx[i + 1]] && a === v[idx[i + 2]] ? a : 0; nhom[t].push(idx[i], idx[i + 1], idx[i + 2]); }
@@ -128,7 +129,7 @@ export async function taiKho({ THREE, GLTFLoader, MeshoptDecoder, goc = "./", ng
   class KiemSi {
     constructor(scene, { nguoi: ai = "nam", ribbon = null, do: boDo = {} } = {}) {
       this.group = new THREE.Group(); scene.add(this.group);
-      this.m = mau[ai]; this.ai = ai;
+      this.m = mau[ai]; this.ai = ai; this.chinhDang = true;
       this.xuong = {}; this.R = {}; this.T = {}; this.co = {};
       for (const n of this.m.thuTu) { const b = new THREE.Bone(); b.name = n; b.scale.setScalar(CO[ai] ?? 1); this.group.add(b); this.xuong[n] = b; this.R[n] = new Q(); this.T[n] = this.m.xuong[n].h.clone(); }
       this.bong = { value: 0 }; this.tenu = new Map();
@@ -198,6 +199,16 @@ export async function taiKho({ THREE, GLTFLoader, MeshoptDecoder, goc = "./", ng
         this.R[n].copy(this.co[n] ?? (p ? this.R[p] : this.R[n]));
       }
     }
+    // Chỉnh dáng theo ảnh người thật, làm thử ở đây; nơi đúng của nó là lõi (Skeleton.cpp, Match.cpp)
+    chinh(v, fwd) {
+      const ss = THREE.MathUtils.smoothstep, sai = v[J.AnR].clone().sub(v[J.AnL]).setY(0).length(), gio = ss(v[J.Butt].y, 1.25, 1.65);
+      const nhac = Math.max(0, v[J.ToL].y - 0.036), bay = ss(nhac, 0.004, 0.03);
+      const w = ss(sai, 0.38, 0.68) * (1 - 0.6 * gio) * (1 - 0.75 * bay), ha = 0.07 * w, nga = 0.03 * w; // bước dài: hông hạ, gối trước gập, thân ngả theo
+      for (const n of ["Pelvis", "HipL", "HipR"]) v[J[n]].y -= ha;
+      for (const [n, k] of [["Chest", 1], ["ShL", 1], ["ShR", 1], ["Neck", 1.15], ["Head", 1.4], ["ElL", 0.6], ["ElR", 0.6]]) { v[J[n]].y -= ha; v[J[n]].addScaledVector(fwd, nga * k); }
+      for (const n of ["AnL", "ToL", "KnL"]) v[J[n]].addScaledVector(fwd, -0.16 * w); // chân trái còn đạp ở phía sau nên gần thẳng
+      v[J.ToL].y += nhac * 5; v[J.AnL].y += nhac * 6.5; // chân trái đang rút theo thì nhấc hẳn khỏi sàn
+    }
     // Chi hai đoạn: a gốc, b khớp giữa, c đầu cuối
     chi(a, b, c, dich, cuc) {
       const H = this.m.xuong, A = this.T[a], u0 = new V().subVectors(H[b].h, H[a].h), v0 = new V().subVectors(H[c].h, H[b].h), l1 = u0.length(), l2 = v0.length();
@@ -205,7 +216,12 @@ export async function taiKho({ THREE, GLTFLoader, MeshoptDecoder, goc = "./", ng
       const q = (l1 * l1 + L * L - l2 * l2) / (2 * L), hh = Math.sqrt(Math.max(l1 * l1 - q * q, 0));
       const pl = cuc.clone().addScaledVector(d, -cuc.dot(d)).normalize(), B = A.clone().addScaledVector(d, q).addScaledVector(pl, hh), C = A.clone().addScaledVector(d, L);
       const u1 = B.clone().sub(A), v1 = C.clone().sub(B), n0 = new V().crossVectors(u0, v0), n1 = new V().crossVectors(u1, v1);
-      this.co[a] = xoayKhung(u1, new V().crossVectors(n1, u1), u0, new V().crossVectors(n0, u0));
+      const du = xoayKhung(u1, new V().crossVectors(n1, u1), u0, new V().crossVectors(n0, u0)), xo = a.startsWith("upperarm") && "upperarm_twist_01_" + a.slice(-1);
+      if (xo && H[xo]) { // vai chỉ vung, phần xoắn dồn xuống gần khuỷu nên cơ vai không phồng
+        const Rp = this.co[H[a].cha] ?? this.R[H[a].cha], y = u1.clone().normalize(), sw = new Q().setFromUnitVectors(u0.clone().normalize().applyQuaternion(Rp), y).multiply(Rp);
+        const D = du.clone().multiply(sw.clone().invert()); let g = 2 * Math.atan2(D.x * y.x + D.y * y.y + D.z * y.z, D.w); if (g > Math.PI) g -= 2 * Math.PI; if (g < -Math.PI) g += 2 * Math.PI;
+        this.co[a] = new Q().setFromAxisAngle(y, g * 0.25).multiply(sw); this.co[xo] = du;
+      } else this.co[a] = du;
       this.co[b] = xoayKhung(v1, new V().crossVectors(n1, v1), v0, new V().crossVectors(n0, v0));
       return dich.distanceTo(C);
     }
@@ -213,26 +229,30 @@ export async function taiKho({ THREE, GLTFLoader, MeshoptDecoder, goc = "./", ng
       const v = this.v, H = this.m.xuong;
       for (let k = 0; k < SO_KHOP; k++) v[k].fromArray(pose, (offset * SO_KHOP + k) * 3);
       const d = (a, b) => new V().subVectors(v[J[a]], v[J[b]]), fwd = v[J.Fwd].clone().setY(0).normalize();
+      if (this.chinhDang) this.chinh(v, fwd);
       this.co = {};
       // thân
       const hong = huong(d("Chest", "Pelvis"), d("HipL", "HipR")), nguc = huong(d("Neck", "Pelvis"), d("ShL", "ShR"));
       const dau = huong(d("Head", "Neck").multiplyScalar(0.35).normalize().add(Y), new V().crossVectors(Y, fwd));
       const goc_ = this.m.thuTu[0];
-      this.co[goc_] = this.co.pelvis = hong; this.co.spine_01 = hong.clone().slerp(nguc, 0.35); this.co.spine_02 = hong.clone().slerp(nguc, 0.7); this.co.spine_03 = nguc;
-      this.co.neck_01 = nguc.clone().slerp(dau, 0.5); this.co.head = dau;
+      // lưng dài, ngực mở, cằm thu: ngả ngực và cổ về sau một chút so với đường xương của lõi
+      const trai0 = new V().crossVectors(Y, fwd), nga = (q, d) => new Q().setFromAxisAngle(trai0, d * Math.PI / 180).multiply(q);
+      const nguc0 = nguc.clone(); const dung = 1 - THREE.MathUtils.smoothstep(d("Neck", "Pelvis").normalize().dot(fwd), 0.09, 0.2); nguc.copy(nga(nguc0, -7 * dung));
+      const nghieng = this.ai === "nu" ? -7 : -3; this.co[goc_] = hong; this.co.pelvis = nga(hong, nghieng); this.co.spine_01 = nga(hong.clone().slerp(nguc0, 0.35), 2 + nghieng * 0.3); this.co.spine_02 = nga(hong.clone().slerp(nguc0, 0.7), -1); this.co.spine_03 = nguc;
+      this.co.neck_01 = nga(nguc0.clone().slerp(dau, 0.5), -9 * dung); this.co.head = dau;
       this.R[goc_].copy(hong);
       const giua = new V().addVectors(H.thigh_l.h, H.thigh_r.h).multiplyScalar(0.5), hongDich = new V().addVectors(v[J.HipL], v[J.HipR]).multiplyScalar(0.5);
       const chanDai = H.thigh_l.h.y - H.foot_l.h.y; hongDich.y += (chanDai - 0.85) + (this.chan.l.cao - 0.075);
       this.T[goc_].copy(H[goc_].h).sub(giua).applyQuaternion(hong).add(hongDich);
       this.fk();
       // Tay thiếu tầm thì đưa vai rồi đưa người theo, như khi vươn chém thật
-      let truot = 0, daKeo = 0;
+      let truot = 0, daKeo = 0; const vuon = { l: 0, r: 0 };
       for (let lan = 0; lan < 6; lan++) {
       // vai đi theo tay
       for (const [s, S] of [["l", "ShL"], ["r", "ShR"]]) {
         const u0 = new V().subVectors(this.T["upperarm_" + s], this.T["clavicle_" + s]).normalize();
         const nang = Math.max(0, d(s === "l" ? "ElL" : "ElR", S).normalize().y + 0.2);
-        const u1 = u0.clone().addScaledVector(Y, nang * 0.55).addScaledVector(fwd, 0.12 + 0.9 * Math.min(1, lan / 2)).normalize();
+        const u1 = u0.clone().addScaledVector(Y, nang * 0.55).addScaledVector(Y, -0.05).addScaledVector(fwd, (s === "r" ? 0.06 : -0.08) + 0.9 * Math.min(1, vuon[s] / 2)).normalize();
         this.co["clavicle_" + s] = new Q().setFromUnitVectors(u0, u1).multiply(nguc);
       }
       // chân
@@ -261,8 +281,8 @@ export async function taiKho({ THREE, GLTFLoader, MeshoptDecoder, goc = "./", ng
         const f = h.clone().multiplyScalar(f0[0]).addScaledVector(p, cs), Rh = xoayKhung(f, h, t.F0, t.F1);
         const co = g.clone().sub(t.lech.clone().applyQuaternion(Rh));
         const sh = v[J[s === "l" ? "ShL" : "ShR"]], mid = new V().addVectors(sh, v[J[s === "l" ? "HaL" : "HaR"]]).multiplyScalar(0.5);
-        const cuc = v[J[El]].clone().sub(mid).multiplyScalar(3).addScaledVector(trai, s === "l" ? 0.06 : -0.06).addScaledVector(Y, -0.45); // khuỷu xuôi xuống sát sườn
-        const hut = this.chi("upperarm_" + s, "lowerarm_" + s, "hand_" + s, co, cuc); this.lech = Math.max(this.lech, hut); keo.addScaledVector(co.clone().sub(this.T["upperarm_" + s]).normalize(), hut * 0.75); this.co["hand_" + s] = Rh;
+        const cuc = v[J[El]].clone().sub(mid).multiplyScalar(3).addScaledVector(trai, s === "l" ? -0.2 : 0.2).addScaledVector(Y, -0.9); // khuỷu xuôi xuống sát sườn
+        const hut = this.chi("upperarm_" + s, "lowerarm_" + s, "hand_" + s, co, cuc); this.lech = Math.max(this.lech, hut); if (hut > 0.004) vuon[s]++; keo.addScaledVector(co.clone().sub(this.T["upperarm_" + s]).normalize(), hut * 0.75); this.co["hand_" + s] = Rh;
         for (const n in t.ngon) this.co[n] = Rh.clone().multiply(t.ngon[n]);
       }
       this.fk();

@@ -33,12 +33,15 @@ Cần biết khi gắn:
 - Lõi đặt tsuba cách đầu chuôi 30 cm, tay phải 24 cm. Chuôi thật dài khoảng 37 cm. `KiemSi` lùi kiếm 6 cm để hai tay nắm đúng chỗ; sửa số này trong lõi thì đặt `LUI` về 0.
 - Mỗi người mặc đủ bộ khoảng 166 nghìn tam giác.
 
-Số đã đo trên 15 động tác, bản mặc định: tay nam lệch chuôi không quá 0,3 cm, chân không quá 0,5 cm. Nữ tay không quá 0,6 cm; ở đòn men chân sau hụt tới 6 cm và kiếm lùi thêm tới 7 cm vì sải tay ngắn hơn khung của lõi.
+Số đã đo trên 15 động tác, bản mặc định: nam tay lệch chuôi không quá 0,4 cm, chân không quá 0,6 cm. Nữ ở đòn men tay lệch tới 1,7 cm, chân hụt tới 3 cm và kiếm lùi thêm tới 12 cm vì sải tay ngắn hơn khung của lõi.
+
+`chinh()` trong `nhan-vat.js` hạ hông, nới bước và ngả thân lúc chạm theo ảnh người thật. Đây là bản làm thử, nơi đúng của nó là lõi. Tắt bằng `chinhDang = false`.
 
 ## Chưa đạt hoặc chưa kiểm
 
 - Khuôn mặt và tóc là MakeHuman, đứng gần còn giống tượng. Tóc là khối, chưa có sợi rời.
-- Tay giơ cao thì vải nách và tay áo còn bị kéo méo. Nếp hakama còn mềm, gấu loe hơn đồ thật. Ngón cái của kote còn to. Dây dou sau lưng còn chìm vào áo.
+- Bước dài thì hakama chọc qua tare; tay giơ cao thì kote và tay áo cắt vào nhau. Gấu hakama nhìn sau còn loe. Ngón cái của kote còn to.
+- Ảnh xem trước trong `anh/` là dáng cũ.
 - Vải đi theo xương, chưa bay theo gió hay đà.
 - Đồ khác tên trong cùng loại (trừ shinai) dùng chung khuôn, xem `ghi_chu` của từng món.
 - Hướng đường chần trên men và phần lớn chi tiết may chưa được người chơi kendo xác nhận.

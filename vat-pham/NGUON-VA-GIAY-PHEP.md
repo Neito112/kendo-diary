@@ -23,3 +23,5 @@ Không có mô hình quét, mô hình mua hay ảnh do AI vẽ. Chưa rõ ngư�
 | Trước, sau | Peachykeen103, "剣道 Kendo", https://www.flickr.com/photos/tommy103/9464802274 | CC BY 2.0 |
 | Chếch sau | Zicarlo van Aalderen, "Jodan vs. Chudan", https://www.flickr.com/photos/zimujova/15597684448 | CC BY 2.0 |
 | Bên | cohærence *, "Kendo (剣道)", https://www.flickr.com/photos/altman/39761924262 | CC BY-SA 2.0 |
+| Lúc chạm | Vincent Diamante, "Kendo", https://www.flickr.com/photos/sklathill/215007702 và https://www.flickr.com/photos/sklathill/215010249 | CC BY-SA 2.0 |
+| Lướt qua | Zao Zhu, "Ryerson Kendo Tournament (11)", https://www.flickr.com/photos/zaozilla/27294466256 | CC BY 2.0 |
