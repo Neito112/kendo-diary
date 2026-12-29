@@ -33,8 +33,8 @@ Mọi tư thế trong `Source/KendoCore` lấy từ các nguồn dưới đây. 
 | Đỡ tsuki | Tay lệch sang trái | Vuốt chếch lên bằng mặt bên | A tr.41 |
 | Bị đỡ | Kiếm người đánh xuyên qua kiếm người đỡ | Hai kiếm bắt chéo và dừng ở đó | A tr.39 |
 | Tên phản đòn | "Kaeshi-men", "Suriage-men" dùng lẫn | Gọi đủ: đòn của đối thủ trước, cách đáp sau, như men-kaeshi-dou, kote-suriage-men, dou-uchiotoshi-men | B, C |
-| Tên dou | "Dou trái", "Dou phải" khi gọi điểm | Dou là bên phải của người bị đánh, bên trái gọi là gyaku-dou. Hướng kéo chuột vẫn ghi trái, phải | E |
-| Ra khỏi sân | Tính theo giữa thân | Một bàn chân ra hẳn ngoài vạch | E |
+| Tên dou | "Dou trái", "Dou phải" khi gọi điểm | Luật FIK ghi migi-dou và hidari-dou, theo bên của người bị đánh. Người tập quen gọi hidari-dou là gyaku-dou. Hướng kéo chuột vẫn ghi trái, phải | E |
+| Ra khỏi sân | Tính theo giữa thân | Một bàn chân ra hẳn ngoài vạch. Luật còn tính cả ngã hoặc chống tay, chống shinai ra ngoài vạch, nhưng game chưa có ngã | E |
 | Zanshin của đòn đáp trả | Bắt giữ nửa giây như đòn thường | Thoáng qua cũng được. Game: 0,25 giây | E |
 
 Phần vốn đã đúng và giữ nguyên: kiếm chạm trước, bàn chân phải xuống sau vài phần trăm giây (người tập lâu năm đo được khoảng 43 phần nghìn giây, F); thời gian từ lúc động tới lúc men chạm khoảng 0,7 đến 0,8 giây (F); hai vạch xuất phát cách nhau 2,8 m; ippon cần đủ khí thế, tư thế, đúng chỗ, đúng hướng lưỡi và zanshin (E).
@@ -51,7 +51,8 @@ Phần vốn đã đúng và giữ nguyên: kiếm chạm trước, bàn chân p
 ## Còn chưa đúng hoặc chưa có
 
 - Thân người mẫu cứng: chưa có xoay hông, siết cổ tay lúc chạm (tenouchi), và ngón chân không gập.
+- Tsuki-suriage-men bên trái phải vuốt bằng mặt phải của shinai (B tr.56). Game mới có đường vuốt bằng mặt trái.
 - Chưa có tiếng hô (kiai), trong khi luật đòi khí thế đầy đủ mới được ippon.
 - Chưa có men trái, men phải; chưa có tsubazeriai; đòn vào người đang giữ mũi kiếm ở ngực mình chưa bị loại.
-- Gyaku-dou-kaeshi-men và gyaku-dou-uchiotoshi-men không có trong sách, cần người tập kendo xem lại. Đỡ kote bên trái cũng vậy.
+- Hidari-dou-kaeshi-men và hidari-dou-uchiotoshi-men không có trong sách, cần người tập kendo xem lại. Đỡ kote bên trái cũng vậy.
 - Trận dài 3 phút, trong khi luật quốc tế là 5 phút. Đây là lựa chọn cho game, chỉnh được ở màn hình chính.

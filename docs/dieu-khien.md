@@ -24,7 +24,7 @@
 | Men | Men-kaeshi-men | Men-kaeshi-dou |
 | Kote | Kote-kaeshi-kote | Kote-suriage-men |
 | Dou trái | Dou-uchiotoshi-men | Dou-kaeshi-men |
-| Dou phải | Gyaku-dou-kaeshi-men, chưa có tài liệu | Gyaku-dou-uchiotoshi-men, chưa có tài liệu |
+| Dou phải | Hidari-dou-kaeshi-men, chưa có tài liệu | Hidari-dou-uchiotoshi-men, chưa có tài liệu |
 | Tsuki | Tsuki-suriage-men, lách trái | Tsuki-suriage-men, lách phải |
 
 Nguồn của từng kỹ thuật: `dong-tac-kendo.md`. Những dòng ghi "chưa có tài liệu" cần người tập kendo xem lại.

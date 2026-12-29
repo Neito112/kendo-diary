@@ -8,16 +8,16 @@ static const DemoItem kItems[] = {
     {"Men", "Hai tay lên trên trán rồi chém thẳng, một nhịp. Lúc chạm nắm tay trái ngang ức, đi thẳng qua rồi quay lại.", 2.50f, 2.5f, Line::Men, Move::Fwd, -1, 0},
     {"Kote", "Giơ vừa đủ thấy kote qua giữa hai tay. Lúc chạm nắm tay trái ngang rốn, hai tay duỗi.", 2.50f, 2.4f, Line::KoteMigi, Move::Fwd, -1, 0},
     {"Dou", "Giơ như men, lật cổ tay trên đầu rồi chém chéo 45 độ vào dou phải của đối thủ.", 2.50f, 2.5f, Line::DouMigi, Move::Fwd, -1, 0},
-    {"Gyaku-dou", "Như dou nhưng lật sang bên kia, vào dou trái của đối thủ.", 2.50f, 2.5f, Line::DouHidari, Move::Fwd, -1, 0},
+    {"Hidari-dou", "Quen gọi là gyaku-dou. Như dou nhưng lật sang bên kia, vào dou trái của đối thủ.", 2.50f, 2.5f, Line::DouHidari, Move::Fwd, -1, 0},
     {"Tsuki", "Không giơ kiếm. Hai tay siết vào trong và duỗi thẳng, tay trái không nhấc cao, đâm xong về chudan ngay.", 2.02f, 1.7f, Line::Tsuki, Move::None, -1, 0},
     {"Hiki-men", "Từ thế áp sát, chân trái lùi trước, vừa lùi vừa đánh men rồi giữ khoảng cách.", 0.90f, 2.0f, Line::Men, Move::Back, -1, 0},
     {"Men-kaeshi-men", "Đưa hai tay ra trước đỡ men bằng mặt trái shinai, lật kiếm đánh men.", 2.50f, 2.6f, Line::Men, Move::Fwd, 0, 0},
     {"Men-kaeshi-dou", "Đỡ men bằng mặt trái shinai, bước chéo phải, lật kiếm đánh dou phải.", 2.50f, 2.6f, Line::Men, Move::Fwd, 1, 0},
     {"Kote-kaeshi-kote", "Mở mũi kiếm sang phải, đỡ kote bằng mặt trái shinai, lật kiếm đánh lại kote.", 2.50f, 2.5f, Line::KoteMigi, Move::Fwd, 0, 0},
     {"Kote-suriage-men", "Vuốt shinai lên gạt đòn kote rồi đánh men liền một mạch.", 2.50f, 2.5f, Line::KoteMigi, Move::Fwd, 1, 0},
-    {"Dou-uchiotoshi-men", "Gạt đòn dou xuống phía phải trước, lách chéo trái rồi đánh men.", 2.50f, 2.6f, Line::DouMigi, Move::Fwd, 0, 0},
+    {"Dou-uchiotoshi-men", "Gạt đòn dou xuống phía phải trước, hơi lùi chếch trái rồi đánh men.", 2.50f, 2.6f, Line::DouMigi, Move::Fwd, 0, 0},
     {"Dou-kaeshi-men", "Đỡ dou bằng mặt trái shinai, lật kiếm đánh men.", 2.50f, 2.6f, Line::DouMigi, Move::Fwd, 1, 0},
-    {"Tsuki-suriage-men", "Vuốt mũi kiếm đối thủ chếch lên, lách chéo rồi đánh men.", 2.30f, 2.4f, Line::Tsuki, Move::Fwd, 1, 0},
+    {"Tsuki-suriage-men", "Vuốt kiếm đối thủ sang trái, bước chếch phải lên trước rồi đánh men.", 2.30f, 2.4f, Line::Tsuki, Move::Fwd, 1, 0},
 };
 
 int DemoCount() { return static_cast<int>(sizeof(kItems) / sizeof(kItems[0])); }

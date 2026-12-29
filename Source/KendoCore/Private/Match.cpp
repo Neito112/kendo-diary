@@ -534,7 +534,10 @@ void Match::PlanFumikomi(int i) {
   if (s.counter) {
     const CounterDef& c = CounterFor(me.guard, ((s.technique - 1) & 1) != 0);
     const float side = c.side == Move::Left ? -c.lateral : (c.side == Move::Right ? c.lateral : 0.0f);
-    delta = rg * side + fw * ClampF(gap - want + 0.05f, -0.75f, 0.70f);
+    float ahead = gap - want + 0.05f;
+    if (c.guard == Line::Tsuki) ahead = MaxF(ahead, 0.05f);  // tsuki-suriage-men: chếch lên trước
+    if ((c.guard == Line::DouMigi && !c.right) || (c.guard == Line::DouHidari && c.right)) ahead -= 0.15f;  // dou-uchiotoshi-men: hơi lùi chếch
+    delta = rg * side + fw * ClampF(ahead, -0.75f, 0.70f);
   } else {
     switch (s.move) {
       case Move::Fwd: delta = fw * ClampF(gap - want, 0.10f, 1.30f); break;
