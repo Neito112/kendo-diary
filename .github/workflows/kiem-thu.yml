@@ -27,14 +27,21 @@ jobs:
           - { phan: clip-danh, clip: "danh:12" }
           - { phan: clip-do, clip: "do:8" }
           - { phan: clip-dau, clip: "dau:12" }
-          - { phan: dong-tac-1, clip: "dongtac:0-1" }
-          - { phan: dong-tac-2, clip: "dongtac:2-3" }
-          - { phan: dong-tac-3, clip: "dongtac:4-5" }
-          - { phan: dong-tac-4, clip: "dongtac:6-7" }
-          - { phan: dong-tac-5, clip: "dongtac:8-9" }
-          - { phan: dong-tac-6, clip: "dongtac:10-11" }
-          - { phan: dong-tac-7, clip: "dongtac:12-13" }
-          - { phan: dong-tac-8, clip: "dongtac:14-14" }
+          - { phan: dong-tac-00, clip: "dongtac:0-0" }
+          - { phan: dong-tac-01, clip: "dongtac:1-1" }
+          - { phan: dong-tac-02, clip: "dongtac:2-2" }
+          - { phan: dong-tac-03, clip: "dongtac:3-3" }
+          - { phan: dong-tac-04, clip: "dongtac:4-4" }
+          - { phan: dong-tac-05, clip: "dongtac:5-5" }
+          - { phan: dong-tac-06, clip: "dongtac:6-6" }
+          - { phan: dong-tac-07, clip: "dongtac:7-7" }
+          - { phan: dong-tac-08, clip: "dongtac:8-8" }
+          - { phan: dong-tac-09, clip: "dongtac:9-9" }
+          - { phan: dong-tac-10, clip: "dongtac:10-10" }
+          - { phan: dong-tac-11, clip: "dongtac:11-11" }
+          - { phan: dong-tac-12, clip: "dongtac:12-12" }
+          - { phan: dong-tac-13, clip: "dongtac:13-13" }
+          - { phan: dong-tac-14, clip: "dongtac:14-14" }
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

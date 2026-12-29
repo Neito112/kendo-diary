@@ -79,24 +79,25 @@ PoseParam ContactPose(const Fighter& me, const Fighter& opp) {
   const Line line = me.strike.line;
   Reach r = ReachFor(line);
   V3 aim = TargetPoint(opp, line);
-  if ((opp.act == Act::Guard || opp.act == Act::Choice) && opp.guard == line) {
+  const bool met = (opp.act == Act::Guard || opp.act == Act::Choice) && opp.guard == line;
+  if (met) {
     V3 j[kJointCount];
     SolveSkeleton(opp, j);
     if (line == Line::Tsuki) {
       aim = aim + Right(opp.yaw) * 0.30f + V3{0.0f, 0.16f, 0.0f};  // mũi kiếm bị gạt chếch lên, trượt qua vai
     } else {
-      aim = LerpV(j[jTsuba], j[jTip], line == Line::Men ? 0.55f : 0.14f);
+      aim = LerpV(j[jTsuba], j[jTip], line == Line::Men ? 0.40f : 0.14f);
     }
   }
   // Đích ở quá gần thì co tay lại chứ không vươn hết.
-  r.z = ClampF(Dot(aim - BodyOrigin(me), Forward(me.yaw)) - 0.50f, 0.46f, r.z);
+  r.z = ClampF(Dot(aim - BodyOrigin(me), Forward(me.yaw)) - 0.50f, met && line == Line::Men ? 0.58f : 0.46f, r.z);
   const V3 tsuba = Local(me, r.x, r.y - HipDrop(me), r.z);
   const V3 v = aim - tsuba;
   const float flat = MaxF(0.15f, Sqrt(v.x * v.x + v.z * v.z));
   const float err = WrapAngle(Bearing(me.pos, opp.pos) - me.swordYaw);
   PoseParam p;
-  p.el = ClampF(Atan2(v.y, flat), -0.5f, 1.15f);
-  p.az = ClampF(WrapAngle(Atan2(v.x, -v.z) - me.yaw - err), -0.95f, 0.95f);
+  p.el = ClampF(Atan2(v.y, flat), -0.5f, met ? 52.0f * kDeg : 1.0f);  // hai kiếm bắt chéo chữ X trước mặt
+  p.az = ClampF(WrapAngle(Atan2(v.x, -v.z) - me.yaw - err), met && line == Line::Men ? -0.22f : -0.95f, met && line == Line::Men ? 0.22f : 0.95f);
   p.butt = V3{r.x - Sin(p.az) * Cos(p.el) * kTsubaAt, r.y - Sin(p.el) * kTsubaAt, r.z - Cos(p.az) * Cos(p.el) * kTsubaAt};
   p.butt.y = MaxF(p.butt.y, 1.03f);  // nắm tay trái không tụt xuống dưới rốn
   p.lean = line == Line::Men || line == Line::Tsuki ? 0.09f : 0.07f;

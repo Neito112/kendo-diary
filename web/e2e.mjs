@@ -70,7 +70,7 @@ const parry = async (s, answer) => {
 // Quay một đoạn có bấm phím và kéo chuột thật, mỗi đoạn chạy riêng để không phải chờ nhau
 if (process.env.CLIP) {
   if (process.env.CLIP.startsWith("dongtac:")) { // từng động tác: chậm một lượt, nhanh một lượt
-    await page.setViewport({ width: 1120, height: 630 });
+    await page.setViewport({ width: 960, height: 540 });
     const [from, to] = process.env.CLIP.slice(8).split("-").map(Number);
     await page.evaluate(() => { window.kendo.start("dongtac"); document.querySelector("#move-list").hidden = true; document.querySelector("#moves-quit").hidden = true; });
     for (let i = from; i <= to; i++) {
