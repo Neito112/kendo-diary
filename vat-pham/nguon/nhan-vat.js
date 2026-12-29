@@ -44,6 +44,22 @@ export async function taiKho({ THREE, GLTFLoader, MeshoptDecoder, goc = "./", ng
     return m;
   };
 
+  // Mặt nằm sau nan men thì tối đi: đánh dấu phần trước của đầu, rồi giảm sáng khi đang đội men
+  const danhDauMat = (p, dau) => {
+    const a = p.geo.attributes.position, w = new Float32Array(a.count), v = new V(), ss = THREE.MathUtils.smoothstep;
+    for (let i = 0; i < a.count; i++) { v.fromBufferAttribute(a, i).applyMatrix4(p.bind); w[i] = ss(v.y, dau.y - 0.07, dau.y) * ss(v.z, dau.z - 0.03, dau.z + 0.04); }
+    p.geo.setAttribute("matMen", new THREE.BufferAttribute(w, 1));
+  };
+  const coBong = (goc_, bong) => {
+    const m = goc_.clone(); m.name = goc_.name;
+    m.onBeforeCompile = (s) => {
+      s.uniforms.bongMen = bong;
+      s.vertexShader = "attribute float matMen; varying float vMen;\n" + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvMen = matMen;");
+      s.fragmentShader = "uniform float bongMen; varying float vMen;\n" + s.fragmentShader.replace("#include <opaque_fragment>", "outgoingLight *= 1.0 - bongMen * vMen;\n#include <opaque_fragment>");
+    };
+    return m;
+  };
+
   // Mô hình: tách theo tên món, giữ tư thế nghỉ của từng xương
   const taiMau = async (ai) => {
     const [than, doo] = await Promise.all([loader.loadAsync(`${goc}mo-hinh/${ai}-nguoi.glb`), loader.loadAsync(`${goc}mo-hinh/${ai}-do.glb`)]);
@@ -58,6 +74,7 @@ export async function taiKho({ THREE, GLTFLoader, MeshoptDecoder, goc = "./", ng
     });
     gom(than.scene, true); gom(doo.scene, false);
     for (const m of manh) {
+      if (m.cuaNguoi || m.ten === "tenugui") danhDauMat(m, xuong.head.h.clone().divideScalar(CO[ai] ?? 1));
       if (m.ten === "than_nguoi") m.che = vungThan(m, xuong, CO[ai] ?? 1);
       if (m.cuaNguoi && m.mat.name.startsWith("Hair")) { Object.assign(m.mat, { transparent: false, alphaTest: 0.3, alphaToCoverage: true, depthWrite: true, roughness: 0.62, envMapIntensity: 0.35 }); m.mat.color.setRGB(0.05, 0.045, 0.045); }
       if (["Eyebrow", "Eyelash"].includes(m.mat.name)) Object.assign(m.mat, { transparent: true, alphaTest: 0.02, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 });
@@ -114,8 +131,9 @@ export async function taiKho({ THREE, GLTFLoader, MeshoptDecoder, goc = "./", ng
       this.m = mau[ai]; this.ai = ai;
       this.xuong = {}; this.R = {}; this.T = {}; this.co = {};
       for (const n of this.m.thuTu) { const b = new THREE.Bone(); b.name = n; b.scale.setScalar(CO[ai] ?? 1); this.group.add(b); this.xuong[n] = b; this.R[n] = new Q(); this.T[n] = this.m.xuong[n].h.clone(); }
+      this.bong = { value: 0 }; this.tenu = new Map();
       this.luoi = this.m.manh.map((p) => {
-        const mat = p.cuaNguoi ? p.mat : chatLieu(vat.o_chat_lieu[p.mat.name]);
+        const mat = p.cuaNguoi ? coBong(p.mat, this.bong) : chatLieu(vat.o_chat_lieu[p.mat.name]);
         const geo = p.che ? p.geo.clone() : p.geo;
         const o = new THREE.SkinnedMesh(geo, mat); o.bind(new THREE.Skeleton(p.xuong.map((n) => this.xuong[n]), p.nghich), p.bind);
         o.castShadow = !["mat", "mi", "rang", "long_may"].includes(p.ten); o.receiveShadow = true; o.frustumCulled = false; o.userData = p; this.group.add(o);
@@ -167,8 +185,9 @@ export async function taiKho({ THREE, GLTFLoader, MeshoptDecoder, goc = "./", ng
         if (o.userData.cuaNguoi) { if (t === "toc") o.visible = !co("tenugui") && !co("men"); continue; }
         const l = t.startsWith("kote") ? "kote" : t === "vat_ao" ? "keikogi" : t;
         o.visible = co(l) && (t !== "vat_ao" || !co("hakama")) && (t !== "zekken" || co("tare"));
-        if (o.visible) { const n = o.userData.mat.name; o.material = chatLieu(mon[d[l]].thay_chat_lieu[n] ?? vat.o_chat_lieu[n]); }
+        if (o.visible) { const n = o.userData.mat.name; o.material = chatLieu(mon[d[l]].thay_chat_lieu[n] ?? vat.o_chat_lieu[n]); if (t === "tenugui") { const g = o.material; if (!this.tenu.has(g)) this.tenu.set(g, coBong(g, this.bong)); o.material = this.tenu.get(g); } }
       }
+      this.bong.value = co("men") ? 0.62 : 0;
       const than = this.luoi.find((o) => o.userData.che), g = than.userData.che, giau = [false, co("keikogi"), co("hakama"), co("kote")];
       than.geometry.setIndex([].concat(...g.filter((_, i) => !giau[i])));
     }
