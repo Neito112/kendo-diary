@@ -96,15 +96,17 @@ if (process.env.CLIP) {
     await finish();
   }
   if (process.env.CLIP === "ro") { // tìm ảnh nào không được trả lại khi đổi sân
-    await page.evaluate(() => { window.kendo.courts.only = null; });
-    for (let i = 0; i < 2; i++) console.log(JSON.stringify(await page.evaluate(async (c) => {
-      const k = window.kendo, C = k.courts, seen = new Map(), out = []; k.advance(0, true);
-      const mem = () => C.renderer.info.memory.textures; const a = mem();
-      C.scene.traverse((o) => { const m = o.material; if (m) for (const p in m) if (m[p]?.isTexture && !seen.has(m[p])) { const t = m[p]; seen.set(t, `${m.name}.${p}`); t.addEventListener("dispose", () => seen.delete(t)); } });
-      await C.use("dojo"); k.advance(0, true); const b = mem(); for (const [t, n] of seen) out.push(`${n} v${t.version} ch${t.channel}`);
-      await C.use("san1"); k.advance(0, true); const d = mem(); await C.use("dojo"); k.advance(0, true); const e = mem(); await C.use(c); k.advance(0, true);
-      return { a, b, d, e, f: mem(), con_lai: out };
-    }, CANH)));
+    await page.evaluate(() => {
+      const k = window.kendo, G = WebGL2RenderingContext.prototype, live = (window.live = new Map()); let bound = null, id = 0; k.courts.only = null;
+      const wrap = (n, f) => { const old = G[n]; G[n] = function (...a) { const r = old.apply(this, a); f(r, a); return r; }; };
+      wrap("createTexture", (t) => live.set(t, { id: ++id, at: new Error().stack.split("\n").slice(3, 9).map((l) => l.trim().replace(/\(?http.*?choi\//, "(")).join(" < ") }));
+      wrap("deleteTexture", (r, [t]) => live.delete(t)); wrap("bindTexture", (r, [, t]) => { bound = t; });
+      wrap("texStorage2D", (r, [, lv, f, w, h]) => { if (live.has(bound)) live.get(bound).size = `${w}x${h} ${f} ${lv}`; });
+      wrap("texImage2D", (r, a) => { if (live.has(bound) && a.length > 6) live.get(bound).size = `${a[3]}x${a[4]} ${a[2]}`; });
+    });
+    for (let i = 0; i < 3; i++) await page.evaluate(async (c) => { const k = window.kendo; for (const x of ["san1", "dojo", c]) { await k.courts.use(x); k.advance(0, true); } window.mark = Math.max(...[...window.live.values()].map((v) => v.id)); }, CANH);
+    await page.evaluate(async () => { await window.kendo.courts.use("dojo"); window.kendo.advance(0, true); });
+    console.log((await page.evaluate(() => [...window.live.values()].filter((v) => v.id < window.mark).map((v) => `con_lai ${v.id} ${v.size} ${v.at}`).join("\n"))));
     await finish();
   }
   if (process.env.CLIP === "soi") { // mấy ảnh cỡ thật của một sân ở kiểu Anime: đang đấu, lúc trúng, nhìn ngang

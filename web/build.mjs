@@ -26,7 +26,7 @@ execFileSync(process.env.CLANG ?? "clang++", [
 
 await build({
   entryPoints: [join(here, "src/main.js")],
-  bundle: true, minify: true, format: "esm", target: "es2022",
+  bundle: true, minify: false, format: "esm", target: "es2022",
   outfile: join(out, "game.js"), legalComments: "eof", logLevel: "info",
 });
 // Chữ: EB Garamond và Shippori Mincho, giấy phép OFL, bản chép ở docs/giay-phep.
