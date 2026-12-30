@@ -448,6 +448,7 @@ function advance(dt, draw) {
   figs.forEach((f, i) => f.update(pose, i, s.f[i].act === ACT.Strike && s.f[i].actT > s.f[i].contact * 0.62, opt.first && i === me && running && !after.reel.on && !after.review.on));
   camera.position.fromArray(s.cam); courts.hold(camera.position);
   camera.fov = s.fov * (camera.aspect < 1.2 ? 1.25 : 1);
+  camera.near = opt.first && running && !after.reel.on && !after.review.on ? 0.32 : 0.05;
   camera.updateProjectionMatrix();
   camera.lookAt(...s.look);
   courts.follow(s.f[0], s.f[1]);
