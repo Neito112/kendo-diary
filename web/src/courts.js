@@ -17,7 +17,7 @@ export const COURTS = [
   { id: "san7", name: "Rừng trúc", group: "ngoai", floor: "sàn gỗ", ranked: true, ready: true, roam: 7.6 },
   { id: "san8", name: "Sân đình làng Việt", group: "ngoai", floor: "gạch đỏ", ranked: false, ready: true, roam: 7.6 },
   { id: "san9", name: "Sân tuyết đêm đuốc", group: "ngoai", floor: "tuyết nện", ranked: false, ready: true, roam: 7.2,
-    anime: { lit: [0.86, 0.95, 1.16], shade: [0.50, 0.58, 0.94], haze: [0.16, 0.23, 0.44, 0.014], sky: [0.13, 0.20, 0.42], fire: [0.55, 0.85, 1.55], figLit: [0.94, 0.96, 1.02], figShade: [0.46, 0.50, 0.84] } },
+    anime: { lit: [0.62, 0.70, 0.93], shade: [0.34, 0.42, 0.78], haze: [0.16, 0.23, 0.44, 0.014], sky: [0.13, 0.20, 0.42], fire: [0.60, 0.85, 1.75], figLit: [0.94, 0.96, 1.02], figShade: [0.46, 0.50, 0.84] } },
 ];
 // Các phòng ngoài trận, cùng cách nạp: courts.use("sanh").
 export const ROOMS = [
