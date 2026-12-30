@@ -299,10 +299,11 @@ KD_EXPORT(kd_reel_close)() -> void {
     for (int k = 0; k < kJointCount; ++k) gPrev[f][k] = gNow[f][k];
   UpdateCamera(gCam, gMatch, 0, Match::kDt);
 }
-KD_EXPORT(kd_camera)(float side, float zoom, int first) -> void {
+KD_EXPORT(kd_camera)(float side, float zoom, int first, float fovFirst) -> void {
   gCam.sideGoal = side;
   gCam.zoom = zoom;
   gCam.first = first != 0;
+  gCam.fovFirst = fovFirst;
 }
 KD_EXPORT(kd_tune_count)() -> int {
   int n = 0;

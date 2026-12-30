@@ -1223,10 +1223,26 @@ void UpdateCamera(Camera& cam, const Match& m, int viewer, float dt) {
   if (cam.first) {
     V3 j[kJointCount];
     SolveSkeleton(me, j);
-    pos = j[jHead] + Forward(me.yaw) * 0.10f + V3{0.0f, 0.02f, 0.0f};
-    look = me.pos + Forward(me.yaw) * MaxF(1.2f, gap) + V3{0.0f, 1.32f, 0.0f};
-    cam.fov = 75.0f;
+    const bool fresh = !cam.started || !cam.firstOn || (m.phase == Phase::Ready && m.phaseT < 2.5f * Match::kDt);
+    if (fresh) {
+      cam.yawFirst = me.yaw;
+    } else {
+      const float d = WrapAngle(me.yaw - cam.yawFirst);
+      const float step = ClampF(d * (dt / (0.10f + dt)), -200.0f * kDeg * dt, 200.0f * kDeg * dt);
+      cam.yawFirst = WrapAngle(cam.yawFirst + step);
+    }
+    V3 eye = j[jHead] + Forward(cam.yawFirst) * 0.02f - Right(cam.yawFirst) * 0.05f;
+    eye.y = 1.64f + (j[jHead].y - 1.64f) * 0.20f;
+    if (fresh) cam.eyeFirst = eye;
+    else cam.eyeFirst = LerpV(cam.eyeFirst, eye, dt / (0.05f + dt));
+    pos = cam.eyeFirst;
+    const float pitchGoal = Atan2(1.22f - pos.y, MaxF(1.2f, gap));
+    cam.pitchFirst = fresh ? pitchGoal : cam.pitchFirst + (pitchGoal - cam.pitchFirst) * (dt / (0.16f + dt));
+    look = pos + Forward(cam.yawFirst) * Cos(cam.pitchFirst) + V3{0.0f, Sin(cam.pitchFirst), 0.0f};
+    cam.fov = ClampF(cam.fovFirst, 65.0f, 90.0f);
+    cam.firstOn = true;
   } else {
+    cam.firstOn = false;
     const float z = ClampF(cam.zoom, 0.90f, 1.45f) * (1.0f + 0.10f * ClampF(gap - 2.2f, 0.0f, 3.0f));
     const float near = ClampF((2.10f - gap) / 0.60f, 0.0f, 1.0f);
     pos = me.pos - fw * (Lerp(1.50f, 1.45f, near) * z) + rg * (Lerp(1.85f, 1.75f, near) * z * cam.side) +

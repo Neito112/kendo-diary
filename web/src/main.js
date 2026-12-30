@@ -62,7 +62,7 @@ addEventListener("resize", () => { resize(); if (manual) advance(0, true); });
 const MODES = {
   dau: { id: 0, name: "Đấu với máy" }, do: { id: 1, name: "Tập đỡ" }, danh: { id: 2, name: "Tập đánh" }, xem: { id: 3, name: "Xem hai máy đấu" }, dongtac: { id: 2, name: "Xem từng động tác" },
 };
-const opt = Object.assign({ rank: 3, rank2: 6, side: -1, cam: 2, zoom: 1, first: false, hint: true, minutes: 3, nitou: false, keys: true, court: "san1", fps: false, look: "that" }, store.get("opt", {}));
+const opt = Object.assign({ rank: 3, rank2: 6, side: -1, cam: 2, zoom: 1, first: false, fovFirst: 75, hint: true, minutes: 3, nitou: false, keys: true, court: "san1", fps: false, look: "that" }, store.get("opt", {}));
 if (opt.cam !== 2) { opt.side = -1; opt.cam = 2; } // người chơi cũ: đổi sang góc trái mới đúng một lần
 const saveOpt = () => store.set("opt", opt);
 saveOpt();
@@ -120,7 +120,12 @@ $("#tune-reset").onclick = () => { for (const t of defaults) setTune(t, DEFAULTS
 
 // ---------- Trạng thái chạy
 let mode = "dau", running = false, paused = true, freeze = 0;
-const applyCam = () => core.camera(opt.side, opt.zoom, opt.first ? 1 : 0);
+const applyCam = () => core.camera(opt.side, opt.zoom, opt.first ? 1 : 0, opt.fovFirst);
+const syncGoc = () => { for (const e of document.querySelectorAll("select.goc")) e.value = opt.first ? "mat" : "vai"; const r = document.querySelector("input.goc-mo"); if (r) r.value = opt.fovFirst; };
+const setFirst = (v) => { opt.first = v; saveOpt(); syncGoc(); applyCam(); };
+for (const e of document.querySelectorAll("select.goc")) e.onchange = () => setFirst(e.value === "mat");
+for (const e of document.querySelectorAll("input.goc-mo")) e.oninput = () => { opt.fovFirst = Math.min(90, Math.max(65, +e.value)); saveOpt(); applyCam(); };
+syncGoc();
 
 function start(m) {
   look.burst = 0;
@@ -215,7 +220,7 @@ addEventListener("keydown", (e) => {
   if (KEY[e.code]) { e.preventDefault(); if (!e.repeat) core.key(KEY[e.code], 1); return; }
   if (e.repeat) return;
   if (e.code === "KeyC") { opt.side = -opt.side; saveOpt(); applyCam(); }
-  if (e.code === "KeyV") { opt.first = !opt.first; saveOpt(); applyCam(); }
+  if (e.code === "KeyV") setFirst(!opt.first);
   if (e.code === "KeyH") { opt.hint = !opt.hint; $("#hint").checked = opt.hint; saveOpt(); }
   if (e.code === "KeyP") pause();
 });
@@ -231,7 +236,7 @@ canvas.addEventListener("mousedown", (e) => {
 });
 addEventListener("mouseup", (e) => { if (e.button === 0) core.key(KEY.Lmb, 0); if (e.button === 2) core.key(KEY.Rmb, 0); });
 addEventListener("mousemove", (e) => { if (playing() && !watching()) core.mouse(e.movementX / innerHeight, -e.movementY / innerHeight); });
-canvas.addEventListener("wheel", (e) => { e.preventDefault(); opt.zoom = Math.min(1.45, Math.max(0.9, opt.zoom + Math.sign(e.deltaY) * 0.05)); saveOpt(); applyCam(); }, { passive: false });
+canvas.addEventListener("wheel", (e) => { e.preventDefault(); if (opt.first) return; opt.zoom = Math.min(1.45, Math.max(0.9, opt.zoom + Math.sign(e.deltaY) * 0.05)); saveOpt(); applyCam(); }, { passive: false });
 
 // Chữ trên phím vẽ bằng EB Garamond, nên chờ chữ tải xong rồi mới dựng phím.
 await Promise.race([document.fonts.load('400 40px "EB Garamond"', "WASDQE").catch(() => {}), new Promise((ok) => setTimeout(ok, 3000))]);
@@ -452,11 +457,11 @@ function advance(dt, draw) {
   if (!running && core.state().phase === PHASE.Over) core.start(3, opt.rank, opt.rank2, (Math.random() * 1e9) | 0, 0);
   if (running && !paused) after.step(dt);
   const s = core.state(), pose = core.pose();
-  figs.forEach((f, i) => f.update(pose, i, s.f[i].act === ACT.Strike && s.f[i].actT > s.f[i].contact * 0.62, opt.first && i === me && running && !after.reel.on && !after.review.on));
   camera.position.fromArray(s.cam); courts.hold(camera.position);
   camera.fov = s.fov * (camera.aspect < 1.2 ? 1.25 : 1);
   camera.updateProjectionMatrix();
   camera.lookAt(...s.look);
+  figs.forEach((f, i) => f.update(pose, i, s.f[i].act === ACT.Strike && s.f[i].actT > s.f[i].contact * 0.62, opt.first && i === me && running && !after.reel.on && !after.review.on, camera.position));
   courts.follow(s.f[0], s.f[1]);
   const show = running && mode === "dongtac";
   if (running && !show && !after.reel.on && !after.review.on) drawHud(s, dt);
@@ -468,7 +473,7 @@ function advance(dt, draw) {
 }
 // Nền của màn hình chính là một trận hai máy đấu thật.
 core.start(3, 7, 8, 11, 0);
-core.camera(opt.side, 1.15, 0);
+core.camera(opt.side, 1.15, 0, opt.fovFirst);
 resize(); courts.tune(quality.level.shadow, quality.level.every);
 look.tune(quality.level);
 await setLook(LOOKS.some((q) => q.id === params.get("kieu")) ? params.get("kieu") : opt.look);

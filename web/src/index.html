@@ -225,6 +225,8 @@ body.play.reel #reel{opacity:1}
   <div class="opts">
     <label>Sân đấu <select id="court"></select></label>
     <label>Kiểu hình <select class="look"></select></label>
+    <label>Góc nhìn <select class="goc"><option value="vai">Sau vai</option><option value="mat">Thứ nhất</option></select></label>
+    <label>Góc mở khi nhìn thứ nhất <input type="range" class="goc-mo" min="65" max="90" step="1"></label>
     <label>Chất lượng hình <select class="quality"></select> <span class="quality-now"></span></label>
     <label>Hạng của máy <select id="rank"></select></label>
     <label>Máy bên đỏ khi xem <select id="rank2"></select></label>
@@ -252,7 +254,7 @@ body.play.reel #reel{opacity:1}
 </main></div>
 
 <div id="fps" hidden></div>
-<div class="panel" id="pause" hidden><div><h2 id="pause-title"></h2><button class="plain" id="resume">Chơi tiếp</button><button class="plain" id="again">Làm lại từ đầu</button><label class="row">Kiểu hình <select class="look"></select></label><label class="row">Chất lượng hình <select class="quality"></select></label><p class="quality-now"></p><button class="plain" id="quit">Về màn hình chính</button></div></div>
+<div class="panel" id="pause" hidden><div><h2 id="pause-title"></h2><button class="plain" id="resume">Chơi tiếp</button><button class="plain" id="again">Làm lại từ đầu</button><label class="row">Kiểu hình <select class="look"></select></label><label class="row">Góc nhìn <select class="goc"><option value="vai">Sau vai</option><option value="mat">Thứ nhất</option></select></label><label class="row">Chất lượng hình <select class="quality"></select></label><p class="quality-now"></p><button class="plain" id="quit">Về màn hình chính</button></div></div>
 <div id="review" hidden>
   <header><h2><span id="rv-title"></span> <em>勝負あり</em></h2><p id="rv-sub"></p></header>
   <section id="rv-side"><p id="rv-head">Các đòn đã trúng</p><p id="rv-none">Trận này không có đòn nào trúng để xem lại.</p><div id="rv-list"></div></section>

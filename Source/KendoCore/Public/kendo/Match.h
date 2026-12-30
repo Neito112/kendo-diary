@@ -100,6 +100,10 @@ struct Camera {
   float zoom = 1.0f;
   bool first = false;
   bool started = false;
+  float fovFirst = 75.0f;  // góc mở góc nhìn thứ nhất, chỉnh 65 tới 90
+  float yawFirst = 0.0f, pitchFirst = 0.0f;
+  V3 eyeFirst;
+  bool firstOn = false;
 };
 KENDOCORE_API void UpdateCamera(Camera& cam, const Match& m, int viewer, float dt);
 
