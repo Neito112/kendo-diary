@@ -119,6 +119,11 @@ jobs:
         if: always()
         shell: bash
         timeout-minutes: 15
+      - run: npm run e2e 2>&1 | tail -20 | tee anh/cham/e2e.txt
+        working-directory: web
+        if: ${{ !cancelled() && (endsWith(github.ref_name, '/tran') || endsWith(github.ref_name, 'cham-tran')) }}
+        shell: bash
+        timeout-minutes: 15
       - run: npm run cham:man | tee anh/cham/man.txt
         working-directory: web
         if: ${{ !cancelled() && !endsWith(github.ref_name, '/tran') && !endsWith(github.ref_name, 'cham-tran') }}

@@ -102,6 +102,11 @@ await check("góc nhìn thứ nhất: chọn ở menu, ở lúc tạm dừng, ho
   await page.select("#menu select.goc", "mat"); await start("danh"); await go(0.3);
   let p = await place(); must(Math.hypot(p.side, p.back) < 0.35 && p.high > 1.5 && p.high < 1.8, `mắt phải ở đầu người chơi, đang cách ${Math.hypot(p.side, p.back).toFixed(2)} m, cao ${p.high.toFixed(2)}`); must(Math.abs(p.fov - 75) < 0.5, `góc mở mặc định 75, đang ${p.fov}`);
   await pic("7-thu-nhat"); await page.mouse.down(); await go(0.3); await page.keyboard.down("KeyW"); await drag(-46, -46); await go(0.45); await pic("8-thu-nhat-kote"); await page.mouse.up(); await page.keyboard.up("KeyW");
+  for (const l of ["that", "anime"]) { // lúc giơ kiếm hai tay đi sát mắt: không được choán màn hình
+    await start("danh"); await page.evaluate((x) => window.kendo.setLook(x), l); await page.mouse.down(); await go(0.3); await page.keyboard.down("KeyW"); await drag(0, -62);
+    for (let i = 0; i < 6; i++) { await go(0.08); await pic(`7b-gio-${l}-${i}`); } await page.mouse.up(); await page.keyboard.up("KeyW");
+  }
+  await page.evaluate(() => window.kendo.setLook("that")); await start("danh"); await go(0.3);
   await page.keyboard.press("KeyV"); await go(0.8); p = await place(); must(p.side < -1.4, "V phải trả về sau vai"); must(await page.$eval("#pause select.goc", (e) => e.value) === "vai", "ô chọn phải đổi theo phím V");
 });
 await check("góc mở của góc nhìn thứ nhất chỉnh được từ 65 tới 90", async () => {
