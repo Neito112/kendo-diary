@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { ACT, EV, FLAG, KEY, MOVE, PHASE, RESULT, loadCore } from "./core.js";
-import { buildDojo } from "./dojo.js";
+import { COURTS, PLAIN, Courts } from "./courts.js";
 import { Figure } from "./figure.js";
 import { InputView, buildInputs } from "./inputs.js";
 import { sound, wake } from "./audio.js";
@@ -22,13 +22,16 @@ const core = await loadCore(bytes);
 // ---------- Hình
 const canvas = $("#view");
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.02;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(65, 1, 0.05, 60);
-const { sun } = buildDojo(scene, renderer);
+const camera = new THREE.PerspectiveCamera(65, 1, 0.05, 200);
+const courts = new Courts({ scene, renderer, camera, screen: {
+  show(name) { $("#loading").hidden = false; $("#loading-court").textContent = name; $("#loading-text").textContent = "Đang mở sân"; this.progress(0); },
+  progress(k) { $("#loading-bar i").style.transform = `scaleX(${Math.min(1, k).toFixed(3)})`; },
+  hide() { $("#loading").hidden = true; },
+  fail(name) { $("#court-note").textContent = `Không tải được sân ${name}, đang dùng ${PLAIN.name.toLowerCase()}.`; $("#court").value = PLAIN.id; },
+} });
 const figs = [new Figure(scene, { clay: 0xb9b6b0, ribbon: 0xb3231d }), new Figure(scene, { clay: 0x6d7076, ribbon: 0xf1ede4 })];
 
 function resize() {
@@ -44,7 +47,7 @@ resize();
 const MODES = {
   dau: { id: 0, name: "Đấu với máy" }, do: { id: 1, name: "Tập đỡ" }, danh: { id: 2, name: "Tập đánh" }, xem: { id: 3, name: "Xem hai máy đấu" }, dongtac: { id: 2, name: "Xem từng động tác" },
 };
-const opt = Object.assign({ rank: 3, rank2: 6, side: 1, zoom: 1, first: false, hint: true, minutes: 3, nitou: false, keys: true }, store.get("opt", {}));
+const opt = Object.assign({ rank: 3, rank2: 6, side: 1, zoom: 1, first: false, hint: true, minutes: 3, nitou: false, keys: true, court: "san1" }, store.get("opt", {}));
 const saveOpt = () => store.set("opt", opt);
 const defaults = core.tuning();
 const DEFAULTS = Object.fromEntries(defaults.map((t) => [t.key, t.value]));
@@ -59,6 +62,10 @@ rankSel.value = opt.rank; rank2Sel.value = opt.rank2; $("#minutes").value = opt.
 rankSel.onchange = () => { opt.rank = +rankSel.value; saveOpt(); };
 rank2Sel.onchange = () => { opt.rank2 = +rank2Sel.value; saveOpt(); };
 $("#minutes").onchange = (e) => { opt.minutes = +e.target.value; saveOpt(); };
+const courtSel = $("#court");
+courtSel.append(...[...COURTS.filter((c) => c.ready), PLAIN].map((c) => new Option(c.name, c.id)));
+courtSel.value = opt.court;
+courtSel.onchange = () => { opt.court = courtSel.value; saveOpt(); $("#court-note").textContent = ""; courts.use(opt.court); };
 $("#nitou").onchange = (e) => { opt.nitou = e.target.checked; saveOpt(); };
 $("#show-keys").onchange = (e) => { opt.keys = e.target.checked; saveOpt(); };
 $("#hint").onchange = (e) => { opt.hint = e.target.checked; saveOpt(); };
@@ -100,7 +107,7 @@ function start(m) {
 }
 // ---------- Xem từng động tác: chậm một lượt, nhanh một lượt, nhìn ngang và nhìn từ trước cùng lúc
 const moves = {
-  items: core.demos(), i: 0, slow: true, length: 1, side: new THREE.PerspectiveCamera(30, 1, 0.05, 60), front: new THREE.PerspectiveCamera(30, 1, 0.05, 60), mid: new THREE.Vector3(), at: new THREE.Vector3(),
+  items: core.demos(), i: 0, slow: true, length: 1, side: new THREE.PerspectiveCamera(30, 1, 0.05, 200), front: new THREE.PerspectiveCamera(30, 1, 0.05, 200), mid: new THREE.Vector3(), at: new THREE.Vector3(),
   open() {
     running = true; paused = false; hud.reset();
     $("#menu").hidden = true; $("#pause").hidden = true;
@@ -393,6 +400,7 @@ function frame(t) {
   advance(dt, true);
 }
 function advance(dt, draw) {
+  if (courts.loading) return; // đang mở sân thì mọi thứ đứng yên
   if (!paused || !running) {
     if (after.reel.on) after.reel.step(dt); else if (after.review.on) { /* màn xem lại tự cầm thời gian */ } else if (freeze > 0) freeze -= dt; else core.step(dt * (running && mode === "dongtac" ? moves.speed() : params.has("cham") ? +params.get("cham") : 1));
   }
@@ -401,12 +409,11 @@ function advance(dt, draw) {
   if (running && !paused) after.step(dt);
   const s = core.state(), pose = core.pose();
   figs.forEach((f, i) => f.update(pose, i, s.f[i].act === ACT.Strike && s.f[i].actT > s.f[i].contact * 0.62, opt.first && i === me && running && !after.reel.on && !after.review.on));
-  camera.position.fromArray(s.cam);
+  camera.position.fromArray(s.cam); courts.hold(camera.position);
   camera.fov = s.fov * (camera.aspect < 1.2 ? 1.25 : 1);
   camera.updateProjectionMatrix();
   camera.lookAt(...s.look);
-  sun.target.position.set((s.f[0].x + s.f[1].x) / 2, 0, (s.f[0].z + s.f[1].z) / 2);
-  sun.position.copy(sun.target.position).add(new THREE.Vector3(-6.5, 7.5, 3.5));
+  courts.follow(s.f[0], s.f[1]);
   const show = running && mode === "dongtac";
   if (running && !show && !after.reel.on && !after.review.on) drawHud(s, dt);
   document.body.classList.toggle("show", show);
@@ -418,8 +425,8 @@ function advance(dt, draw) {
 // Nền của màn hình chính là một trận hai máy đấu thật.
 core.start(3, 7, 8, 11, 0);
 core.camera(1, 1.15, 0);
+await courts.use(params.get("canh") ?? opt.court); // ?canh=san2 mở thẳng một sân, không đụng tới sân đã chọn
 if (manual) advance(0.02, true); else requestAnimationFrame(frame);
-$("#loading").remove();
 $("#menu").hidden = false;
 if (params.has("che-do") && MODES[params.get("che-do")]) start(params.get("che-do"));
-window.kendo = { core, start, advance, moves, after, celebration, fps: () => Math.round(fps) };
+window.kendo = { core, courts, start, advance, moves, after, celebration, fps: () => Math.round(fps) };

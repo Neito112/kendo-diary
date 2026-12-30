@@ -20,10 +20,11 @@ function dungAnhSangNuong(mat, lmax) {
   mat.customProgramCacheKey = () => "sang-nuong";
 }
 
-export async function napCanh(scene, renderer, goc, ten, { bong = 2048 } = {}) {
+export async function napCanh(scene, renderer, goc, ten, { bong = 2048, tai } = {}) {
+  // tai(k): phần đã tải của tệp hình, từ 0 tới 1. Máy chủ không báo cỡ tệp thì ước theo 8 MB.
   const [info, gltf, hdr] = await Promise.all([
     fetch(`${goc}/${ten}.json`).then((r) => { if (!r.ok) throw new Error(`Không tải được cảnh ${ten}`); return r.json(); }),
-    new GLTFLoader().loadAsync(`${goc}/${ten}.glb`),
+    new GLTFLoader().loadAsync(`${goc}/${ten}.glb`, (e) => tai?.(e.lengthComputable ? e.loaded / e.total : 1 - Math.exp(-e.loaded / 8e6))),
     new HDRLoader().loadAsync(`${goc}/${ten}.hdr`),
   ]);
   const root = gltf.scene, cu = { env: scene.environment, k: scene.environmentIntensity, nen: scene.background, fog: scene.fog, phoi: renderer.toneMappingExposure, tm: renderer.toneMapping };
@@ -48,7 +49,7 @@ export async function napCanh(scene, renderer, goc, ten, { bong = 2048 } = {}) {
 
   const pm = new THREE.PMREMGenerator(renderer);
   hdr.mapping = THREE.EquirectangularReflectionMapping;
-  const env = pm.fromEquirectangular(hdr).texture;
+  const phanChieu = pm.fromEquirectangular(hdr), env = phanChieu.texture;
   hdr.dispose(); pm.dispose();
   scene.environment = env; scene.environmentIntensity = 1;
   scene.background = new THREE.Color(...(info.nen ?? info.suong?.mau ?? [0.02, 0.016, 0.012]));
@@ -72,7 +73,7 @@ export async function napCanh(scene, renderer, goc, ten, { bong = 2048 } = {}) {
       scene.remove(root); if (sun) { scene.remove(sun, sun.target); sun.dispose(); }
       const anh = new Set();
       root.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); for (const k of ["map", "normalMap", "roughnessMap"]) if (o.material[k]) anh.add(o.material[k]); o.material.dispose(); } });
-      anh.forEach((t) => t.dispose()); env.dispose();
+      anh.forEach((t) => t.dispose()); phanChieu.dispose(); // bỏ cả khung vẽ, bỏ mỗi ảnh thì card vẫn giữ
       scene.environment = cu.env; scene.environmentIntensity = cu.k; scene.background = cu.nen; scene.fog = cu.fog; renderer.toneMappingExposure = cu.phoi; renderer.toneMapping = cu.tm;
     },
   };
