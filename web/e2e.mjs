@@ -95,6 +95,18 @@ if (process.env.CLIP) {
     errors.splice(0, errors.length, ...errors.filter((e) => !/ERR_FAILED/.test(e)));
     await finish();
   }
+  if (process.env.CLIP === "ro") { // tìm ảnh nào không được trả lại khi đổi sân
+    await page.evaluate(() => { window.kendo.courts.only = null; });
+    for (let i = 0; i < 2; i++) console.log(JSON.stringify(await page.evaluate(async (c) => {
+      const k = window.kendo, C = k.courts, seen = new Map(), out = []; k.advance(0, true);
+      const mem = () => C.renderer.info.memory.textures; const a = mem();
+      C.scene.traverse((o) => { const m = o.material; if (m) for (const p in m) if (m[p]?.isTexture && !seen.has(m[p])) { const t = m[p]; seen.set(t, `${m.name}.${p}`); t.addEventListener("dispose", () => seen.delete(t)); } });
+      await C.use("dojo"); k.advance(0, true); const b = mem(); for (const [t, n] of seen) out.push(`${n} v${t.version} ch${t.channel}`);
+      await C.use("san1"); k.advance(0, true); const d = mem(); await C.use("dojo"); k.advance(0, true); const e = mem(); await C.use(c); k.advance(0, true);
+      return { a, b, d, e, f: mem(), con_lai: out };
+    }, CANH)));
+    await finish();
+  }
   if (process.env.CLIP === "soi") { // mấy ảnh cỡ thật của một sân ở kiểu Anime: đang đấu, lúc trúng, nhìn ngang
     await page.select("#rank", "8"); await page.select("#rank2", "9"); await begin("xem"); await go(7);
     await page.evaluate(() => window.kendo.setLook("that")); await shot(`soi-${CANH}-that`);
