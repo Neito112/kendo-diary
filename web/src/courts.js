@@ -4,10 +4,12 @@ import { napCanh } from "../canh/nap-canh.js";
 import { buildDojo } from "./dojo.js";
 import { SunShadow } from "./quality.js";
 
+// anime: màu riêng cho kiểu Anime, xem PALETTE trong anime.js.
 // ready: đã có tệp trong /canh. ranked: sàn gỗ, được dùng cho đấu hạng. roam: máy quay không ra quá số mét này tính từ tâm sân.
 export const COURTS = [
   { id: "san1", name: "Võ đường gỗ cổ", group: "trong", floor: "sàn gỗ", ranked: true, ready: true, roam: 7.6 },
-  { id: "san3", name: "Võ đường làng mùa đông", group: "trong", floor: "sàn gỗ", ranked: true, ready: true, roam: 6.4 },
+  { id: "san3", name: "Võ đường làng mùa đông", group: "trong", floor: "sàn gỗ", ranked: true, ready: true, roam: 6.4,
+    anime: { lit: [1.0, 1.02, 1.12], shade: [0.74, 0.79, 1.08], shine: [0.62, 0.76, 1.0, 0.45], sky: [0.42, 0.56, 0.86], figLit: [0.96, 0.98, 1.03], figShade: [0.52, 0.55, 0.86] } },
   { id: "san4", name: "Nhà thể chất trường học", group: "trong", floor: "sàn gỗ", ranked: true, ready: true, roam: 7.6 },
   { id: "san5", name: "Đại hội", group: "trong", floor: "sàn gỗ", ranked: true, ready: true, roam: 7.6 },
   { id: "san2", name: "Sàn gỗ giữa rừng tuyết tùng", group: "ngoai", floor: "sàn gỗ", ranked: true, ready: true, roam: 6.9 }, // tre và dây thiêng ở 7,17 m

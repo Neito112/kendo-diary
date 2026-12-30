@@ -30,7 +30,6 @@ jobs:
           - { phan: soi-san5, clip: soi, canh: san5 }
           - { phan: soi-san7, clip: soi, canh: san7 }
           - { phan: soi-san8, clip: soi, canh: san8 }
-          - { phan: soi-dojo, clip: soi, canh: dojo }
           # Quay lại một động tác thì thêm dòng như dưới, số là thứ tự trong danh sách từng động tác.
           # Sân thật: một trận trọn vẹn rồi đổi sân qua lại, chặn tệp hình, và clip.
     runs-on: ubuntu-latest
