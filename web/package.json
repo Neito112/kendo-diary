@@ -8,6 +8,7 @@
     "e2e": "node e2e.mjs",
     "cham:donvi": "node kiem/don-vi.mjs",
     "cham:man": "node kiem/man.mjs",
+    "cham:tran": "node kiem/tran.mjs",
     "dot1:donvi": "node kiem/don-vi.mjs",
     "dot1:man": "node kiem/man.mjs"
   },
