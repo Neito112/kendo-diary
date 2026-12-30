@@ -235,7 +235,7 @@ export class Figure {
     if (this.anime) {
       const [l, r, body] = this.under;
       [l, r].forEach((m, i) => { const f = this.feet[i].position; m.position.set(f.x + v[J.Fwd].x * 0.07, 0.006, f.z + v[J.Fwd].z * 0.07); m.scale.setScalar(Math.max(0.02, 0.17 - Math.max(0, f.y - 0.03) * 0.5)); });
-      body.position.set((l.position.x + r.position.x) / 2, 0.005, (l.position.z + r.position.z) / 2); body.scale.setScalar(0.34);
+      body.position.set((l.position.x + r.position.x) / 2, 0.005, (l.position.z + r.position.z) / 2); body.scale.setScalar(0.27);
     }
     // Kiếm: y dọc thân, -z là phía lưỡi
     this.sword.position.copy(v[J.Butt]);
@@ -250,7 +250,7 @@ export class Figure {
       if (this.anime) this.thin.lerpVectors(h[0], h[1], 0.62 * (1 - i / (this.trailN - 1))); // lưỡi liềm, nhọn dần về đuôi
       const inner = this.anime ? this.thin : h[1];
       p.setXYZ(i * 2, h[0].x, h[0].y, h[0].z); p.setXYZ(i * 2 + 1, inner.x, inner.y, inner.z);
-      const a = h[2] * (this.anime ? 0.82 : 0.26 * (1 - i / (this.trailN - 1)));
+      const a = h[2] * (this.anime ? 0.62 : 0.26 * (1 - i / (this.trailN - 1)));
       c.setXYZW(i * 2, 1, 0.95, 0.85, a); c.setXYZW(i * 2 + 1, 1, 0.95, 0.85, a * (this.anime ? 1 : 0.15));
     }
     p.needsUpdate = c.needsUpdate = true;
