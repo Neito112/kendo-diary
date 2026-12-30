@@ -11,6 +11,7 @@
  "ten": "Sân đình làng Việt",
  "phoi": 0.42,
  "phoi_web": 1.35,
+ "sang_troi": 1.0,
  "nen": [
   0.86,
   0.66,
@@ -38,6 +39,5 @@
   "manh": 11.25
  },
  "sang_max": 4.5,
- "tam_giac": 300634,
- "sang_troi": 0.75
+ "tam_giac": 300634
 }

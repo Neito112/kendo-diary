@@ -1,6 +1,6 @@
 # Sân 6: Bãi cỏ trong thành cổ, trưa xuân, anh đào nở
 from san4 import *; from san4 import man,ong,huy_hieu
-TT=dict(ten='Bãi cỏ thành cổ',phoi=.05,phoi_web=1.15,nen=[.74,.84,.93],suong=dict(mau=[.74,.84,.93],day=.0035),ban_kinh_bong=16,nhan_sang=.6,la_sang=[.95,.98,1.05],hat_roi=dict(hop=[-14,0,-16,14,8,12],so=420,mau=[1.,.80,.86],co=.055,roi=.45,gio=.6))
+TT=dict(ten='Bãi cỏ thành cổ',phoi=.05,phoi_web=1.15,nen=[.74,.84,.93],suong=dict(mau=[.74,.84,.93],day=.0035),ban_kinh_bong=16,nhan_sang=.6,la_sang=[1.12,.98,1.02],hat_roi=dict(hop=[-14,0,-16,14,8,12],so=420,mau=[1.,.80,.86],co=.055,roi=.45,gio=.6))
 MAY=[((-7.6,-9.6,1.8),(2.6,12.,4.2),60),((8.4,-7.4,1.75),(-7.6,10.6,3.4),62),((-6.2,-3.4,1.7),(9.5,2.2,1.9),58)]
 def maku(k,a,b,h,z0,kieu,G,seed=0):
     """màn vải quây sân: a tới b, cọc 1.8 m một; kieu 'do' sọc đỏ trắng, 'cham' chàm có dải trắng"""
@@ -23,15 +23,15 @@ def build():
     # cọng cỏ thật: mỗi mảng 1 m vuông, nhiều lá mảnh, đặt lặp có xoay
     lc=mat('la_co_cong',color=(.115,.205,.035),rough=.6,trans=.35)
     def mang(name,n,l,seed,kich=1.,w=.0032):
-        q=np.random.default_rng(seed); k=Khoi(name); P=q.uniform(-.52,.52,(n,2))*kich; a=q.uniform(0,6.28,n); L=l*q.uniform(.55,1.25,n); ng=q.uniform(.15,.9,n); V=np.zeros((n,4,3)); c,s_=np.cos(a),np.sin(a); ww=w*q.uniform(.7,1.4,n)
+        q=np.random.default_rng(seed); k=Khoi(name); P=q.uniform(-.52,.52,(n,2))*kich; a=q.uniform(0,6.28,n); L=np.minimum(l*q.uniform(.55,1.25,n),.048 if l<.05 else 1); ng=q.uniform(.15,.9,n); V=np.zeros((n,4,3)); c,s_=np.cos(a),np.sin(a); ww=w*q.uniform(.7,1.4,n)
         V[:,0]=np.stack([P[:,0]-s_*ww,P[:,1]+c*ww,0*a-.004],-1); V[:,1]=np.stack([P[:,0]+s_*ww,P[:,1]-c*ww,0*a-.004],-1); V[:,2]=np.stack([P[:,0]+c*L*ng*.35+s_*ww*.8,P[:,1]+s_*L*ng*.35-c*ww*.8,L*.62],-1); V[:,3]=np.stack([P[:,0]+c*L*ng,P[:,1]+s_*L*ng,L*(1-.25*ng)],-1)
         kho=q.random(n)<.10; col=np.where(kho[:,None],np.array([[2.6,1.75,2.2]]),np.array([[1.,1.,1.]]))*q.uniform(.65,1.35,n)[:,None]*np.stack([q.uniform(.85,1.25,n),np.ones(n),np.ones(n)],-1); T4=np.array([.45,.45,.95,1.3])
         k.add(V.reshape(-1,3),[f for i in range(n) for f in([4*i,4*i+1,4*i+2],[4*i,4*i+2,4*i+3])],np.zeros((4*n,2)),lc,(col[:,None]*T4[None,:,None]).reshape(-1,3)); o=k.done(180); o.location=(0,0,-200); return o
-    N=1 if NHE else 3; Ms=[mang('co_ngan%d'%i,620*N,.036,i) for i in range(3)]; Md=[mang('co_dai%d'%i,520*N,.075,9+i,1.6,.0045) for i in range(3)]
+    N=1 if NHE else 3; Ms=[mang('co_ngan%d'%i,470*N,.036,i) for i in range(3)]; Md=[mang('co_dai%d'%i,240*N,.075,9+i,1.6,.0045) for i in range(3)]
     for x in np.arange(-7.5,7.6,1.): [inst(Ms[rr.integers(3)],(x,y,0),rr.integers(4)*np.pi/2) for y in np.arange(-7.5,7.6,1.)]
     for x in np.arange(-24.8,24.9,1.55):
         for y in np.arange(-21.7,Ym-.5,1.55):
-            if max(abs(x),abs(y))<7.7: continue
+            if max(abs(x),abs(y))<8.0 or (NHE and max(abs(x),-y)>17.5): continue
             r=max(abs(x),abs(y)); inst(Md[rr.integers(3)],(x+rr.normal(0,.12),y+rr.normal(0,.12),0),rr.uniform(0,6.28),(1.,1.,rr.uniform(.8,1.5)*(1.15 if r>9.5 else .8)))
     # ---- hào nước, tường đá
     k=Khoi('hao'); tuong_da(k,[(60,Ym),(-60,Ym)],-3.2,-.02,.5,G); 
@@ -59,7 +59,7 @@ def build():
     P+=[(x,Yw+4+rr.uniform(0,3),1.45) for x in(-31,-26.5,-5,.5,7,13.5,20,27)]+[(x,Yw+17+rr.uniform(0,6),1.7) for x in(-52,-22,-12,4,18)]
     for i,(x,y,s) in enumerate(P): inst(T[i%2],(x,y,(Zt if y>Yw else 0)-.05),rr.uniform(0,6.28),s)
     nui_xa(G,[(95,9,1.3,(.10,.17,.09)),(135,22,.8,(.13,.20,.17))],bo=lambda a:0)
-    for _ in range(26): a=rr.uniform(0,6.28); r=rr.uniform(27,44); x,y=r*math.cos(a),r*math.sin(a); inst(T[rr.integers(2)],(x,y,-.05),a*7,rr.uniform(1.4,1.9)) if y<12 else None
+    for _ in range(14 if NHE else 26): a=rr.uniform(0,6.28); r=rr.uniform(27,44); x,y=r*math.cos(a),r*math.sin(a); inst(T[rr.integers(2)],(x,y,-.05),a*7,rr.uniform(1.4,1.9)) if y<12 else None
     # cánh hoa rụng
     k=Khoi('la_canh_hoa'); ch=mat('la_canh_hoa',color=(.95,.66,.72),rough=.7)
     for i in range(3600):
