@@ -43,6 +43,8 @@ class KENDOCORE_API Recorder {
   float Seconds() const { return static_cast<float>(tick_) * Match::kDt; }
   // Chọn đòn hay để tua lại: mọi ippon trước, rồi tới phản đòn hụt điểm, đòn suýt được. Xếp theo thứ tự trong trận.
   int Pick(int* out, int max) const;
+  int Save(int moment, unsigned char* out, int cap) const;  // gói một đòn, 0 nếu không đủ chỗ hay sai số thứ tự
+  bool Load(const unsigned char* in, int n);                 // nạp gói thành Recorder chỉ có đòn đó, sai thì không đụng dữ liệu đang có
 
  private:
   friend class Player;
