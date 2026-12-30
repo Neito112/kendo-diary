@@ -4,7 +4,7 @@ Claude soạn. Đọc xong tệp này là làm được, không cần tài liệ
 
 **Neito đã duyệt hình** hai sân đầu và bốn phòng ("đẹp rồi", 29/12). Ảnh duyệt nằm ở `canh/anh-duyet/`. Đừng hạ chất đó.
 
-**Chia việc từ 30/12.** Muse làm A2, A3, A4 ở mục 3. Claude làm A1, A5, A6 (đưa cảnh vào trận, màn chờ khi nạp, mức hình và kiểu hình) và dựng bảy sân còn lại `san3` tới `san9`. Muse không dựng sân, không sửa tệp trong `canh/`.
+**Chia việc từ 30/12.** Muse làm A2, A3, A4 ở mục 3. Claude làm A1, A5, A6 (đưa cảnh vào trận, màn chờ khi nạp, mức hình và kiểu hình); bảy sân `san3` tới `san9` đã dựng xong, tệp nằm trong `canh/`. Muse không dựng sân, không sửa tệp trong `canh/`.
 
 ## 1. Đang có gì
 
