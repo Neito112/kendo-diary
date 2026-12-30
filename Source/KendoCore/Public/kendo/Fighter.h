@@ -72,6 +72,7 @@ struct StrikeInfo {
   V2 dir;                   // hướng kéo
   V2 anchor;                // kéo thêm sau khi ra đòn
   float settle = 0.0f;
+  float gap = 9.0f;
   Result result = Result::Pending;
   unsigned int flags = 0;
   float bladeAt = 0.0f;     // chạm ở phần nào của lưỡi, 1 là mũi
@@ -178,6 +179,7 @@ struct CounterDef {
 };
 KENDOCORE_API const CounterDef& CounterFor(Line guard, bool right);
 KENDOCORE_API int CounterIndex(Line guard, bool right);
+KENDOCORE_API const char* StrokeName(Line line, int technique, int special, int side, Line against);
 KENDOCORE_API const char* LineName(Line line, bool swapDou);  // tên theo hướng kéo chuột
 KENDOCORE_API const char* CallName(Line line);                // tên trọng tài gọi
 KENDOCORE_API const char* CounterName(int index);

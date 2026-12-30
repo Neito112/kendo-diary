@@ -44,10 +44,10 @@ static const CounterDef kCounters[] = {
     {Line::KoteHidari, true, "Hidari-kote-kaeshi-kote", Line::KoteMigi, Move::Right, 0.40f, false},
     {Line::DouMigi, false, "Dou-uchiotoshi-men", Line::Men, Move::Left, 0.35f, true},
     {Line::DouMigi, true, "Dou-kaeshi-men", Line::Men, Move::Right, 0.35f, true},
-    {Line::DouHidari, false, "Hidari-dou-kaeshi-men", Line::Men, Move::Left, 0.35f, false},
-    {Line::DouHidari, true, "Hidari-dou-uchiotoshi-men", Line::Men, Move::Right, 0.35f, false},
-    {Line::Tsuki, false, "Tsuki-suriage-men trái", Line::Men, Move::Left, 0.15f, true},
-    {Line::Tsuki, true, "Tsuki-suriage-men phải", Line::Men, Move::Right, 0.15f, true},
+    {Line::DouHidari, false, "Gyaku-dou-kaeshi-men", Line::Men, Move::Left, 0.35f, false},
+    {Line::DouHidari, true, "Gyaku-dou-uchiotoshi-men", Line::Men, Move::Right, 0.35f, false},
+    {Line::Tsuki, false, "Tsuki-suriage-men", Line::Men, Move::Left, 0.15f, true},
+    {Line::Tsuki, true, "Tsuki-suriage-men", Line::Men, Move::Right, 0.15f, true},
 };
 static constexpr int kCounterCount = static_cast<int>(sizeof(kCounters) / sizeof(kCounters[0]));
 
@@ -62,18 +62,6 @@ const char* CounterName(int index) {
   return index >= 0 && index < kCounterCount ? kCounters[index].name : "";
 }
 
-const char* LineName(Line line, bool swapDou) {
-  switch (line) {
-    case Line::Men: return "Men";
-    case Line::KoteMigi: return "Kote";
-    case Line::KoteHidari: return "Kote (bên kia)";
-    case Line::DouMigi: return swapDou ? "Dou phải" : "Dou trái";
-    case Line::DouHidari: return swapDou ? "Dou trái" : "Dou phải";
-    case Line::Tsuki: return "Tsuki";
-    default: return "";
-  }
-}
-
 // Tên đòn khi trọng tài gọi. Dou là bên phải của người bị đánh, bên trái là hidari-dou, người tập quen gọi gyaku-dou.
 const char* CallName(Line line) {
   switch (line) {
@@ -81,10 +69,26 @@ const char* CallName(Line line) {
     case Line::KoteMigi: return "Kote";
     case Line::KoteHidari: return "Hidari-kote";
     case Line::DouMigi: return "Dou";
-    case Line::DouHidari: return "Hidari-dou";
+    case Line::DouHidari: return "Gyaku-dou";
     case Line::Tsuki: return "Tsuki";
     default: return "";
   }
+}
+
+const char* LineName(Line line, bool) { return CallName(line); }
+const char* StrokeName(Line l, int technique, int special, int side, Line against) {
+  if (technique > 0) return CounterName(technique - 1);
+  if (special == 3 && against == Line::Men && l == Line::DouMigi) return "Men-nuki-dou";
+  if (special == 3 && against == Line::Men && l == Line::Men) return "Men-nuki-men";
+  if (special == 3 && against == Line::Men && l == Line::KoteMigi) return "Men-nuki-kote";
+  if (special == 3 && against == Line::KoteMigi && l == Line::Men) return "Kote-nuki-men";
+  if (special == 1 && l == Line::Men) return "Debana-men";
+  if (special == 1 && l == Line::KoteMigi) return "Debana-kote";
+  if (special == 4 && l == Line::Men) return "Hiki-men";
+  if (special == 4 && l == Line::KoteMigi) return "Hiki-kote";
+  if (special == 4 && l == Line::DouMigi) return "Hiki-dou";
+  if (l == Line::Men && side) return side == 1 ? "Migi-men" : "Hidari-men";
+  return CallName(l);
 }
 
 const char* RankName(int rank) {

@@ -196,7 +196,7 @@ KD_EXPORT(kd_event)() -> int* {
 }
 // Bản chấm của đòn gần nhất: đường kiếm, kỹ thuật, cờ, kết quả, chạm ở đâu, đặc biệt
 KD_EXPORT(kd_judge)(int who) -> float* {
-  static float r[8];
+  static float r[9];
   const JudgeReport& j = gMatch.last[who];
   r[0] = static_cast<float>(j.line);
   r[1] = static_cast<float>(j.technique);
@@ -206,6 +206,7 @@ KD_EXPORT(kd_judge)(int who) -> float* {
   r[5] = static_cast<float>(j.special);
   r[6] = j.age;
   r[7] = static_cast<float>(j.side);
+  r[8] = static_cast<float>(j.against);
   return r;
 }
 // Tua lại đòn hay. kd_reel_pick chọn các đòn, kd_reel_open mở một đòn với một góc máy, kd_reel_step chạy tới.
@@ -216,7 +217,7 @@ KD_EXPORT(kd_reel_all)() -> int {
   return gRec.Count();
 }
 KD_EXPORT(kd_reel_what)(int i) -> float* {
-  static float r[18];
+  static float r[19];
   const Moment& w = gRec.At(gPick[i]);
   const auto rel = [&w](int tick) { return static_cast<float>(tick - w.hit) * Match::kDt; };
   r[0] = static_cast<float>(w.kind);
@@ -237,6 +238,7 @@ KD_EXPORT(kd_reel_what)(int i) -> float* {
   r[15] = rel(w.began);
   r[16] = rel(w.to < gRec.Ticks() ? w.to : gRec.Ticks());
   r[17] = static_cast<float>(w.side);
+  r[18] = static_cast<float>(w.against);
   return r;
 }
 static void ReelSnap(float dt) {
@@ -299,7 +301,10 @@ KD_EXPORT(kd_reel_close)() -> void {
     for (int k = 0; k < kJointCount; ++k) gPrev[f][k] = gNow[f][k];
   UpdateCamera(gCam, gMatch, 0, Match::kDt);
 }
-KD_EXPORT(kd_camera)(float side, float zoom, int first) -> void {
+KD_EXPORT(kd_stroke_name)(int l, int t, int s, int d, int a) -> const char* { return StrokeName(static_cast<Line>(l), t, s, d, static_cast<Line>(a)); }
+KD_EXPORT(kd_camera)(float side, float zoom, int first, float fov) -> void {
+  if (gCam.first != (first != 0)) gCam.started = false;
+  gCam.eyeFov = fov;
   gCam.sideGoal = side;
   gCam.zoom = zoom;
   gCam.first = first != 0;

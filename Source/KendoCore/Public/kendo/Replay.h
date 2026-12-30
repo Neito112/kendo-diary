@@ -14,6 +14,7 @@ struct Moment {
   int technique = 0;        // 0 đòn chủ động, khác 0 là phản đòn số technique - 1
   int special = 0;          // như JudgeReport
   int side = 0;
+  Line against = Line::None;
   unsigned int flags = 0;   // năm điều kiện
   int count = 0;            // ippon thứ mấy của người này
   float clock = 0.0f;       // đồng hồ lúc chạm

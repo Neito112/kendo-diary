@@ -52,18 +52,19 @@ export async function loadCore(bytes) {
       return { type, who, a, b };
     },
     judge: (who) => {
-      const [line, technique, flags, result, blade, special, age, side] = f32(x.kd_judge(who), 8);
-      return { line, technique, flags, result, blade, special, age, side };
+      const [line, technique, flags, result, blade, special, age, side, against] = f32(x.kd_judge(who), 9);
+      return { line, technique, flags, result, blade, special, age, side, against };
     },
     reel: (max) => Array.from({ length: max ? x.kd_reel_pick(max) : x.kd_reel_all() }, (_, i) => { // không cho max thì lấy mọi đòn đã trúng
-      const [kind, who, line, technique, special, flags, count, clock, bladeAt, aim, foot, broke, need, from, ready, began, to, side] = f32(x.kd_reel_what(i), 18);
-      return { i, kind, who, line, technique, special, flags, count, clock, bladeAt, aim, foot, broke, need, from, ready, began, to, side };
+      const [kind, who, line, technique, special, flags, count, clock, bladeAt, aim, foot, broke, need, from, ready, began, to, side, against] = f32(x.kd_reel_what(i), 19);
+      return { i, kind, who, line, technique, special, flags, count, clock, bladeAt, aim, foot, broke, need, from, ready, began, to, side, against };
     }),
     reelSeek: x.kd_reel_seek,
     reelOpen: x.kd_reel_open, reelStep: x.kd_reel_step, reelClose: x.kd_reel_close,
     demo: x.kd_demo, demoTime: x.kd_demo_t,
     demos: () => Array.from({ length: x.kd_demo_count() }, (_, i) => ({ name: text(x.kd_demo_name(i)), note: text(x.kd_demo_note(i)) })),
     callName: (l) => text(x.kd_call_name(l)),
+    strokeName: (...a) => text(x.kd_stroke_name(...a)),
     lineName: (l) => text(x.kd_line_name(l)),
     counterName: (i) => text(x.kd_counter_name(i)),
     counterIndex: x.kd_counter_index,

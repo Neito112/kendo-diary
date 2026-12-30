@@ -373,6 +373,7 @@ void Match::StartStrike(int i, Line line, V2 dir, Move move) {
   s.line = line;
   s.dir = dir;
   s.move = move;
+  s.gap = DistXZ(f[0].pos, f[1].pos);
   s.fromLunge = st.kind == StepKind::Lunge;
   switch (line) {
     case Line::Men: s.contact = tune.tMen; break;
@@ -588,6 +589,8 @@ void Match::ResolveContact(int i) {
   Fighter& me = f[i];
   Fighter& op = f[1 - i];
   StrikeInfo& s = me.strike;
+  last[i].special = 0;
+  last[i].against = Line::None;
   s.resolved = true;
   me.sinceContact = 0.0f;
   me.judged = false;
@@ -647,14 +650,13 @@ void Match::ResolveContact(int i) {
   if (s.footOff > -0.006f && s.footOff < 0.075f) s.flags |= kKiKenTai;
 
   JudgeReport& rep = last[i];
-  rep.special = 0;
-  if (op.act == Act::Strike && !op.strike.resolved) {
-    rep.special = 1;
-  } else if (op.step.kind == StepKind::DeepBack || (op.step.kind == StepKind::Small && Dot(op.step.delta, Forward(op.yaw)) < -0.1f)) {
-    rep.special = 2;
+  if (s.counter) {
+  } else if (op.act == Act::Strike && !op.strike.resolved) {
+    if (!op.strike.counter && op.actT <= 0.35f * op.strike.contact) rep.special = 1;
   } else if (me.sinceDodge < 1.0f && op.strike.result == Result::Whiff && op.sinceContact < 1.0f) {
     rep.special = 3;
-  } else if (s.move == Move::Back) {
+    rep.against = op.strike.line;
+  } else if (s.move == Move::Back && s.gap <= 1.35f) {
     rep.special = 4;
   }
 
@@ -1223,14 +1225,22 @@ void UpdateCamera(Camera& cam, const Match& m, int viewer, float dt) {
   if (cam.first) {
     V3 j[kJointCount];
     SolveSkeleton(me, j);
-    pos = j[jHead] + Forward(me.yaw) * 0.10f + V3{0.0f, 0.02f, 0.0f};
-    look = me.pos + Forward(me.yaw) * MaxF(1.2f, gap) + V3{0.0f, 1.32f, 0.0f};
-    cam.fov = 75.0f;
+    if (!cam.started) { cam.eyeYaw = me.yaw; cam.eyePitch = 0.0f; }
+    const float turn = WrapAngle(me.yaw - cam.eyeYaw) * (dt / (0.10f + dt)), most = 200.0f * kDeg * dt;
+    cam.eyeYaw = WrapAngle(cam.eyeYaw + ClampF(turn, -most, most));
+    V3 eye = j[jHead] + Forward(cam.eyeYaw) * 0.02f - Right(cam.eyeYaw) * 0.05f;
+    eye.y = 1.64f + (eye.y - 1.64f) * 0.20f;
+    pos = cam.started ? LerpV(cam.pos, eye, dt / (0.05f + dt)) : eye;
+    const float down = Atan2(1.22f - pos.y, MaxF(1.2f, gap));
+    cam.eyePitch = cam.started ? cam.eyePitch + (down - cam.eyePitch) * (dt / (0.16f + dt)) : down;
+    look = pos + Forward(cam.eyeYaw) * Cos(cam.eyePitch) * 2.0f + V3{0.0f, Sin(cam.eyePitch) * 2.0f, 0.0f};
+    cam.fov = ClampF(cam.eyeFov, 65.0f, 90.0f);
   } else {
     const float z = ClampF(cam.zoom, 0.90f, 1.45f) * (1.0f + 0.10f * ClampF(gap - 2.2f, 0.0f, 3.0f));
-    pos = me.pos - fw * (1.2f * z) + rg * (1.8f * z * cam.side) + V3{0.0f, 1.25f + 1.20f * z, 0.0f};
-    look = me.pos + fw * (gap * 0.60f) + V3{0.0f, 1.18f, 0.0f};
-    cam.fov = 58.0f;
+    const float near = ClampF((2.10f - gap) / 0.60f, 0.0f, 1.0f);
+    pos = me.pos - fw * (Lerp(1.50f, 1.45f, near) * z) + rg * (Lerp(1.85f, 1.75f, near) * z * cam.side) + V3{0.0f, 1.25f + 1.35f * z + 0.70f * near, 0.0f};
+    look = me.pos + fw * (gap * Lerp(0.52f, 0.60f, near)) + V3{0.0f, Lerp(1.28f, 1.20f, near), 0.0f};
+    cam.fov = 45.0f;
     const float lim = m.tune.courtHalf + 2.6f;
     pos.x = ClampF(pos.x, -lim, lim);
     pos.z = ClampF(pos.z, -lim, lim);

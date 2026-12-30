@@ -62,7 +62,8 @@ addEventListener("resize", () => { resize(); if (manual) advance(0, true); });
 const MODES = {
   dau: { id: 0, name: "Đấu với máy" }, do: { id: 1, name: "Tập đỡ" }, danh: { id: 2, name: "Tập đánh" }, xem: { id: 3, name: "Xem hai máy đấu" }, dongtac: { id: 2, name: "Xem từng động tác" },
 };
-const opt = Object.assign({ rank: 3, rank2: 6, side: 1, zoom: 1, first: false, hint: true, minutes: 3, nitou: false, keys: true, court: "san1", fps: false, look: "that" }, store.get("opt", {}));
+const opt = Object.assign({ rank: 3, rank2: 6, side: -1, cam: 1, fov: 75, zoom: 1, first: false, hint: true, minutes: 3, nitou: false, keys: true, court: "san1", fps: false, look: "that" }, store.get("opt", {}));
+if ((store.get("opt", {}).cam ?? 1) < 2) Object.assign(opt, { side: -1, cam: 2 });
 const saveOpt = () => store.set("opt", opt);
 const defaults = core.tuning();
 const DEFAULTS = Object.fromEntries(defaults.map((t) => [t.key, t.value]));
@@ -118,7 +119,10 @@ $("#tune-reset").onclick = () => { for (const t of defaults) setTune(t, DEFAULTS
 
 // ---------- Trạng thái chạy
 let mode = "dau", running = false, paused = true, freeze = 0;
-const applyCam = () => core.camera(opt.side, opt.zoom, opt.first ? 1 : 0);
+const applyCam = () => { core.camera(opt.side, opt.zoom, opt.first ? 1 : 0, opt.fov); for (const e of document.querySelectorAll(".goc")) e.value = opt.first ? "mat" : "vai"; };
+for (const e of document.querySelectorAll(".goc")) { e.append(new Option("Sau vai", "vai"), new Option("Thứ nhất", "mat")); e.onchange = () => { opt.first = e.value === "mat"; saveOpt(); applyCam(); }; }
+for (const e of document.querySelectorAll(".goc-mo")) { e.value = opt.fov; e.oninput = () => { opt.fov = +e.value; saveOpt(); applyCam(); }; }
+applyCam();
 
 function start(m) {
   look.burst = 0;
@@ -237,16 +241,11 @@ buildInputs();
 const inputs = new InputView();
 
 // ---------- HUD theo trạng thái: mỗi lúc chỉ hiện đúng thứ đang cần
-const SPECIAL = ["", "Debana", "Hikibana", "Nuki", "Hiki"];
 const hud = {
   over: false, noteT: 0, tickT: 0, bigT: 0, pick: -1, pickT: 0,
   pair: [-1, -1], pull: $("#pull"), rim: $("#rim"), ring: $("#ring"), arc: $("#arc"), dot: $("#dot"), tick: $("#tick"), tickName: $("#tick-name"), lock: $("#locked"), shade: $("#shade"), marks: [[], []], choice: $("#choice"),
   note: $("#note"), big: $("#big"), hint: $("#cue"),
   reset() { this.over = false; this.noteT = this.tickT = this.bigT = this.pickT = 0; this.pick = -1; this.marks = [[], []]; this.shade.className = ""; inputs.reset(); this.note.className = ""; this.big.className = ""; },
-  strokeName(line, tech, special, side) {
-    const n = tech > 0 ? core.counterName(tech - 1) : side ? ["", "Migi-men", "Hidari-men"][side] : core.callName(line);
-    return special ? `${SPECIAL[special]}-${n.toLowerCase()}` : n;
-  },
   showTick(x, y, name, kind) {
     const a = Math.atan2(-y, x) * 180 / Math.PI;
     this.tick.style.transform = `rotate(${a}deg)`;
@@ -268,11 +267,11 @@ const me = 0;
 const after = {
   wait: -1, show: null, winner: 0,
   reel: new Reel(core, {
-    name: (m) => hud.strokeName(m.line, m.technique, m.special, m.side),
+    name: (m) => core.strokeName(m.line, m.technique, m.special, m.side, m.against),
     lack: (flags) => lacks(flags).join(", ") || "đủ cả năm điều kiện",
     cut: () => { for (const f of figs) f.hist.length = 0; hud.big.className = hud.shade.className = ""; },
   }),
-  review: new Review(core, { name: (m) => hud.strokeName(m.line, m.technique, m.special, m.side), cut: () => { for (const f of figs) f.hist.length = 0; } }),
+  review: new Review(core, { name: (m) => core.strokeName(m.line, m.technique, m.special, m.side, m.against), cut: () => { for (const f of figs) f.hist.length = 0; } }),
   busy() { return running && (this.reel.on || !!this.show); },
   reset() { this.wait = -1; this.show = null; this.reel.done = null; if (this.reel.on) this.reel.close(); this.review.close(); },
   begin(winner) { this.winner = winner; this.wait = 1.9; }, // chờ zanshin của đòn cuối xong thì mới tua
@@ -314,10 +313,6 @@ function reason(j) {
 }
 // Hình phím và chuột đi theo sự kiện của lõi: kiếm nhận hướng nào thì nét bút quét hướng đó.
 function onInputEvent(e) {
-  if (e.type === EV.Strike || e.type === EV.Change) inputs.stroke(...core.drag(e.a), "strike");
-  if (e.type === EV.GuardUp) inputs.stroke(...core.drag(e.a), "guard");
-  if (e.type === EV.Dodge) { inputs.double(e.a); if (e.a === MOVE.Back) inputs.call("W", now.tLungeAfterBack + 0.1); }
-  if (e.type === EV.Locked) inputs.deny();
 }
 function onEvent(e) {
   if (after.review.on) return;
@@ -347,11 +342,11 @@ function onEvent(e) {
     case EV.Harai: sound.clash(0.6); if (mine) hud.say("Harai, kiếm đối thủ lệch ra", "good", 1.2); break;
     case EV.Locked: if (mine) sound.lock(); break;
     case EV.GuardMiss: if (mine) hud.say(e.a === 1 ? "Đỡ muộn" : "Đỡ hụt, đỡ quá sớm", "bad", 1.6); break;
-    case EV.Judge: if (mine) { const j = core.judge(me), r = reason(j); if (r) hud.say(`${hud.strokeName(j.line, j.technique, 0, j.side)}. ${r}`, "dim"); } break;
+    case EV.Judge: if (mine) { const j = core.judge(me), r = reason(j); if (r) hud.say(`${core.strokeName(j.line, j.technique, j.special, j.side, j.against)}. ${r}`, "dim"); } break;
     case EV.Ippon: {
       const j = core.judge(e.who);
       const side = e.who === 0 ? "red" : "white";
-      const base = CALL[e.a], name = e.a ? hud.strokeName(e.a, e.b, j.special, j.side) : "";
+      const base = CALL[e.a], name = e.a ? core.strokeName(e.a, e.b, j.special, j.side, j.against) : "";
       hud.marks[e.who].push(MARK[e.a]);
       hud.shout(`${base || "Ippon"} ari`, e.a ? (name === base ? "Đủ cả năm điều kiện" : `${name}, đủ cả năm điều kiện`) : "Đối thủ phạm lỗi hai lần", side, 2.1, e.a ? FIVE : []);
       sound.whistle();
@@ -393,14 +388,14 @@ function drawHud(s, dt) {
   const denied = p.lock > 0 || (p.exhausted && p.act === ACT.Seme);
   hud.lock.classList.toggle("on", !watch && denied);
   $("#who").hidden = !watch;
-  inputs.update(dt, core.input(), denied);
+  inputs.update(dt, core.input());
   const choose = p.act === ACT.Choice && !watch;
   hud.pickT -= dt;
   if (choose) { hud.pick = -1; hud.pickT = 0; }
   const picked = !choose && hud.pickT > 0 ? hud.pick : -1; // vừa chọn xong: phím đã chọn lún xuống, phím kia mờ đi
   hud.choice.classList.toggle("on", choose || picked >= 0);
   hud.choice.dataset.pick = picked;
-  inputs.box.hidden = !opt.keys || choose || picked >= 0; // lúc chọn phản đòn thì chỉ còn Q và E
+  inputs.box.hidden = !opt.keys; // lúc chọn phản đòn thì chỉ còn Q và E
   if (choose) {
     hud.pair = [core.counterIndex(p.guard, 0), core.counterIndex(p.guard, 1)];
     $("#cq").textContent = core.counterName(hud.pair[0]);
@@ -466,7 +461,7 @@ function advance(dt, draw) {
 }
 // Nền của màn hình chính là một trận hai máy đấu thật.
 core.start(3, 7, 8, 11, 0);
-core.camera(1, 1.15, 0);
+core.camera(-1, 1.15, 0, 75);
 resize(); courts.tune(quality.level.shadow, quality.level.every);
 look.tune(quality.level);
 await setLook(LOOKS.some((q) => q.id === params.get("kieu")) ? params.get("kieu") : opt.look);
