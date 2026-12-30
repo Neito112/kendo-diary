@@ -55,6 +55,8 @@ Chưa đúng hoặc chưa có:
 | `src/figure.js` | Người mẫu xám và shinai, dựng từ 23 khớp |
 | `src/courts.js` | Danh sách sân và phòng, nạp, đổi, dọn, tải hỏng thì dùng sàn đơn giản. Tệp của Claude |
 | `canh/nap-canh.js` | Nạp một cảnh trong `/canh` lên three.js. Tệp của Claude |
+| `src/quality.js` | Mức hình: tự đo máy, chỉnh tay, bóng nắng của sân. Tệp của Claude |
+| `src/anime.js` | Kiểu hình Tả thực và Anime. Tệp của Claude |
 | `src/dojo.js` | Sàn tập đơn giản, dựng bằng mã, dùng khi cảnh không tải được |
 | `src/reel.js` | Tua lại đòn hay ngay sau trận |
 | `src/review.js` | Màn 12, xem lại từng đòn |
