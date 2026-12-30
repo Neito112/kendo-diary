@@ -445,10 +445,9 @@ function advance(dt, draw) {
   if (!running && core.state().phase === PHASE.Over) core.start(3, opt.rank, opt.rank2, (Math.random() * 1e9) | 0, 0);
   if (running && !paused) after.step(dt);
   const s = core.state(), pose = core.pose();
-  figs.forEach((f, i) => f.update(pose, i, s.f[i].act === ACT.Strike && s.f[i].actT > s.f[i].contact * 0.62, opt.first && i === me && running && !after.reel.on && !after.review.on));
   camera.position.fromArray(s.cam); courts.hold(camera.position);
+  figs.forEach((f, i) => f.update(pose, i, s.f[i].act === ACT.Strike && s.f[i].actT > s.f[i].contact * 0.62, opt.first && i === me && running && !after.reel.on && !after.review.on, camera.position));
   camera.fov = s.fov * (camera.aspect < 1.2 ? 1.25 : 1);
-  camera.near = opt.first && running && !after.reel.on && !after.review.on ? 0.32 : 0.05;
   camera.updateProjectionMatrix();
   camera.lookAt(...s.look);
   courts.follow(s.f[0], s.f[1]);

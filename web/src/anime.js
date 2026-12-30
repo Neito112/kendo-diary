@@ -281,7 +281,6 @@ export class Look {
     g.tFrom.value = this.rt.texture; g.cut.value = 0.9; g.dir.value.set(1.4 / this.glowA.width, 0); go(this.glow, this.glowA);
     g.tFrom.value = this.glowA.texture; g.cut.value = 0; g.dir.value.set(0, 1.4 / this.glowA.height); go(this.glow, this.glowB);
     this.burst = Math.max(0, this.burst - dt / 0.32);
-    this.final.uniforms.near.value = this.camera.near;
     this.final.uniforms.burst.value = this.burst;
     go(this.final, this.last); go(this.smooth, null); // lượt cuối làm mịn mép nét mực
   }
