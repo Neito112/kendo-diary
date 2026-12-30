@@ -19,7 +19,7 @@ Neito là chủ game. Câu trong ngoặc kép là nguyên văn. Chỗ nào ghi "
 
 ## Ba chỗ sai Neito chỉ ra ngày 20/12/2026
 
-1. Hình ảnh: dòng soul, điện ảnh, người giống thật. Nhân vật và hình phím bấm đều theo chuẩn đó. Không người hộp, không low-poly, không icon hoạt hình, không nút điện thoại.
+1. Hình ảnh: dòng soul, điện ảnh, người giống thật. Nhân vật và hình phím bấm đều theo chuẩn đó. Không người hộp, không low-poly, không icon hoạt hình, không nút điện thoại. Từ 30/12 người chơi có thêm lựa chọn kiểu Anime cho cách tô hình; kiểu tả thực vẫn là mặc định, và điều vừa nêu vẫn đúng cho cả hai.
 2. Điều khiển: đúng nguyên văn ở trên.
 3. Góc nhìn: luôn thấy trọn shinai của cả hai bên. Thân, đầu, vai người chơi không che kiếm và không che chỗ chạm.
 

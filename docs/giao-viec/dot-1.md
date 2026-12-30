@@ -37,7 +37,7 @@ Mỗi mục đứng riêng: có tệp phải đụng, cách chạy, trường h�
 
 **Phím ngoài trận.** W S hoặc mũi tên lên xuống chọn dòng, chạy vòng từ cuối về đầu. A D hoặc mũi tên trái phải đổi giá trị, đổi trang. F hoặc Enter xác nhận. Esc lùi. Chuột: rê là chọn, bấm là xác nhận. **Q và E không dùng ở đâu ngoài trận.** Đang gõ trong ô chữ thì mọi phím tắt trừ Esc và Enter đều nghỉ. Bỏ qua `e.repeat` cho F và Esc.
 
-**Tệp của Claude, không sửa:** `web/src/courts.js`, `web/src/dojo.js`, `web/canh/`, `canh/`, `Source/KendoCore/Private/Match.cpp`, `Skeleton.cpp`, `Tables.cpp`, `Ai.cpp`, `Demo.cpp`, `Tuning.h`. Claude đang làm thêm sân và động tác trong các tệp này song song với bạn. Cần đổi thì ghi vào báo cáo. Riêng `Skeleton.cpp` có một chỗ giao cho bạn ở việc xương, làm trên nhánh `muse/rig` theo tài liệu của việc đó, không làm ở đợt này.
+**Tệp của Claude, không sửa:** `web/src/courts.js`, `web/src/dojo.js`, `web/src/quality.js`, `web/src/anime.js`, `web/canh/`, `canh/`, `Source/KendoCore/Private/Match.cpp`, `Skeleton.cpp`, `Tables.cpp`, `Ai.cpp`, `Demo.cpp`, `Tuning.h`. Claude đang làm thêm sân và động tác trong các tệp này song song với bạn. Cần đổi thì ghi vào báo cáo. Riêng `Skeleton.cpp` có một chỗ giao cho bạn ở việc xương, làm trên nhánh `muse/rig` theo tài liệu của việc đó, không làm ở đợt này.
 
 **Cảnh nặng.** Mỗi cảnh 6 tới 9 MB. Thêm `&canh=dojo` vào địa chỉ thì mọi nơi dùng sàn đơn giản, bài kiểm chạy như vậy cho nhanh. Vì thế đừng đọc vị trí đồ từ lưới của cảnh: dùng bảng số trong tài liệu này. Trước khi báo xong phải mở ít nhất một lần không có `canh=dojo` và chụp sảnh, màn 31 trên cả hai sân.
 
@@ -168,6 +168,14 @@ Bên phải dòng Đấu hạng là hạng và điểm thật, như "5 Kyu, 40/1
 - Đấu hạng: `points.total` không xuống dưới 0, `points.single`, `single`, `streak` (thua thì về 0, hòa giữ nguyên), `records.ippon`, `records.shutouts`.
 - Mọi trận có người chơi: `style`. Đếm từ sự kiện: `EV.Strike` của mình theo đường kiếm (đánh khi lùi, `special` 4, tính vào `hiki`), `EV.Ippon`, `EV.GuardUp`, `EV.Clash`, `EV.Perfect`, thời gian ở thế seme, và điều kiện còn thiếu của đòn trúng mà không được tính.
 - `xem` không ghi gì. Bỏ trận đấu hạng ghi như thua, tỉ số lúc bỏ, `delta` theo `singlePoints`.
+
+**Mức hình và kiểu hình đã làm xong, đừng làm lại.** Neito yêu cầu ngày 30/12: "tạo setting chất lượng tối ưu máy", "để ai cũng chơi đc", "đồ họa cho 1 kiểu là style anime, chất render ra nhìn như đang xem anime ấy". Claude làm trong `quality.js` và `anime.js`. Khi dời menu sang khung mới, giữ hai ô chọn cho người chơi, ở menu và ở bảng tạm dừng:
+
+- Danh sách: `QUALITY` trong `quality.js` (Tự động, Cao, Vừa, Thấp, Rất nhẹ) và `LOOKS` trong `anime.js` (Tả thực, Anime).
+- Mức: đọc `quality.choice`, đổi bằng `quality.set(id)`, dòng trạng thái lấy từ `quality.label()`.
+- Kiểu: đọc `look.id`, đổi bằng `setLook(id)` trong `main.js`.
+- Màn hay cảnh mới của bạn phải vẽ qua `look.render(dt, (pane) => renderer.render(scene, camera))`, không gọi `renderer.render` thẳng ra màn hình, kẻo mất kiểu Anime. Người và đồ thêm vào `scene` phải nhìn được ở cả hai kiểu.
+- Bài kiểm mở `?hinh=thap` hay `?kieu=anime` để ép mức và kiểu.
 
 **Chọn sân, màn 31.** `web/src/courts.js` đã có sẵn và **là tệp của Claude, không sửa**. Nó lo danh sách, nạp, đổi, dọn, màn chờ và lúc tải hỏng. Bạn chỉ làm màn chọn:
 
