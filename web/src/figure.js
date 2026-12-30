@@ -1,5 +1,6 @@
 // Người mẫu xám và shinai bốn nan. Đây là hình tạm để thử điều khiển, không phải nhân vật của game.
 import * as THREE from "three";
+import { celMaterial, footShade } from "./anime.js";
 import { J, JOINTS } from "./core.js";
 
 const UP = new THREE.Vector3(0, 1, 0);
@@ -142,11 +143,12 @@ function shinai() {
 }
 
 export class Figure {
-  constructor(scene, { clay, ribbon }) {
+  constructor(scene, { clay, ribbon, flat }) {
     this.group = new THREE.Group();
     scene.add(this.group);
     const skin = new THREE.MeshPhysicalMaterial({ color: clay, roughness: 0.72, sheen: 0.35, sheenRoughness: 0.6, sheenColor: new THREE.Color(0xffffff) });
     const joint = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(clay).multiplyScalar(0.62), roughness: 0.6 });
+    this.ink = new Map([[skin, flat], [joint, flat]]);
     const mesh = (geo, mat = skin) => { const m = new THREE.Mesh(geo, mat); m.castShadow = m.receiveShadow = true; this.group.add(m); return m; };
     this.limbs = LIMBS.map(([a, b, r0, r1, len, o]) => ({ a: J[a], b: J[b], len, m: mesh(fit(limb(r0, r1, o), len)) }));
     this.balls = [["ShL", 0.056], ["ShR", 0.056], ["ElL", 0.0415], ["ElR", 0.0415], ["KnL", 0.0565], ["KnR", 0.0565]].map(([j, r]) => ({ j: J[j], m: mesh(new THREE.SphereGeometry(r, 24, 18), joint) }));
@@ -156,6 +158,7 @@ export class Figure {
     this.hands = [mesh(hand), mesh(hand)];
     this.feet = [mesh(footGeo()), mesh(footGeo())];
     this.feet[0].scale.x = -1;
+    this.under = [footShade(), footShade(), footShade()]; this.group.add(...this.under); // hai bàn chân và thân, chỉ dùng cho kiểu Anime
     // Dải mejirushi sau lưng: đỏ và trắng như trong giải
     const rib = new THREE.PlaneGeometry(0.045, 0.34, 1, 8);
     this.ribbon = new THREE.Mesh(rib, new THREE.MeshStandardMaterial({ color: ribbon, roughness: 0.8, side: THREE.DoubleSide }));
@@ -177,6 +180,21 @@ export class Figure {
     this.trail.frustumCulled = false;
     scene.add(this.trail);
     this.hist = [];
+  }
+
+  // Đổi cách tô: true là màu phẳng kiểu Anime, false là chất liệu thật
+  cel(on) {
+    this.anime = on;
+    this.trail.material.blending = on ? THREE.CustomBlending : THREE.NormalBlending;
+    Object.assign(this.trail.material, { blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor });
+    for (const m of this.under) m.visible = on;
+    this.group.traverse((o) => {
+      if (!o.isMesh || this.under.includes(o)) return;
+      o.userData.real ??= o.material;
+      const r = o.userData.real;
+      if (on) r.userData.cel ??= celMaterial(this.ink.get(r) ?? r.color.getHex(), { gloss: r.clearcoat ? 1 : 0, side: r.side, vertexColors: r.vertexColors });
+      o.material = on ? r.userData.cel : r;
+    });
   }
 
   update(pose, offset, cutting, firstPerson) {
@@ -214,19 +232,25 @@ export class Figure {
       f.position.copy(v[J[a]]).addScaledVector(UP, -0.045);
       f.quaternion.setFromAxisAngle(UP, Math.atan2(-v[J.Fwd].x, -v[J.Fwd].z)).multiply(q.setFromAxisAngle(new THREE.Vector3(1, 0, 0), pitch));
     });
+    if (this.anime) {
+      const [l, r, body] = this.under;
+      [l, r].forEach((m, i) => { const f = this.feet[i].position; m.position.set(f.x + v[J.Fwd].x * 0.07, 0.006, f.z + v[J.Fwd].z * 0.07); m.scale.setScalar(Math.max(0.02, 0.17 - Math.max(0, f.y - 0.03) * 0.5)); });
+      body.position.set((l.position.x + r.position.x) / 2, 0.005, (l.position.z + r.position.z) / 2); body.scale.setScalar(0.34);
+    }
     // Kiếm: y dọc thân, -z là phía lưỡi
     this.sword.position.copy(v[J.Butt]);
     y.copy(dir); z.copy(v[J.Edge]).multiplyScalar(-1); x.crossVectors(y, z).normalize(); z.crossVectors(x, y);
     this.sword.quaternion.setFromRotationMatrix(m4.makeBasis(x, y, z));
 
-    this.hist.unshift([v[J.Tip].clone(), new THREE.Vector3().lerpVectors(v[J.Tsuba], v[J.Tip], 0.62), cutting ? 1 : 0]);
+    this.hist.unshift([v[J.Tip].clone(), new THREE.Vector3().lerpVectors(v[J.Tsuba], v[J.Tip], this.anime ? 0.8 : 0.62), cutting ? 1 : 0]);
     if (this.hist.length > this.trailN) this.hist.pop();
     const p = this.trailGeo.attributes.position, c = this.trailGeo.attributes.color;
     for (let i = 0; i < this.trailN; i++) {
       const h = this.hist[Math.min(i, this.hist.length - 1)];
       p.setXYZ(i * 2, h[0].x, h[0].y, h[0].z); p.setXYZ(i * 2 + 1, h[1].x, h[1].y, h[1].z);
-      const a = h[2] * 0.26 * (1 - i / (this.trailN - 1));
-      c.setXYZW(i * 2, 1, 0.95, 0.85, a); c.setXYZW(i * 2 + 1, 1, 0.95, 0.85, a * 0.15);
+      const a = h[2] * (this.anime ? 0.6 : 0.26) * (1 - i / (this.trailN - 1));
+      const w = this.anime ? 2.5 : 1; // trong tranh, vệt kiếm là một nét trắng
+      c.setXYZW(i * 2, w, 0.95 * w, 0.85 * w, a); c.setXYZW(i * 2 + 1, w, 0.95 * w, 0.85 * w, a * (this.anime ? 0.05 : 0.15));
     }
     p.needsUpdate = c.needsUpdate = true;
   }
