@@ -19,7 +19,7 @@ jobs:
       - run: ctest --test-dir build -C Release --output-on-failure
 
   trinh-duyet:
-    if: ${{ !startsWith(github.ref_name, 'thu/cham') }}
+    if: ${{ !startsWith(github.ref_name, 'thu/cham') && !startsWith(github.ref_name, 'muse/') }}
     strategy:
       fail-fast: false
       matrix:
@@ -37,10 +37,26 @@ jobs:
           # Sân thật: một trận trọn vẹn rồi đổi sân qua lại, chặn tệp hình, và clip.
           - { phan: san1, clip: san, canh: san1 }
           - { phan: san2, clip: san, canh: san2 }
+          - { phan: san3, clip: san, canh: san3 }
+          - { phan: soi3, clip: soi, canh: san3 }
+          - { phan: san4, clip: san, canh: san4 }
+          - { phan: soi4, clip: soi, canh: san4 }
+          - { phan: san5, clip: san, canh: san5 }
+          - { phan: soi5, clip: soi, canh: san5 }
+          - { phan: san7, clip: san, canh: san7 }
+          - { phan: soi7, clip: soi, canh: san7 }
+          - { phan: san8, clip: san, canh: san8 }
+          - { phan: soi8, clip: soi, canh: san8 }
+          - { phan: san6, clip: san, canh: san6 }
+          - { phan: soi6, clip: soi, canh: san6 }
+          - { phan: san9, clip: san, canh: san9 }
+          - { phan: soi9, clip: soi, canh: san9 }
           - { phan: hinh1, clip: hinh, canh: san1 }
           - { phan: hinh2, clip: hinh, canh: san2 }
           - { phan: clip-anime1, clip: "dau:9", canh: san1, kieu: anime }
           - { phan: clip-anime2, clip: "xem:6", canh: san2, kieu: anime }
+          - { phan: clip-anime6, clip: "xem:4", canh: san6, kieu: anime }
+          - { phan: clip-anime9, clip: "xem:4", canh: san9, kieu: anime }
           - { phan: san-hong, clip: san-hong, canh: san1 }
           - { phan: clip-san1, clip: "dau:9", canh: san1 }
           - { phan: clip-san2, clip: "xem:6", canh: san2 }
@@ -64,7 +80,7 @@ jobs:
           CANH: ${{ matrix.canh || 'dojo' }}
           HAT: "46"
           KIEU: ${{ matrix.kieu || 'that' }}
-      - if: matrix.clip != '' && !startsWith(matrix.clip, 'san') && matrix.clip != 'hinh'
+      - if: matrix.clip != '' && !startsWith(matrix.clip, 'san') && matrix.clip != 'hinh' && matrix.clip != 'soi'
         run: ffmpeg -v error -framerate 30 -i web/anh/clip/%04d.jpg -c:v libx264 -crf 21 -pix_fmt yuv420p web/anh/${{ matrix.phan }}.mp4 && rm -r web/anh/clip
       - uses: actions/upload-artifact@v4
         if: always()

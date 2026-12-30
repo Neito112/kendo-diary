@@ -21,7 +21,7 @@ def than_tung(name,G,r0=.55,H=26,seed=0,la=True,z_la=9.,nc=70):
             for j in range(9):
                 t=rr.uniform(.25,1.); q=p+d*L*t+np.array([0,0,-.42*L*t*t+.18*L*t]); b=a+rr.normal(0,.9); e=np.array([math.cos(b),math.sin(b),rr.uniform(-.65,.05)]); s_=rr.uniform(1.0,1.75)*(1.35 if NHE else 1); the(k,q,e,(rr.normal(0,.5),rr.normal(0,.5),1),s_*.95,s_,G['tung'],rr.uniform(.6,1.15),rr.uniform(.1,.45))
     return k.done(60)
-def cay_phong(name,G,seed,mt,H=5.2,rong=3.4,la=520):
+def cay_phong(name,G,seed,mt,H=5.2,rong=3.4,la=520,co=1.,roi=.35):
     rr=np.random.default_rng(seed); k=Khoi(name); tips=[]
     def g(p,d,l,r,lv):
         n=5; P=[p]; 
@@ -31,7 +31,7 @@ def cay_phong(name,G,seed,mt,H=5.2,rong=3.4,la=520):
         if lv<3:
             for i in range([3,4,3][lv]): a=rr.uniform(0,6.28); e=nz(d*.55+np.array([math.cos(a),math.sin(a),rr.uniform(-.1,.35)])*[1.1,1.1,.6]); g(P[-1-(i%2)],e,l*rr.uniform(.62,.85),r*.58,lv+1)
     g(np.array([0,0,-.2]),np.array([rr.normal(0,.15),rr.normal(0,.15),1.]),H*.36,.13,0)
-    for i in range(la): p,d=tips[rr.integers(len(tips))]; a=rr.uniform(0,6.28); s_=rr.uniform(.55,.95); e=np.array([math.cos(a),math.sin(a),rr.uniform(-.35,.15)]); the(k,p-e*.1+rr.normal(0,.12,3),e,(rr.normal(0,.35),rr.normal(0,.35),1),s_,s_,mt,rr.uniform(.7,1.2),.18,2)
+    for i in range(la): p,d=tips[rr.integers(len(tips))]; a=rr.uniform(0,6.28); s_=rr.uniform(.55,.95)*co; e=np.array([math.cos(a),math.sin(a),rr.uniform(-roi,roi*.43)]); the(k,p-e*.1+rr.normal(0,.12,3),e,(rr.normal(0,roi),rr.normal(0,roi),1),s_,s_,mt,rr.uniform(.7,1.2),.18,2)
     return k.done(60)
 def bui_dx(name,G,seed,n=16,l=.95):
     rr=np.random.default_rng(seed); k=Khoi(name)
@@ -145,3 +145,81 @@ def dien(k,c,rz,G,W=7.2,D=4.6,sang=True):
 def dat_nen(G,f,mt,S=60,n=90 if NHE else 150,flat=8.,name='dat',seed=2,hole=None,cam=None,sz=None):
     """mặt đất: f(x,y)->cao, lưới dày ở giữa thưa ở xa"""
     t=np.linspace(-1,1,n); g=np.sign(t)*(np.abs(t)**1.9)*S; X,Y=np.meshgrid(g,g,indexing='ij'); Zz=f(X,Y); s=SIZE.get(mt['tex'],1.); P=np.stack([X,Y,Zz],-1); k=Khoi(name); c=1+.18*np.sin(X*.31+1)*np.sin(Y*.27)+.10*np.sin(X*.9)*np.sin(Y*.8+2); k.grid(P,mt,np.stack([X/s,Y/s],-1),c if cam is None else c[...,None]*cam(X,Y)); return k.done(180)
+# ---- tuyết
+def vltuyet(G):
+    G['tuyet']=mat('tuyet','tuyet',color=(.98,1.,1.03)); G['thong_tuyet']=mat('la_thong_tuyet','la_thong_tuyet',alpha=True,rough=.75,trans=.25); return G
+def mu_tuyet(k,a,b,w,h,mt,seed=0,step=.22):
+    """dải tuyết phủ trên thanh từ a tới b (mặt trên), rộng w, dày h"""
+    q=np.random.default_rng(seed); a=np.asarray(a,float);b=np.asarray(b,float); L=np.linalg.norm(b-a); t=(b-a)/L; r=nz(np.cross(t,(0,0,1))); n=max(3,int(L/step)); f=q.uniform(0,6,3); X=np.linspace(0,L,n+1); A=np.linspace(-.12,np.pi+.12,9); P=[]
+    for x in X:
+        e=min(1,(min(x,L-x)/(h*.9))**.5+.05); hh=h*e*(1+.22*math.sin(x*2.1+f[0])+.13*math.sin(x*5.3+f[1])); ww=w/2*(1.08+.10*math.sin(x*3.7+f[2])); P.append([a+t*x+r*ww*np.sign(math.cos(g))*abs(math.cos(g))**.7+np.array([0,0,hh*math.sin(g)]) for g in A])
+    P=np.array(P); k.grid(P,mt,np.array([[(x/2,g*w/4) for g in A] for x in X]),1.)
+def dong_tuyet(k,c,r,h,mt,n=20,seed=0):
+    """đụn tuyết tròn trên đỉnh vật"""
+    q=np.random.default_rng(seed); f=q.uniform(0,6,2); a=np.arange(n+1)*2*np.pi/n; m=7; P=np.array([[ (c[0]+r*s_*(1+.05*math.sin(3*t+f[0]))*math.cos(t),c[1]+r*s_*(1+.05*math.sin(3*t+f[0]))*math.sin(t),c[2]+h*(1-s_**2.6)) for t in a] for s_ in np.linspace(0,1,m)]); k.grid(P,mt,P[...,:2]/2,1.)
+def thong_tuyet(name,G,H=7.,seed=0,r0=.13,z_la=.7,nc=60,R0=1.9):
+    """cây thông phủ tuyết, cành thấp"""
+    rr=np.random.default_rng(seed); k=Khoi(name); z=np.linspace(-.3,H,12); k.tube(np.stack([.06*np.sin(z*.7+seed),.05*np.sin(z*.9),z],-1),np.interp(z,[-.3,0,H],[r0*1.4,r0,.015]),G['vo'],12,.9,False,False)
+    for i in range(nc):
+        u=(i+.5)/nc; h=z_la+(H-z_la)*u**.9; a=i*2.399+rr.normal(0,.25); L=R0*(1-u)**.8*rr.uniform(.75,1.15)+.25; d=np.array([math.cos(a),math.sin(a),.12-.30*(1-u)]); p=np.array([0,0,h])
+        s_=L*1.12; the(k,p,d,(rr.normal(0,.15),rr.normal(0,.15),1),s_*.95,s_,G['thong_tuyet'],rr.uniform(.8,1.1),.22)
+        if L>.8: 
+            for e in(-1,1): b=a+e*.55; the(k,p+d*L*.32,(math.cos(b),math.sin(b),-.10),(0,0,1),s_*.62,s_*.72,G['thong_tuyet'],rr.uniform(.75,1.1),.25)
+    return k.done(60)
+# ---- trời, mái ngói, tường thành
+def vom_troi(G,tex,manh=1.,r=170.,xoay=0.):
+    """vòm trời: chỉ máy quay và phản chiếu thấy, không cản đèn"""
+    m=mat(tex,tex,rough=1.,emit=manh,vc=False); k=Khoi('vom_troi'); a=np.linspace(0,2*np.pi,49); e=np.concatenate([[-.14,-.001],np.linspace(0,1,14)**1.3*np.pi/2]); P=np.array([[(r*math.cos(q)*math.cos(t),r*math.sin(q)*math.cos(t),r*math.sin(t)) for t in e] for q in a]); U=np.array([[(q/(2*np.pi)+xoay,min(.998,max(.002,t/(np.pi/2)))) for t in e] for q in a]); k.grid(P,m,U,1.); o=k.done(180); o.visible_shadow=False; o.visible_diffuse=False; m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value=(0,0,0,1); [m.node_tree.links.remove(l) for l in list(m.node_tree.links) if l.to_socket.name=='Base Color' and l.to_node.type=='BSDF_PRINCIPLED']; return o
+def mai_ngoi(k,c,z,A0,B0,A1,B1,h,G,mt,lift=.35,day=.16,cong=.55,song=True,duoi=None,bien=None):
+    """mái ngói bốn phía từ mép (nửa cạnh A0 x B0) lên (A1 x B1), cao h, góc hếch lên lift"""
+    cx,cy=c[:2]; nt,ns=9,17; T=np.linspace(0,1,nt); S_=np.linspace(-1,1,ns); duoi=duoi or G['trang_tuong']; bien=bien or mt
+    zf=lambda t,s:z+h*((1-cong)*t+cong*t*t)+lift*abs(s)**3.5*(1-t)**2
+    for q in range(4):
+        def p(t,s,dz=0,co=0): a=A0+(A1-A0)*t-co; b=B0+(B1-B0)*t-co; x,y=((s*a,-b),(a,s*b),(-s*a,b),(-a,-s*b))[q]; return (cx+x,cy+y,zf(t,s)+dz)
+        P=np.array([[p(t,s) for t in T] for s in S_]); L=np.concatenate([[0],np.cumsum(np.linalg.norm(np.diff(P[ns//2],axis=0),axis=1))]); w=A0 if q%2==0 else B0; w1=A1 if q%2==0 else B1; U=np.array([[(s*(w+(w1-w)*t)/1.2,l/1.2) for t,l in zip(T,L)] for s in S_]); k.grid(P,mt,U,1.)
+        k.grid(np.array([[p(t,s,-day,.04) for t in T[:5]] for s in S_])[::-1],duoi,np.array([[(s*w/2,t) for t in T[:5]] for s in S_])[::-1],.75); k.grid(np.array([[p(0,s,-day,.04),p(0,s)] for s in S_]),bien,np.array([[(s*w/1.2,0),(s*w/1.2,.1)] for s in S_]),.7,False)
+        if song: C=[np.array(p(t,1.,.05)) for t in np.linspace(0,1,8)]; k.tube(C,[.13]+[.10]*7,mt,8,.75,True,True); 
+def nha_thap(k,c,z0,tang,G,mt,huong='x'):
+    """tháp thành nhiều tầng: tang=[(rộng, sâu, cao tường, chìa mái, cao mái)]; tầng cuối có mái hồi"""
+    cx,cy=c; tr=G['trang_tuong']; go=G['go_thanh']; Z=np.array([0,0,1.]); z=z0
+    for i,(w,d,h,ov,hm) in enumerate(tang):
+        for q,(o,u,L) in enumerate((((-w/2,-d/2),(1,0),w),((w/2,-d/2),(0,1),d),((w/2,d/2),(-1,0),w),((-w/2,d/2),(0,-1),d))):
+            o=np.array([cx+o[0],cy+o[1],z]);u=np.array([*u,0.]);n=np.cross(u,Z); wv=[(o,0.),(o+u*L,0.)]
+            def ma(p0,wd,ht,m,tone=1.): V=[p0,p0+u*wd,p0+u*wd+Z*ht,p0+Z*ht]; k.add(V,[[0,1,2,3]],np.array([(0,0),(wd/2,0),(wd/2,ht/2),(0,ht/2)]),m,tone)
+            ma(o,L,h,tr); ma(o+n*.05,L,h*.30,go); k.beam(o+n*.05+Z*h*.30,o+u*L+n*.05+Z*h*.30,.12,.10,go)
+            nc=max(1,int(L/2.6)); 
+            for j in range(nc):
+                a=L*(j+.5)/nc; ww=min(1.0,L/nc*.45); ma(o+u*(a-ww/2)+n*.02+Z*h*.42,ww,h*.36,G['den']); [k.beam(o+u*(a-ww/2+ww*(e+.5)/4)+n*.05+Z*h*.42,o+u*(a-ww/2+ww*(e+.5)/4)+n*.05+Z*h*.78,.07,.05,tr) for e in range(4)]
+        z+=h; cuoi=i==len(tang)-1
+        if not cuoi: w2,d2=tang[i+1][:2]; mai_ngoi(k,c,z-.10,w/2+ov,d/2+ov,w2/2+.05,d2/2+.05,hm,G,mt,.30*ov/1.2); z+=hm-.35
+        else:
+            # mái hiên thấp rồi mái hồi tam giác
+            a1,b1=(w/2*.80,d/2*.55); mai_ngoi(k,c,z-.10,w/2+ov,d/2+ov,a1,b1,hm*.42,G,mt,.45*ov/1.2); zz=z-.10+hm*.42; H=hm*.75; nt=7; T=np.linspace(0,1,nt)
+            for s in(-1,1):
+                P=np.array([[(cx+x*(a1+.35),cy+s*(b1+.25)*(1-t),zz-.12+H*((.55)*t+.45*t*t)) for t in T] for x in(-1,1)]); L=(b1**2+H**2)**.5; k.grid(P[::(-1 if s>0 else 1)],mt,np.array([[(x*a1/1.2,t*L/1.2) for t in T] for x in(-1,1)])[::(-1 if s>0 else 1)],1.)
+                V=[(cx+s*a1,cy-b1,zz-.1),(cx+s*a1,cy+b1,zz-.1),(cx+s*a1,cy,zz+H-.12)]; k.add(V,[[0,1,2][::s]],np.array([(0,0),(b1,0),(b1/2,H/2)]),tr,.95); 
+                for e in(-1,1): k.beam((cx+s*(a1+.30),cy+e*(b1+.2),zz-.16),(cx+s*(a1+.30),cy,zz+H-.16),.10,.24,go)
+            k.beam((cx-a1-.45,cy,zz+H+.06),(cx+a1+.45,cy,zz+H+.06),.34,.42,mt,ch=.06,tone=.8)
+            for s in(-1,1): k.tube([(cx+s*(a1+.30),cy,zz+H+.2),(cx+s*(a1+.42),cy,zz+H+.75),(cx+s*(a1+.18),cy,zz+H+1.15),(cx+s*(a1-.05),cy,zz+H+1.45)],[.20,.17,.11,.03],G['vang_mai'],8,1.)
+            z=zz+H
+    return z
+def tuong_da(k,P,z0,z1,doc,G,day=None):
+    """tường đá ghép theo đường gấp khúc P (đỉnh tường), chân choãi ra bên phải hướng đi; cong lõm"""
+    P=np.asarray(P,float); T=np.linspace(0,1,9); m=G['da_ghep']; tt=0
+    N=[nz(np.array([(b-a)[1],-(b-a)[0]])) for a,b in zip(P[:-1],P[1:])]; M=[N[0]]+[(lambda v:v/max(.3,(v@v)/ (np.linalg.norm(v))**1 if 0 else v@a_))( (a_+b_) ) for a_,b_ in zip(N[:-1],N[1:])]+[N[-1]]
+    for i,(a,b) in enumerate(zip(P[:-1],P[1:])):
+        L=np.linalg.norm(b-a); n=max(2,int(L/2.5)); X=np.linspace(0,1,n+1); G_=[]
+        for x in X: p=a+(b-a)*x; mm=M[i]*(1-x)+M[i+1]*x; G_.append([(*(p+mm*doc*(1-t)**1.6),z0+(z1-z0)*t) for t in T])
+        k.grid(np.array(G_),m,np.array([[((tt+L*x)/5,(z1-z0)*t*1.06/5) for t in T] for x in X]),1.); tt+=L
+    # đá góc xếp so le
+    for i in range(1,len(P)-1):
+        h=.62; j=0
+        while z0+j*h<z1-.05:
+            z=z0+(j+.5)*h; t=(z-z0)/(z1-z0); c=P[i]+M[i]*doc*(1-t)**1.6; d1=nz(P[i]-P[i-1]); d2=nz(P[i+1]-P[i]); l1,l2=((1.5,.8) if j%2 else (.8,1.5)); q=c-d1*l1/2+d2*l2/2; 
+            sz=np.abs(d1)*l1+np.abs(d2)*l2; k.box((*(q+M[i]*.05),z),(sz[0]+.06,sz[1]+.06,h-.02),G['da'],ch=.04,tone=R.uniform(1.,1.35)); j+=1
+def nui_xa(G,L,bo=None,seed=3):
+    """dãy núi xa: L=[(bán kính, cao, tần số, màu)]"""
+    q=np.random.default_rng(seed); k=Khoi('nui_xa')
+    for i,(r,h,f,c) in enumerate(L):
+        a=np.linspace(0,2*np.pi,121); ph=q.uniform(0,6,6); H=h*(.45+.25*np.sin(3*f*a+ph[0])*1+.18*np.sin(np.round(7*f)*a+ph[1])+.10*np.sin(17*a+ph[2])+.05*np.sin(41*a+ph[3])); H=np.maximum(H,.12*h); H[-1]=H[0]; P=np.array([[(r*math.cos(t),r*math.sin(t),z) for z in(-3,hh*.5,hh)] for t,hh in zip(a,H)]); k.grid(P[::-1],mat('toi_xa_%d'%i,color=c,rough=1.),np.zeros((121,3,2)),1.)
+    return k.done(180)
