@@ -46,6 +46,10 @@ jobs:
           - { phan: soi7, clip: soi, canh: san7 }
           - { phan: san8, clip: san, canh: san8 }
           - { phan: soi8, clip: soi, canh: san8 }
+          - { phan: san6, clip: san, canh: san6 }
+          - { phan: soi6, clip: soi, canh: san6 }
+          - { phan: san9, clip: san, canh: san9 }
+          - { phan: soi9, clip: soi, canh: san9 }
           - { phan: hinh1, clip: hinh, canh: san1 }
           - { phan: hinh2, clip: hinh, canh: san2 }
           - { phan: clip-anime1, clip: "dau:9", canh: san1, kieu: anime }
