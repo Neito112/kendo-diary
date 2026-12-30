@@ -55,7 +55,7 @@ await check("vào trận: bốn phím nằm bên trái, mờ cố định, khôn
 });
 await check("phím đang bấm chỉ sáng nhẹ, nhả ra về mờ ngay, phím khác không đổi", async () => {
   await start("danh"); const idle = (await keys()).W;
-  await page.keyboard.down("KeyW"); await go(0.12); const k = await dim("đang giữ W", "W"); must(k.W > idle + 0.15 && k.W <= 0.85, `W đang bấm phải sáng nhẹ, đang ${k.W}`); await pic("2-giu-W");
+  await page.keyboard.down("KeyW"); await go(0.12); const k = await dim("đang giữ W", "W"); must(k.W > idle + 0.1 && k.W <= 0.65, `W đang bấm phải sáng nhẹ, đang ${k.W}`); await pic("2-giu-W");
   await page.keyboard.up("KeyW"); await go(0.25); await dim("vừa nhả W");
   await page.keyboard.press("KeyS"); await go(0.05); await page.keyboard.press("KeyS"); await go(0.3); await dim("sau khi lùi sâu", "S");
 });

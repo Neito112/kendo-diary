@@ -141,7 +141,7 @@ Kiểm: `tran_ten`, và dòng "tên hiện lúc kéo" của `cham:tran`.
 
 ## Mục 4. Phím mờ cố định, bỏ hẳn hình chuột
 
-- **Bốn phím W A S D** hiện suốt trận ở đúng chỗ đang có, bên trái. Độ mờ cố định 0,35. Phím đang bấm lên 0,70 và lún xuống. Nhả ra thì về 0,35 trong 0,15 giây. Không tự hiện, không tự tắt, không phóng to, không nhấp nháy mời bấm W. Lúc ippon, lúc chọn phản đòn, lúc cạn sức vẫn nằm yên đó.
+- **Bốn phím W A S D** hiện suốt trận ở đúng chỗ đang có, bên trái. Độ mờ cố định 0,35. Phím đang bấm chỉ lên 0,55 và lún xuống: người chơi đủ biết là đã nhận phím, mà vẫn thuộc loại mờ. Nhả ra thì về 0,35 trong 0,15 giây. Không tự hiện, không tự tắt, không phóng to, không nhấp nháy mời bấm W. Lúc ippon, lúc chọn phản đòn, lúc cạn sức vẫn nằm yên đó.
 - **Hình chuột bỏ hẳn**, không giấu sau tùy chọn: thân chuột, vệt kéo, nét bút theo hướng, 16 khung hình chuột, 2 khung chuột đỏ, `#mouse`, `#mouse-body`, `#mouse-trail`, `shell`, `drawTrail`, `stroke`, `deny`, `LINGER`, `FADE`, và CSS của chúng. Mở trang cũng nhẹ đi vì không phải dựng các khung đó.
 - **Báo khóa đỡ khi cạn sức** (`#locked`): vòng seme tối màu như đang có, dưới vòng một dòng chữ cỡ 24, màu `--red-lit`: "Hết sức, chưa đỡ được". Hiện đúng lúc hình chuột đỏ từng hiện, không chớp. Không hình. Sàn gỗ màu nâu đỏ nên chữ đỏ trần rất khó đọc: đặt trên một dải nền tối mờ như dải của Q và E, và soi ảnh `web/anh/tran/5-can-suc.png` ở cỡ thật.
 - **Q và E** chỉ hiện lúc đỡ hoàn hảo, như đang có.
