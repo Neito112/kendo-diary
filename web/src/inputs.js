@@ -109,7 +109,7 @@ export function buildInputs() {
 }
 
 // ---------- Từng phím
-const TAP = 0.10, IDLE = 0.35, LIT = 0.70;
+const TAP = 0.10, IDLE = 0.35, LIT = 0.55;
 class Cap {
   constructor(letter, host, sticky = false) {
     this.el = document.createElement("canvas"); this.el.width = this.el.height = KEY_PX; this.el.className = "cap"; this.el.dataset.key = letter; host.append(this.el);
