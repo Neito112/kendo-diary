@@ -54,6 +54,7 @@ void Recorder::After(const Match& m, const Input& a, const Input& b) {
     x.line = j.line;
     x.technique = j.technique;
     x.special = j.special;
+    x.against = j.against;
     x.side = j.side;
     x.flags = j.flags;
     x.hit = tick_ - TicksOf(m.f[e.who].sinceContact);

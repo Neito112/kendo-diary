@@ -8,7 +8,7 @@ static const DemoItem kItems[] = {
     {"Men", "Hai tay lên trên trán rồi chém thẳng, một nhịp. Lúc chạm nắm tay trái ngang ức, đi thẳng qua rồi quay lại.", 2.50f, 2.5f, Line::Men, Move::Fwd, -1, 0},
     {"Kote", "Giơ vừa đủ thấy kote qua giữa hai tay. Lúc chạm nắm tay trái ngang rốn, hai tay duỗi.", 2.50f, 2.4f, Line::KoteMigi, Move::Fwd, -1, 0},
     {"Dou", "Giơ như men, lật cổ tay trên đầu rồi chém chéo 45 độ vào dou phải của đối thủ.", 2.50f, 2.5f, Line::DouMigi, Move::Fwd, -1, 0},
-    {"Hidari-dou", "Quen gọi là gyaku-dou. Như dou nhưng lật sang bên kia, vào dou trái của đối thủ.", 2.50f, 2.5f, Line::DouHidari, Move::Fwd, -1, 0},
+    {"Gyaku-dou", "Luật ghi là hidari-dou. Như dou nhưng lật sang bên kia, vào dou trái của đối thủ.", 2.50f, 2.5f, Line::DouHidari, Move::Fwd, -1, 0},
     {"Tsuki", "Không giơ kiếm. Hai tay siết vào trong và duỗi thẳng, tay trái không nhấc cao, đâm xong về chudan ngay.", 2.02f, 1.7f, Line::Tsuki, Move::None, -1, 0},
     {"Hiki-men", "Từ thế áp sát, chân trái lùi trước, vừa lùi vừa đánh men rồi giữ khoảng cách.", 0.90f, 2.0f, Line::Men, Move::Back, -1, 0},
     {"Men-kaeshi-men", "Đưa hai tay ra trước đỡ men bằng mặt trái shinai, lật kiếm đánh men.", 2.50f, 2.6f, Line::Men, Move::Fwd, 0, 0},

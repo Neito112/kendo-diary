@@ -371,6 +371,7 @@ void Match::StartStrike(int i, Line line, V2 dir, Move move) {
   me.strike = StrikeInfo();
   StrikeInfo& s = me.strike;
   s.line = line;
+  s.startGap = DistXZ(me.pos, f[1 - i].pos);
   s.dir = dir;
   s.move = move;
   s.fromLunge = st.kind == StepKind::Lunge;
@@ -397,6 +398,7 @@ void Match::StartCounter(int i, bool right) {
   const CounterDef& c = CounterFor(me.guard, right);
   me.strike = StrikeInfo();
   me.strike.line = c.line;
+  me.strike.startGap = DistXZ(me.pos, f[1 - i].pos);
   me.strike.move = c.side;
   me.strike.counter = true;
   me.strike.technique = idx + 1;
@@ -588,6 +590,8 @@ void Match::ResolveContact(int i) {
   Fighter& me = f[i];
   Fighter& op = f[1 - i];
   StrikeInfo& s = me.strike;
+  last[i].special = 0;
+  last[i].against = Line::None;
   s.resolved = true;
   me.sinceContact = 0.0f;
   me.judged = false;
@@ -648,13 +652,16 @@ void Match::ResolveContact(int i) {
 
   JudgeReport& rep = last[i];
   rep.special = 0;
-  if (op.act == Act::Strike && !op.strike.resolved) {
+  rep.against = Line::None;
+  if (s.technique > 0) {
+    // phản đòn không mang tiền tố
+  } else if (op.act == Act::Strike && !op.strike.resolved && !op.strike.counter &&
+             op.actT <= 0.35f * op.strike.contact) {
     rep.special = 1;
-  } else if (op.step.kind == StepKind::DeepBack || (op.step.kind == StepKind::Small && Dot(op.step.delta, Forward(op.yaw)) < -0.1f)) {
-    rep.special = 2;
   } else if (me.sinceDodge < 1.0f && op.strike.result == Result::Whiff && op.sinceContact < 1.0f) {
     rep.special = 3;
-  } else if (s.move == Move::Back) {
+    rep.against = op.strike.line;
+  } else if (s.move == Move::Back && s.startGap <= 1.35f) {
     rep.special = 4;
   }
 
