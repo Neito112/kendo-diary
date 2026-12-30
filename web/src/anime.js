@@ -4,6 +4,7 @@
 // Sân, dáng người và luật đấu không đổi, chỉ đổi cách tô.
 import * as THREE from "three";
 import { FullScreenQuad } from "three/addons/postprocessing/Pass.js";
+import { FXAAShader } from "three/addons/shaders/FXAAShader.js";
 
 export const LOOKS = [{ id: "that", name: "Tả thực" }, { id: "anime", name: "Anime" }];
 
@@ -44,24 +45,27 @@ export function celMaterial(color, { gloss = 0, side = THREE.FrontSide, vertexCo
 }
 
 // ---------- Màu phẳng của sân. Kênh alpha giữ số của vật liệu, lượt kẻ nét dựa vào đó: người là 0, có đuôi .5 là không kẻ (lá, cỏ, rơm).
-const sun = { litS: { value: new THREE.Vector3() }, shadeS: { value: new THREE.Vector3() }, haze: { value: new THREE.Vector4() }, keyS: light.key };
-const FUZZY = /^(la_|co_|reu|rom|duong_xi|tuyet|soi|rung|vo_|cay_|than_|dat|toi_xa|troi_|la$)/, GRAPHIC = /^(giay_|den_|muc|chu_|vai_|co_quoc|bang|tranh|ke_mau|vach)/, SEAMS = /^(mai|gach|da_cham|ngoi|lat)/;
+const sun = { litS: { value: new THREE.Vector3() }, shadeS: { value: new THREE.Vector3() }, haze: { value: new THREE.Vector4() }, shine: { value: new THREE.Vector4() }, keyS: light.key };
+// Theo tên vật liệu của sân: lá và cỏ (không kẻ nét), hình có chữ hay ô giấy (giữ nguyên ảnh), chỗ có mạch (gạch, ngói), chỗ hai sắc mép rõ (vỏ cây, đá, đất), sàn gỗ.
+const LEAF = /^(la_|co_hoi|duong_xi|rom|mai_rom|toi_xa|toi_kin)/, GRAPHIC = /^(giay_|den_|muc|chu_|bang_|co_truong|khan)/, SEAMS = /^(gach|ngoi|mai_ton)/, PATCH = /^(vo_[^g]|vo$|vo_g$|da_g$|da$|da_g|reu|dat|soi|tuyet|cay_)/, FLOOR = /^(go_san|go_deck)/;
+const QUIET = /^(ke_mau|vach|soi|tuyet|reu|dat_co|da_nguoi|toc|ao_khan)/; // có màu riêng nhưng không cần nét
 function flat(m, n, info) {
-  const kind = GRAPHIC.test(m.name) ? "hinh" : FUZZY.test(m.name) ? "la" : SEAMS.test(m.name) ? "khe" : m.userData.planks ? "van" : "phang";
+  const kind = GRAPHIC.test(m.name) ? "hinh" : LEAF.test(m.name) ? "la" : SEAMS.test(m.name) ? "khe" : PATCH.test(m.name) ? "hai" : m.userData.planks ? "van" : "phang", floor = m.userData.planks || FLOOR.test(m.name), wood = /^go_/.test(m.name);
   const glows = /^(giay_|den_)/.test(m.name), baked = m.userData.baked;
   const c = new THREE.MeshLambertMaterial({ map: m.map, color: m.color, vertexColors: m.vertexColors, alphaTest: m.alphaTest, side: m.side, polygonOffset: m.polygonOffset, polygonOffsetFactor: m.polygonOffsetFactor, polygonOffsetUnits: m.polygonOffsetUnits, toneMapped: false, fog: false });
   c.name = m.name;
   const glow = glows && m.emissive ? m.emissive : null;
   c.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, sun, { num: { value: n + (kind === "la" ? 0.5 : 0) }, sangMax: { value: info?.sang_max ?? 1 }, glow: { value: glow ?? new THREE.Color(0, 0, 0) } });
+    Object.assign(s.uniforms, sun, { num: { value: n + (kind === "la" || QUIET.test(m.name) ? 0.5 : 0) }, sangMax: { value: info?.sang_max ?? 1 }, glow: { value: glow ?? new THREE.Color(0, 0, 0) } });
     if (baked) s.vertexShader = "attribute vec4 color_1;\nvarying vec3 vSang;\n" + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n  vSang = color_1.rgb;");
     s.vertexShader = "varying float vFar;\n" + s.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\n  vFar = length( mvPosition.xyz );");
-    s.fragmentShader = `uniform vec3 litS, shadeS, keyS, glow; uniform vec4 haze; uniform float num, sangMax; varying float vFar; ${baked ? "varying vec3 vSang;" : ""} float seam = 0.0;
+    s.fragmentShader = `uniform vec3 litS, shadeS, keyS, glow; uniform vec4 haze, shine; uniform float num, sangMax; varying float vFar; ${baked ? "varying vec3 vSang;" : ""} float seam = 0.0;
       float lum( vec3 c ){ return dot( c, vec3( 0.299, 0.587, 0.114 ) ); }\n` + s.fragmentShader
       .replace("#include <map_fragment>", `#ifdef USE_MAP
           vec4 sharp = texture2D( map, vMapUv );
-          vec3 local = ${kind === "hinh" ? "sharp.rgb" : `textureLod( map, vMapUv, ${{ la: "4.0", van: "4.0", khe: "5.0", phang: "12.0" }[kind]} ).rgb`};
-          ${kind === "khe" || kind === "van" ? "seam = 1.0 - smoothstep( 0.42, 0.62, lum( texture2D( map, vMapUv, 1.0 ).rgb ) / max( lum( local ), 1e-3 ) );" : ""}
+          vec3 local = ${kind === "hinh" ? "sharp.rgb" : `textureLod( map, vMapUv, ${{ la: "4.0", van: "4.0", khe: "12.0", hai: "12.0", phang: "12.0" }[kind]} ).rgb`};
+          ${kind === "khe" || kind === "van" ? "seam = 1.0 - smoothstep( 0.42, 0.62, lum( texture2D( map, vMapUv, 1.0 ).rgb ) / max( lum( textureLod( map, vMapUv, 5.0 ).rgb ), 1e-3 ) );" : ""}
+          ${kind === "hai" ? "float spot = lum( textureLod( map, vMapUv, 3.5 ).rgb ) / max( lum( local ), 1e-3 ), ws = max( fwidth( spot ) * 0.7, 0.02 ); local *= mix( 0.74, 1.0, smoothstep( 0.86 - ws, 0.86 + ws, spot ) );" : ""}
           diffuseColor *= vec4( local, sharp.a );
         #endif`)
       .replace("#include <color_fragment>", `#include <color_fragment>
@@ -72,7 +76,7 @@ function flat(m, n, info) {
       .replace("#include <lights_lambert_fragment>", "#include <lights_lambert_fragment>\n  material.diffuseColor = vec3( 1.0 );")
       .replace("#include <opaque_fragment>", `
         vec3 base = pow( max( diffuseColor.rgb, 0.0 ), vec3( 0.4545 ) );
-        float v = lum( base ); base = max( mix( vec3( v ), base, 1.22 ), 0.0 ); base *= ( 0.14 + 0.94 * pow( v, 0.86 ) ) / max( v, 0.02 );
+        float v = lum( base ); base = max( mix( vec3( v ), base, ${floor ? "0.80" : wood ? "0.95" : "1.22"} ), 0.0 ); base *= ( ${floor ? "0.30 + 0.78 * pow( v, 0.90 )" : "0.14 + 0.94 * pow( v, 0.86 )"} ) / max( v, 0.02 );
         float lit = 0.0;
         #if NUM_DIR_LIGHTS > 0
           float nl = saturate( dot( normal, directionalLights[ 0 ].direction ) );
@@ -88,11 +92,12 @@ function flat(m, n, info) {
         vec3 c = mix( dark, base * litS + 0.035, lit );
         c = mix( c, c * vec3( 0.46, 0.36, 0.44 ), seam * ( 1.0 - smoothstep( 7.0, 22.0, vFar ) ) * 0.9 );
         ${glows ? "c = mix( vec3( 1.0, 0.985, 0.94 ), pow( max( glow, 0.0 ), vec3( 0.4545 ) ), 0.35 ) * mix( 0.62, 1.0, smoothstep( 0.30, 0.45, v ) );" : ""}
+        ${floor ? "c = mix( c, shine.rgb, shine.w * pow( 1.0 - saturate( dot( normal, normalize( vViewPosition ) ) ), 3.0 ) );" : ""}
         c = mix( c, haze.rgb, 1.0 - exp( -haze.w * haze.w * vFar * vFar ) );
         gl_FragColor = vec4( min( c, 1.0 ), num );`)
       .replace(/#include <(tonemapping_fragment|colorspace_fragment|fog_fragment|premultiplied_alpha_fragment|dithering_fragment)>/g, "");
   };
-  c.customProgramCacheKey = () => `phang-${kind}-${glows}-${!!baked}`;
+  c.customProgramCacheKey = () => `phang-${kind}-${glows}-${!!baked}-${floor}-${wood}`;
   return c;
 }
 // Vòm trời là ảnh vẽ sẵn: làm mịn, kéo trong hơn.
@@ -108,13 +113,13 @@ function sky(m, n) {
 }
 // Màu nắng, màu bóng, màu xa của tranh. Sân nào cần khác thì ghi `anime: {...}` trong COURTS.
 const PALETTE = {
-  trong: { lit: [1.12, 1.07, 0.96], shade: [0.86, 0.84, 0.95], haze: [0.93, 0.95, 0.98, 0], sky: [0.70, 0.86, 0.98] },
-  ngoai: { lit: [1.10, 1.06, 0.95], shade: [0.60, 0.63, 0.86], haze: [0.80, 0.92, 0.95, 0.018], sky: [0.74, 0.90, 0.98] },
+  trong: { lit: [1.12, 1.07, 0.96], shade: [0.84, 0.85, 0.98], haze: [0.93, 0.95, 0.98, 0], shine: [0.90, 0.95, 1.0, 0.55], sky: [0.70, 0.86, 0.98] },
+  ngoai: { lit: [1.10, 1.06, 0.95], shade: [0.62, 0.65, 0.93], haze: [0.80, 0.92, 0.95, 0.018], shine: [0.80, 0.92, 1.0, 0.18], sky: [0.74, 0.90, 0.98] },
 };
 
 // Bóng tròn dưới chân, một mảng phẳng như trong phim vẽ. Chỉ làm tối sàn, không đụng kênh alpha.
 export function footShade() {
-  const m = new THREE.Mesh(new THREE.CircleGeometry(1, 28), new THREE.MeshBasicMaterial({ color: 0x1a1030, transparent: true, opacity: 0.42, depthWrite: false, toneMapped: false, fog: false, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor }));
+  const m = new THREE.Mesh(new THREE.CircleGeometry(1, 28), new THREE.MeshBasicMaterial({ color: 0x1a1030, transparent: true, opacity: 0.34, depthWrite: false, toneMapped: false, fog: false, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor }));
   m.rotation.x = -Math.PI / 2; m.renderOrder = 1; m.visible = false;
   return m;
 }
@@ -147,8 +152,8 @@ void main(){
   float e = 0.8, a1 = N( vec2( e, 0.0 ) ), a2 = N( vec2( -e, 0.0 ) ), a3 = N( vec2( 0.0, e ) ), a4 = N( vec2( 0.0, -e ) );
   float ok = plain( s.a ) * plain( a1 ) * plain( a2 ) * plain( a3 ) * plain( a4 ) * ( 1.0 - who );
   float bend1 = max( 0.0, 2.0 * d - min( D( vec2( 1.0, 0.0 ) ) + D( vec2( -1.0, 0.0 ) ), D( vec2( 0.0, 1.0 ) ) + D( vec2( 0.0, -1.0 ) ) ) ) * m;
-  float line = max( min( 1.0, 0.5 * ( other( s.a, a1 ) + other( s.a, a2 ) + other( s.a, a3 ) + other( s.a, a4 ) ) ) * ok, smoothstep( 0.03, 0.08, bend1 / ( 1.0 + zn * 0.15 ) ) * ok );
-  c = mix( c, c * vec3( 0.40, 0.31, 0.40 ), line * 0.85 * ( 1.0 - smoothstep( 9.0, 26.0, zn ) ) );
+  float line = max( min( 1.0, 0.5 * ( other( s.a, a1 ) + other( s.a, a2 ) + other( s.a, a3 ) + other( s.a, a4 ) ) ) * ok, smoothstep( 0.05, 0.11, bend1 / ( 1.0 + zn * 0.15 ) ) * ok );
+  c = mix( c, c * vec3( 0.40, 0.31, 0.40 ), line * 0.85 * ( 1.0 - 0.8 * smoothstep( 7.0, 20.0, zn ) ) );
   c = mix( c, vec3( 0.075, 0.05, 0.10 ), ink * 0.96 );
   c = 1.0 - ( 1.0 - c ) * ( 1.0 - texture2D( tGlow, vUv ).rgb * 0.22 );
   // Nét tốc độ dồn vào giữa màn hình, chỉ ở ngoài rìa để không che shinai
@@ -187,18 +192,21 @@ export class Look {
     if (stage.sun) { stage.sun.shadow.radius = this.on ? 1.2 : 3; light.key.value.copy(stage.sun.position).sub(stage.sun.target.position).normalize(); }
     if (!this.on) return;
     const out = !!stage.info?.suong, pal = { ...PALETTE[out ? "ngoai" : "trong"], ...this.courts.now?.anime };
-    sun.litS.value.set(...pal.lit); sun.shadeS.value.set(...pal.shade); sun.haze.value.set(...pal.haze);
+    sun.litS.value.set(...pal.lit); sun.shadeS.value.set(...pal.shade); sun.haze.value.set(...pal.haze); sun.shine.value.set(...pal.shine);
     light.lit.value.setRGB(...(pal.figLit ?? [1.03, 1.0, 0.95])); light.shade.value.setRGB(...(pal.figShade ?? [0.62, 0.60, 0.82]));
     // Đổi chất liệu của cả sân sang màu phẳng. strip() trả lại như cũ, và phải chạy trước khi sân bị dọn.
     this.real = { background: this.scene.background, meshes: [] };
     this.scene.background = new THREE.Color().setRGB(...pal.sky, THREE.LinearSRGBColorSpace);
+    this.floorNo = null;
     const made = (this.made = new Map());
     stage.root.traverse((o) => {
       const m = o.material;
       if (!o.isMesh || !m || Array.isArray(m) || (m.isShaderMaterial && !/^troi_/.test(m.name))) return;
       if (!made.has(m)) {
+        // Lòng khe ván dùng chung số với mặt ván, để không kẻ thêm nét chồng lên khe.
+        const n = /^khe_san/.test(m.name) ? this.floorNo ?? made.size + 2 : made.size + 2; if (FLOOR.test(m.name) || /^khe_san/.test(m.name)) this.floorNo = n;
         m.userData.baked = !!o.geometry.attributes.color_1;
-        made.set(m, /^troi_/.test(m.name) ? sky(m, made.size + 2) : flat(m, made.size + 2, stage.info));
+        made.set(m, /^troi_/.test(m.name) ? sky(m, n) : flat(m, n, stage.info));
       }
       this.real.meshes.push([o, m]); o.material = made.get(m);
     });
@@ -230,11 +238,13 @@ export class Look {
     [this.glowA, this.glowB] = [small(), small()];
     this.glow = pass({ tFrom: { value: null }, dir: { value: new THREE.Vector2() }, cut: { value: 0 } }, GLOW);
     this.final = pass({ tScene: { value: this.rt.texture }, tDepth: { value: depthTexture }, tGlow: { value: this.glowB.texture }, px: { value: new THREE.Vector2() }, near: { value: 0.05 }, far: { value: 200 }, burst: { value: 0 }, seed: { value: 0 }, aspect: { value: 1 } }, FINAL);
+    this.last = new THREE.WebGLRenderTarget(4, 4, { depthBuffer: false });
+    this.smooth = new THREE.ShaderMaterial({ uniforms: { tDiffuse: { value: this.last.texture }, resolution: { value: new THREE.Vector2() } }, vertexShader: FXAAShader.vertexShader, fragmentShader: FXAAShader.fragmentShader, depthTest: false, depthWrite: false, toneMapped: false, blending: THREE.NoBlending });
     this.quad = new FullScreenQuad(); this.w = 0;
   }
   drop() {
     this.rt.depthTexture.dispose();
-    for (const x of [this.rt, this.glowA, this.glowB, this.glow, this.final]) x.dispose();
+    for (const x of [this.rt, this.glowA, this.glowB, this.last, this.glow, this.final, this.smooth]) x.dispose();
     this.quad.dispose(); this.rt = null;
   }
   // Có đòn trúng đẹp: nét tốc độ lóe lên rồi tắt
@@ -251,6 +261,7 @@ export class Look {
     if (this.w !== W || this.h !== H) {
       this.w = W; this.h = H; this.rt.setSize(W, H);
       const h = Math.min(H, this.height), gh = Math.max(90, Math.round(h / 4)), gw = Math.round((W * gh) / H);
+      this.last.setSize(W, H); this.smooth.uniforms.resolution.value.set(1 / W, 1 / H);
       this.glowA.setSize(gw, gh); this.glowB.setSize(gw, gh);
       const p = Math.max(0.7, H / 900); this.final.uniforms.px.value.set(p / W, p / H);
       this.final.uniforms.aspect.value = W / H;
@@ -267,6 +278,6 @@ export class Look {
     g.tFrom.value = this.glowA.texture; g.cut.value = 0; g.dir.value.set(0, 1.4 / this.glowA.height); go(this.glow, this.glowB);
     this.burst = Math.max(0, this.burst - dt / 0.32);
     this.final.uniforms.burst.value = this.burst;
-    go(this.final, null);
+    go(this.final, this.last); go(this.smooth, null); // lượt cuối làm mịn mép nét mực
   }
 }
