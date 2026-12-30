@@ -57,13 +57,15 @@ def ban_gap(k,c,rz,G,mt,L=1.8,khan=None):
         k.box((0,0,.722),(L+.02,.47,.012),khan,ch=.003); X=np.linspace(-L/2-.01,L/2+.01,40); P=np.array([[(x,-.238-.012*v*(1+math.sin(x*14)),.72-.50*v) for v in(0,.5,1)] for x in X]); k.grid(P[::-1],khan,np.array([[(x*8,v*4) for v in(0,.5,1)] for x in X])[::-1],1.)
     k.end()
 def huy_hieu(k,c,u,r,vang,kem):
+    def them(V,F,mt):   # quay mặt ra phía trước, để nướng sáng đúng bên
+        V=np.array(V); F=[f if np.cross(V[f[1]]-V[f[0]],V[f[2]]-V[f[1]])@np.cross(nz(u),(0,0,1))>0 else f[::-1] for f in F]; k.add(V,F,np.zeros((len(V),2)),mt,1.)
     """huy hiệu trường tự vẽ: năm cánh hoa quanh hai thanh shinai chéo"""
     c=np.asarray(c,float);u=nz(u);n=np.cross(u,(0,0,1));Z=np.array([0,0,1.]); pt=lambda x,y,d:c+u*x*r+Z*y*r+n*d
-    a=np.linspace(0,2*np.pi,49); k.add([pt(math.cos(t)*q,math.sin(t)*q,.004) for q in(.92,1.) for t in a],[[i,i+1,50+i,49+i] for i in range(48)],np.zeros((98,2)),vang,1.)
+    a=np.linspace(0,2*np.pi,49); them([pt(math.cos(t)*q,math.sin(t)*q,.004) for q in(.92,1.) for t in a],[[i,i+1,50+i,49+i] for i in range(48)],vang)
     for i in range(5):
         t=np.pi/2+i*2*np.pi/5; V=[]
         for x,y in((0,.10),(.20,.34),(.24,.58),(.10,.78),(0,.70),(-.10,.78),(-.24,.58),(-.20,.34)): V.append(pt(y*math.cos(t)-x*math.sin(t),y*math.sin(t)+x*math.cos(t),.004))
-        k.add(V,[list(range(8))],np.zeros((8,2)),vang,1.)
+        V=[pt(0,0,.004)]*0+V; m_=np.mean(V,0); them([m_]+V,[[0,j+1,(j+1)%8+1] for j in range(8)],vang)
     for s in(-1,1): k.beam(pt(-.62*s,-.62,.012),pt(.62*s,.62,.012),r*.05,.006,kem,up=n,ch=.001)
 def build():
     reset(); G=vln(); rr=np.random.default_rng(44); Z=np.array([0,0,1.]); G['muc']=mat('muc','muc',alpha=True,rough=.7,vc=False)

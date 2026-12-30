@@ -1,6 +1,6 @@
 # Sân 9: Sân tuyết, đêm trăng, bốn giỏ lửa
 from ngoaitroi import *
-TT=dict(ten='Sân tuyết đêm đuốc',phoi=.75,phoi_web=2.1,nen=[.075,.12,.22],suong=dict(mau=[.075,.12,.22],day=.012),ban_kinh_bong=14,la_sang=[.11,.16,.30],sang_troi=1.,mau_vach=[.40,.03,.02],hat_roi=dict(hop=[-13,0,-13,13,8,13],so=1600,mau=[.85,.90,1.],co=.04))
+TT=dict(ten='Sân tuyết đêm đuốc',phoi=.75,phoi_web=1.8,nen=[.075,.12,.22],suong=dict(mau=[.075,.12,.22],day=.012),ban_kinh_bong=14,la_sang=[.11,.16,.30],sang_troi=1.,mau_vach=[.40,.03,.02],hat_roi=dict(hop=[-13,0,-13,13,8,13],so=1600,mau=[.85,.90,1.],co=.04))
 MAY=[((-7.0,-9.2,1.75),(4.6,4.,1.9),60),((8.2,-7.0,1.7),(-6.4,6.8,2.0),60),((-3.6,-2.2,1.6),(12,1.,2.0),58)]
 DEN=(-8,12,9); L4=[(s*7.6,t*7.6) for s in(-1,1) for t in(-1,1)]
 def cao(X,Y):

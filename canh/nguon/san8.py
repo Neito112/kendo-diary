@@ -1,6 +1,6 @@
 # Sân 8: Sân đình làng Việt, hoàng hôn
 from san4 import *; from san4 import man,ong
-TT=dict(ten='Sân đình làng Việt',phoi=.42,phoi_web=1.35,sang_troi=.75,nen=[.86,.66,.50],suong=dict(mau=[.86,.66,.50],day=.0045),ban_kinh_bong=20,nhan_sang=.75,la_sang=[.95,.78,.62],mau_phu=dict(la_da=[.95,.95,.7]))
+TT=dict(ten='Sân đình làng Việt',phoi=.42,phoi_web=1.35,sang_troi=1.,nen=[.86,.66,.50],suong=dict(mau=[.86,.66,.50],day=.0045),ban_kinh_bong=20,nhan_sang=.75,la_sang=[.95,.78,.62],mau_phu=dict(la_da=[.95,.95,.7]))
 MAY=[((-8.8,-8.2,1.75),(7.,1.8,2.7),60),((8.2,-6.2,1.75),(-8.5,7.6,3.3),62),((-4.6,-2.6,1.6),(14,.8,2.6),56)]
 DEN=(-14,-7,6.2)
 def cay_da(name,G,seed=5):
