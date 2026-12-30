@@ -99,6 +99,7 @@ if (process.env.CLIP) {
     const set = (q, l) => page.evaluate(async (a, b) => { const k = window.kendo; await k.setLook(b); k.quality.set(a); await k.courts.queue; }, q, l);
     const measure = () => page.evaluate(() => { const k = window.kendo, R = k.courts.renderer, gl = R.getContext(), px = new Uint8Array(4); const one = () => { k.advance(0, true); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); }; one(); const t = performance.now(); one(); one(); return { ms: Math.round((performance.now() - t) / 2), rong: gl.drawingBufferWidth, san: k.courts.id, nho: `${R.info.memory.geometries}/${R.info.memory.textures}`, kieu: k.look.id }; });
     await page.evaluate(() => { window.kendo.courts.only = null; });
+    await page.select("#court", CANH);
     await page.select("#rank", "8"); await page.select("#rank2", "9"); await begin("xem"); await go(7);
     for (const [q, l] of [["cao", "that"], ["cao", "anime"], ["vua", "anime"], ["thap", "that"], ["thap", "anime"], ["nhe", "that"], ["nhe", "anime"], ["cao", "that"]]) {
       await set(q, l); const m = await measure(); console.log(`mức ${q} ${l}`, JSON.stringify(m)); await shot(`hinh-${CANH}-${q}-${l}`);
