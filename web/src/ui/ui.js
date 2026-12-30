@@ -307,7 +307,7 @@ export class UI {
       y += 44;
       for (const c of COURTS.filter((x) => x.group === group)) {
         rows.push({ key: c.id, name: c.name, locked: !c.ready, court: c,
-          rightFn: () => !c.ready ? "đang dựng" : this.courtPick.shown === c.id && this.ctx.courts.loading ? "Đang mở" : c.floor,
+          rightFn: () => !c.ready ? "đang dựng" : this.courtPick.shown === c.id && this.ctx.courts.loading ? "Đang mở" : c.ranked ? c.floor : "chỉ đấu tự do",
           sub: c.floor, y });
         y += 56;
       }
