@@ -48,6 +48,7 @@ struct Tuning {
   // Trận
   float matchSeconds = 180.0f;
   float courtHalf = 5.0f;
+  float tClinch = 3.0f;  // áp sát quá một hơi thở mà không ai đánh thì trọng tài tách ra
   float swapDou = 0.0f;  // 1 thì đảo dou trái, phải
 };
 

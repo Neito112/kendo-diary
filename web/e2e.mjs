@@ -5,7 +5,7 @@ import { createServer } from "node:http";
 import { extname, join } from "node:path";
 import puppeteer from "puppeteer-core";
 
-const root = new URL("../choi/", import.meta.url).pathname, out = process.env.OUT ?? "anh";
+const root = new URL("../", import.meta.url).pathname, out = process.env.OUT ?? "anh";
 mkdirSync(join(out, "clip"), { recursive: true });
 const types = { ".html": "text/html", ".js": "text/javascript", ".wasm": "application/wasm", ".woff2": "font/woff2" };
 const server = createServer((q, r) => {
@@ -21,8 +21,11 @@ const page = await browser.newPage();
 const errors = [];
 page.on("pageerror", (e) => errors.push(String(e)));
 page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
-await page.goto("http://localhost:8123/?kiem=1" + (process.env.CLIP ? `&hat=${process.env.HAT ?? 1}` : ""));
-await page.waitForSelector("#menu:not([hidden])", { timeout: 120000 });
+// Bài chơi thử chạy trên sàn đơn giản cho nhanh. CANH=san1 thì chạy trên sân đó.
+const CANH = process.env.CANH ?? "dojo";
+if (process.env.CLIP === "san-hong") { await page.setRequestInterception(true); page.on("request", (q) => (q.url().endsWith(".glb") ? q.abort() : q.continue())); }
+await page.goto(`http://localhost:8123/choi/?kiem=1&canh=${CANH}` + (process.env.CLIP ? `&hat=${process.env.HAT ?? 1}` : ""));
+await page.waitForSelector("#menu:not([hidden])", { timeout: 240000 });
 
 let clip = 0, filming = false;
 const go = async (s, draw = false) => {
@@ -85,6 +88,52 @@ if (process.env.CLIP) {
     }
     await finish();
   }
+  if (process.env.CLIP === "san-hong") { // tệp hình của sân không tải được: vẫn vào trận được trên sàn đơn giản
+    assert.equal(await page.evaluate(() => window.kendo.courts.id), "dojo");
+    assert.match(await page.$eval("#court-note", (e) => e.textContent), /^Không tải được Võ đường gỗ cổ/);
+    await shot("san-hong-menu"); await begin("dau"); await go(1); await shot("san-hong-tran");
+    errors.splice(0, errors.length, ...errors.filter((e) => !/ERR_FAILED/.test(e)));
+    await finish();
+  }
+  if (process.env.CLIP === "san") { // một trận đủ ba phút trên sân thật, rồi đổi sân qua lại
+    assert.equal(await page.evaluate(() => window.kendo.courts.id), CANH, "mở đúng sân");
+    const seeable = async (when) => { // từ máy quay thấy được đầu và hông cả hai người
+      await page.evaluate(() => window.kendo.advance(0, true));
+      const bad = await page.evaluate(() => { const k = window.kendo, s = k.core.state(); return s.f.flatMap((f) => [1.6, 0.9].map((y) => k.courts.blocked(f.x, y, f.z))).filter(Boolean); });
+      assert.deepEqual(bad, [], `máy quay bị che ${when}`);
+    };
+    await page.select("#rank", "8"); await page.select("#rank2", "9");
+    await begin("xem"); await go(0.2); await shot(`${CANH}-hajime`); await seeable("lúc bắt đầu");
+    const seen = { far: 0, reel: 0 };
+    for (let n = 0; n < 500 && !await page.$eval("#review", (e) => !e.hidden); n++) {
+      await go(1);
+      const s = await st(), r = await reeling();
+      seen.far = Math.max(seen.far, ...s.f.map((f) => Math.max(Math.abs(f.x), Math.abs(f.z)))); seen.reel += r;
+      if (n % 6 === 0 || r) await seeable(`ở giây ${n}${r ? ", đang tua lại" : ""}`);
+      if (n === 12 || n === 40) await shot(`${CANH}-tran-${n}`);
+      if (r && seen.reel < 9 && seen.reel % 2) await shot(`${CANH}-tua-${seen.reel}`);
+    }
+    assert.equal(await page.$eval("#review", (e) => !e.hidden), true, "trận chạy tới hết và ra màn xem lại");
+    console.log(`DAT trận trên ${CANH}: đi xa tâm nhất ${seen.far.toFixed(2)} m, ${seen.reel} giây tua lại`);
+    await shot(`${CANH}-xem-lai`);
+    // góc máy tệ nhất: người chơi lùi sát mép sân, phóng xa hết cỡ, cả hai bên vai
+    await begin("danh");
+    await page.evaluate(() => window.kendo.core.camera(1, 1.45, 0)); await go(0.5); await shot(`${CANH}-tap`); await seeable("khi phóng xa hết cỡ");
+    await page.evaluate(() => window.kendo.start("dongtac")); await go(1); await shot(`${CANH}-dong-tac`);
+    for (let i = 0; i < await page.evaluate(() => window.kendo.moves.items.length); i++) {
+      await page.evaluate((k) => window.kendo.moves.play(k, false), i); await go(1.2, true);
+      assert.deepEqual(await page.evaluate(() => { const k = window.kendo, s = k.core.state(); return s.f.map((f) => k.courts.blocked(f.x, 1.2, f.z, k.moves.side)).filter(Boolean); }), [], `xem động tác ${i}: bị che`);
+    }
+    await page.evaluate(() => { window.kendo.courts.only = null; });
+    const mem = () => page.evaluate(() => { window.kendo.advance(0, true); return { ...window.kendo.courts.renderer.info.memory }; });
+    const other = CANH === "san1" ? "san2" : "san1", marks = [];
+    for (let i = 0; i < 4; i++) { for (const c of [other, "dojo", CANH]) assert.equal(await page.evaluate((x) => window.kendo.courts.use(x), c), c); marks.push(await mem()); }
+    console.log("bộ nhớ hình sau mỗi vòng đổi sân", JSON.stringify(marks));
+    assert.deepEqual(marks[3], marks[1], "đổi sân qua lại không được để rác");
+    const last = await page.evaluate(() => { const c = window.kendo.courts; return Promise.all([c.use("san1"), c.use("dojo"), c.use("san2")]).then(() => c.id); });
+    assert.equal(last, "san2", "đổi dồn dập thì lấy sân cuối");
+    await finish();
+  }
   if (process.env.CLIP.startsWith("xemlai")) { // màn xem lại từng đòn, mở ở một đòn trúng mà không được tính
     await page.select("#rank", "8"); await page.select("#rank2", "9");
     await toReel(); await go(0.6); await page.keyboard.press("KeyF"); await go(0.6);
@@ -139,7 +188,7 @@ await shot("01-man-hinh-chinh");
 
 // Xem từng động tác
 await page.evaluate(() => window.kendo.start("dongtac"));
-assert.equal(await page.$$eval("#move-list button", (b) => b.length), 15, "đủ mười lăm động tác");
+assert.equal(await page.$$eval("#move-list button", (b) => b.length), 17, "đủ mười bảy động tác");
 await go(1); await shot("20-dong-tac-chudan");
 for (const [i, name, t] of [[2, "men-gio", 1.0], [2, "men-cham", 1.205], [2, "men-qua", 1.5], [3, "kote-cham", 1.105], [4, "dou-cham", 1.225], [6, "tsuki-cham", 1.11], [9, "men-kaeshi-dou", 1.68]]) {
   await page.evaluate((k) => window.kendo.moves.play(k, false), i); await go(t); await shot("21-" + name);

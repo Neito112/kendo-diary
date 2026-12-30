@@ -26,6 +26,7 @@ const TuningEntry* TuningTable(int& count) {
       {"hiraki", "Đúp A, D (mét)", &Tuning::hiraki, 0.4f, 1.5f},
       {"deepBack", "Đúp S (mét)", &Tuning::deepBack, 0.5f, 1.8f},
       {"lunge", "Lao lên (mét)", &Tuning::lunge, 0.6f, 2.2f},
+      {"tClinch", "Áp sát tối đa trước khi wakare (giây)", &Tuning::tClinch, 1.0f, 10.0f},
       {"swapDou", "Đảo dou trái, phải (0 hoặc 1)", &Tuning::swapDou, 0.0f, 1.0f},
   };
   count = static_cast<int>(sizeof(kTable) / sizeof(kTable[0]));

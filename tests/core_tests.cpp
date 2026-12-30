@@ -770,6 +770,78 @@ static void T24_ReplayIsExact() {
   CHECK(ippons >= 6);
 }
 
+// Men chéo: bước chếch bên nào thì kiếm vào men bên đó, chém chừng 45 độ, tay trái vẫn ở giữa thân, vẫn đủ năm điều.
+static void T25_SayuMen() {
+  for (const float gap : {1.7f, 2.0f, 2.3f}) {
+    for (int k = 0; k < 2; ++k) {
+      const float own = k == 0 ? -1.0f : 1.0f;  // -1 là bên trái mình, tức men phải của đối thủ
+      Rig r(gap);
+      bool seen = false;
+      r.each = [&] {
+        if (seen || !r.Count(Ev::Hit, 0)) return;
+        seen = true;
+        const Fighter& me = r.m.f[0];
+        const Fighter& op = r.m.f[1];
+        V3 j[kJointCount];
+        SolveSkeleton(me, j);
+        const V3 right = Right(me.yaw);
+        const V3 off = LerpV(j[jTsuba], j[jTip], me.strike.bladeAt) - TargetPoint(op, Line::Men);
+        const float side = -Dot(off, Right(op.yaw)) * own;
+        CHECK(side > 0.03f && side < 0.16f);                              // chạm bên thái dương
+        const float across = -Dot(j[jEdge], right) * own, down = -j[jEdge].y;
+        CHECK(across > 0.45f && down > 0.45f);                            // lưỡi đi chéo xuống, từ ngoài vào
+        CHECK(Abs(Dot(j[jHaL] - me.pos, right)) < 0.09f);                 // tay trái ở giữa thân
+      };
+      r.Strike(0, kUp, k == 0 ? kA : kD);
+      r.Run(1.6f);
+      CHECK(seen);
+      CHECK(r.Count(Ev::Ippon, 0) == 1);
+      CHECK(r.m.last[0].side == (k == 0 ? 1 : 2));
+    }
+  }
+  Rig r;
+  r.Strike(0, kUp, kW);
+  r.Run(1.6f);
+  CHECK(r.m.last[0].side == 0);
+}
+
+// Áp sát quá ba giây mà không ai đánh: wakare, lùi ra chỗ không đánh ngay được, rồi đấu tiếp. Không ai bị phạt.
+static void T26_Wakare() {
+  const auto together = [](Rig& r, V3 mid) {
+    for (int i = 0; i < 2; ++i) {
+      const V3 d = mid + V3{0, 0, i == 0 ? 0.36f : -0.36f} - r.m.f[i].pos;
+      r.m.f[i].pos = r.m.f[i].pos + d;
+      r.m.f[i].footL = r.m.f[i].footL + d;
+      r.m.f[i].footR = r.m.f[i].footR + d;
+    }
+  };
+  for (const V3 mid : {V3{0, 0, 0}, V3{0, 0, 3.9f}, V3{0, 0, -3.9f}, V3{4.2f, 0, 0}}) {
+    Rig r(2.5f, false);
+    together(r, mid);
+    r.Run(2.8f);
+    CHECK(r.Count(Ev::Wakare, 0) == 0);
+    r.Run(0.4f);
+    CHECK(r.Count(Ev::Wakare, 0) == 1);
+    r.Down(0, kW);
+    r.Down(1, kLmb);
+    r.Run(0.6f);
+    CHECK(r.m.f[1].act == Act::Kamae);  // đang tách thì chưa ai được làm gì
+    r.Up(0, kW);
+    r.Up(1, kLmb);
+    r.Run(0.5f);
+    CHECK(r.Count(Ev::Hajime, 0) == 1);
+    CHECK(r.m.Distance() > 2.5f && r.m.Distance() < 2.9f);
+    CHECK(r.Count(Ev::Hansoku, 0) + r.Count(Ev::Hansoku, 1) == 0);
+    CHECK(r.m.Live());
+  }
+  Rig r(2.5f, false);  // có người đánh thì tính lại từ đầu
+  together(r, {0, 0, 0});
+  r.Run(2.0f);
+  r.Strike(0, kUp, kS);
+  r.Run(1.2f);
+  CHECK(r.Count(Ev::Wakare, 0) == 0);
+}
+
 static void T22_JogaiNeedsWholeFoot() {
   Rig r(2.4f);
   const float half = r.m.tune.courtHalf;
@@ -852,6 +924,8 @@ int main() {
       {"jogai khi cả bàn chân ra ngoài", T22_JogaiNeedsWholeFoot},
       {"đi qua nhau không chồng lên nhau", T23_BodiesNeverMerge},
       {"xem lại đúng y như lúc đấu", T24_ReplayIsExact},
+      {"men trái và men phải", T25_SayuMen},
+      {"áp sát quá lâu thì wakare", T26_Wakare},
   };
   int bad = 0;
   for (const auto& t : all) {
