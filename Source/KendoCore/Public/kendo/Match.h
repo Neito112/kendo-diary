@@ -7,7 +7,7 @@ enum class Phase : unsigned char { Ready, Fight, Encho, Yame, Over };
 
 enum class Ev : unsigned char {
   None, Hajime, Yame, SemeOn, Strike, Change, Feint, Clash, Perfect, Hit, Whiff, Stamp, StepSmall, Dodge,
-  Locked, Exhausted, Harai, CounterGo, Judge, Ippon, Hansoku, Encho, Over, GuardUp, GuardMiss, Count
+  Locked, Exhausted, Harai, CounterGo, Judge, Ippon, Hansoku, Encho, Over, GuardUp, GuardMiss, Wakare, Count
 };
 
 struct Event {
@@ -28,6 +28,7 @@ struct JudgeReport {
   float footOff = 0.0f;
   float age = 99.0f;
   int special = 0;  // 1 debana, 2 hikibana, 3 nuki, 4 hiki
+  int side = 0;     // men chéo: 1 men phải, 2 men trái, gọi theo người bị đánh
 };
 
 class KENDOCORE_API Match {
@@ -42,6 +43,8 @@ class KENDOCORE_API Match {
   int winner = -1;
   bool practice = false;  // tập: không tính giờ, không kết thúc trận
   JudgeReport last[2];
+  float clinch = 0.0f;    // đã áp sát mà không ai đánh bao lâu
+  float parting = 0.0f;   // đang lùi ra theo lệnh wakare, còn bao lâu
 
   void Reset(bool practiceMode);
   void Tick(const Input& a, const Input& b);
@@ -52,6 +55,7 @@ class KENDOCORE_API Match {
   Event EventBack(int back) const { return events_[(evHead_ + evCount_ - 1 - back + kMaxEvents * 2) % kMaxEvents]; }
   float Distance() const { return DistXZ(f[0].pos, f[1].pos); }
   bool Live() const { return phase == Phase::Fight || phase == Phase::Encho; }
+  static float ZanshinNeed(bool counter);  // phải giữ zanshin bao lâu sau khi chạm
   bool WideKote(int who) const { return f[1 - who].stance != Stance::Chudan; }
 
  private:
@@ -79,6 +83,7 @@ class KENDOCORE_API Match {
   void Report(int i);
   void Separate();
   void CheckCourt();
+  void CheckClinch();
   void GiveIppon(int i);
   void EndMatch(int who);
   Move HeldMove(int i, const Input& in) const;

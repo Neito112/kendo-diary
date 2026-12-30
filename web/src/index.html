@@ -17,7 +17,11 @@ html,body{margin:0;height:100%;background:var(--ink);color:var(--paper);font:16p
 [hidden]{display:none!important}
 #view{position:fixed;inset:0;width:100%;height:100%;display:block}
 body.locked{cursor:none}
-#loading{position:fixed;inset:0;display:grid;place-items:center;background:var(--ink);font-family:var(--serif);font-size:20px}
+#loading{position:fixed;inset:0;z-index:9;background:#14100c;font-family:var(--serif);color:var(--paper-dim)}
+#loading-court{position:absolute;left:calc(96*var(--u));bottom:calc(150*var(--u));margin:0;font-size:max(28px,calc(58*var(--u)));line-height:1.1;color:var(--paper)}
+#loading-line{position:absolute;left:calc(96*var(--u));bottom:calc(76*var(--u));margin:0;display:flex;align-items:center;gap:calc(22*var(--u));font-size:max(17px,calc(26*var(--u)));line-height:1.25}
+#loading-bar{display:block;width:calc(300*var(--u));height:3px;background:#efe6d338}#loading-bar i{display:block;height:100%;background:var(--paper);transform:scaleX(0);transform-origin:0 50%}
+#court-note{margin:0;color:var(--gold)}#court-note:empty{display:none}
 .shade{position:fixed;inset:0;background:linear-gradient(90deg,#120c07f2 0%,#120c07d9 38%,#120c0740 72%,#120c0720 100%);overflow:auto}
 .sheet{width:min(680px,100%);min-height:100%;padding:clamp(24px,5vh,56px) clamp(20px,4vw,64px);display:flex;flex-direction:column;gap:22px}
 h1{font:400 clamp(38px,5.2vw,64px)/1.05 var(--serif);margin:0;letter-spacing:-.01em;text-wrap:balance}
@@ -51,7 +55,6 @@ kbd{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 
 .panel{position:fixed;inset:0;display:grid;place-items:center;background:#120c0799}
 .panel>div{display:grid;gap:12px;min-width:270px;padding:28px 32px;background:#1f160ff2;border:1px solid #efe6d333;border-radius:4px;text-align:center}
 .panel .plain{align-self:auto;margin:0;padding:10px 18px;font:400 20px/1.3 var(--serif)}
-#over-score{font:400 44px/1 var(--serif);font-variant-numeric:tabular-nums}
 
 #hud{position:fixed;inset:0;pointer-events:none;opacity:0}
 body.play #hud{opacity:1}
@@ -123,16 +126,47 @@ body.play #hud{opacity:1}
 #five span::before{content:"";width:calc(11*var(--u));height:calc(11*var(--u));border-radius:50%;background:var(--gold)}
 #moves{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 5px #000c}
 #moves::before{content:"";position:absolute;left:60%;top:0;bottom:0;width:1px;background:#120c07}
-#move-list{position:absolute;left:0;top:0;bottom:0;width:212px;padding:18px 0;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(90deg,#120c07d9,#120c0700);pointer-events:auto;overflow:auto}
+#move-list{position:absolute;left:0;top:0;bottom:0;width:212px;padding:18px 0;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(90deg,#120c07f0,#120c07b0 60%,#120c0700);pointer-events:auto;overflow:auto}
 #move-list button{text-align:left;padding:5px 22px;background:none;border:0;font:400 16px/1.35 var(--serif);color:var(--paper-dim)}
 #move-list button:hover{color:var(--paper)}#move-list button.on{color:#ffdf9a;background:linear-gradient(90deg,#b9975a40,#b9975a00)}
 #move-text{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:100%;padding:34px 24px 20px;text-align:center;background:linear-gradient(0deg,#120c07e0,#120c0700)}
 #move-name{font:400 32px/1.15 var(--serif)}#move-note{max-width:78ch;margin:4px auto 0;font-size:16px}
-#move-speed,.view{position:absolute;top:16px;font:400 17px/1 var(--serif)}
+#move-speed,.view{position:absolute;top:16px;font:400 17px/1 var(--serif)}.view{padding:9px 14px;margin:-9px 0 0;background:#120c0799}
 #move-speed{left:60%;transform:translateX(-50%);padding:9px 16px;background:#120c07b8;color:#ffdf9a}
 .view.a{left:30%;transform:translateX(-50%)}.view.b{left:80%;transform:translateX(-50%)}
 #moves .plain{position:absolute;right:20px;top:12px;margin:0;pointer-events:auto;background:#120c0799}
-body.show #hud,body.reel #hud{opacity:0}
+body.show #hud,body.reel #hud,body.review #hud{opacity:0}
+.hints{position:absolute;right:calc(96*var(--u));bottom:calc(42*var(--u));display:flex;gap:calc(36*var(--u));pointer-events:auto}
+.hints>*{display:flex;align-items:center;gap:calc(8*var(--u));padding:0;background:none;border:0;font:400 calc(24*var(--u))/1 var(--serif);color:var(--paper-dim)}
+.hints button:hover{color:var(--paper)}
+.hints kbd{min-width:calc(36*var(--u));height:calc(36*var(--u));padding:0 calc(9*var(--u));border-radius:calc(5*var(--u));font:400 calc(21*var(--u))/1 var(--serif);color:var(--paper);background:linear-gradient(180deg,#3a3836,#191817);border:1px solid #0b0a09;box-shadow:inset 0 1px 0 #ffffff33,0 1px 3px #000a}
+.hints kbd:last-of-type{margin-right:calc(4*var(--u))}
+#review{position:fixed;inset:0;text-shadow:0 1px 5px #000c;font-family:var(--serif);background:linear-gradient(90deg,#0e0b09f0,#0e0b09b8 26%,#0e0b0900 44%,#0e0b0900 64%,#0e0b09c7 77%,#0e0b09eb),linear-gradient(0deg,#0e0b09f2,#0e0b0900 36%)}
+#review header{position:absolute;left:calc(96*var(--u));top:calc(62*var(--u))}
+#review header h2{font-size:calc(58*var(--u));line-height:1.1}#review header em{font:400 calc(28*var(--u))/1 "Shippori Mincho",var(--serif);color:var(--faint);margin-left:calc(8*var(--u))}
+#rv-sub{margin:calc(6*var(--u)) 0 0;font-size:calc(24*var(--u));line-height:1.3;color:var(--paper-dim)}
+#rv-side{position:absolute;left:calc(96*var(--u));top:calc(222*var(--u));width:calc(525*var(--u))}
+#rv-side p{margin:0 0 calc(10*var(--u));font-size:calc(24*var(--u));color:var(--faint)}
+#rv-list{max-height:calc(560*var(--u));overflow:auto;scrollbar-width:none}
+#rv-list button{position:relative;display:block;width:100%;padding:calc(9*var(--u)) calc(22*var(--u));text-align:left;background:none;border:0;border-bottom:calc(3*var(--u)) solid transparent;color:var(--paper-dim)}
+#rv-list button::before{content:"";position:absolute;left:0;top:calc(23*var(--u));width:calc(9*var(--u));height:calc(9*var(--u));border-radius:50%;background:var(--paper)}#rv-list .red::before{background:var(--red-lit)}
+#rv-list b{display:block;font:400 calc(29*var(--u))/1.25 var(--serif)}#rv-list span{display:none;font-size:calc(22*var(--u));line-height:1.35}
+#rv-list button:hover{color:var(--paper)}#rv-list .on{color:var(--paper);background:linear-gradient(90deg,#efe6d326,#efe6d300);border-image:linear-gradient(90deg,#fff,#fff0) 1}
+#rv-list .on b{font-size:calc(34*var(--u))}#rv-list .on span{display:block;color:var(--paper-dim)}
+#rv-why{position:absolute;left:calc(50% + 510*var(--u));width:calc(370*var(--u));top:calc(205*var(--u))}
+#rv-why h2{font-size:calc(29*var(--u));line-height:1.25;padding-bottom:calc(12*var(--u));border-bottom:calc(3*var(--u)) solid;border-image:linear-gradient(90deg,#fff,#fff0) 1}
+#rv-five>div{display:grid;grid-template-columns:calc(66*var(--u)) 1fr;align-items:center;margin-top:calc(13*var(--u))}
+#rv-five i{grid-row:1/3;font:400 calc(23*var(--u))/1 var(--serif);color:var(--paper-dim)}
+#rv-five b{font:400 calc(27*var(--u))/1.2 var(--serif)}#rv-five span{font-size:calc(22*var(--u));line-height:1.3;color:var(--paper-dim)}
+#rv-five .lack i,#rv-five .lack b{color:var(--red-lit)}
+#rv-time{position:absolute;left:calc(50% - 450*var(--u));width:calc(897*var(--u));top:calc(846*var(--u));height:calc(46*var(--u))}
+#rv-play{right:auto;bottom:auto;left:calc(50% + 480*var(--u));top:calc(851*var(--u));gap:calc(28*var(--u))}
+#rv-bar{position:absolute;inset:0;cursor:pointer;touch-action:none}
+#rv-bar>div{position:absolute;top:0;bottom:0;background:#3a332b}#rv-bar .calm{background:#6e6353}#rv-bar .act{background:#b38b48}#rv-bar .zan{background:var(--red)}
+#rv-bar span{position:absolute;left:0;top:calc(100% + 10*var(--u));font-size:calc(22*var(--u));line-height:1;color:var(--paper-dim);white-space:nowrap}#rv-bar .slim span{display:none}
+#rv-hit,#rv-now{position:absolute;pointer-events:none;top:calc(-14*var(--u));bottom:calc(-14*var(--u));width:max(2px,calc(4*var(--u)));margin-left:calc(-3.5*var(--u));background:var(--paper)}
+#rv-hit{opacity:.45;top:0;bottom:0}
+#rv-now span{position:absolute;left:50%;bottom:calc(100% + 8*var(--u));transform:translateX(-50%);white-space:nowrap;font:400 calc(24*var(--u))/1 var(--serif);font-variant-numeric:lining-nums tabular-nums}
 #reel{position:fixed;inset:0;pointer-events:none;opacity:0;text-shadow:0 1px 6px #000c}
 body.play.reel #reel{opacity:1}
 #reel::before,#reel::after{content:"";position:absolute;left:0;right:0;height:calc(84*var(--u));background:var(--ink)}
@@ -151,7 +185,7 @@ body.play.reel #reel{opacity:1}
 </head>
 <body>
 <canvas id="view"></canvas>
-<div id="loading">Đang mở dojo</div>
+<div id="loading"><h2 id="loading-court"></h2><p id="loading-line"><span id="loading-text">Đang mở trận đấu</span><span id="loading-bar"><i></i></span></p></div>
 
 <div id="hud">
   <div id="top"><div class="score" id="red"></div><div id="clock"></div><div class="score" id="white"></div></div>
@@ -178,7 +212,7 @@ body.play.reel #reel{opacity:1}
 
 <div class="shade" id="menu" hidden><main class="sheet">
   <h1>Nhật ký Kendo</h1>
-  <p class="lead">Bản này để thử điều khiển và luật đấu trên máy tính có chuột. Hai người mẫu xám và dojo chỉ là hình tạm, hình thật sẽ làm trong Unreal.</p>
+  <p class="lead">Bản này để thử điều khiển và luật đấu trên máy tính có chuột. Hai người mẫu xám chỉ là hình tạm, hình thật sẽ làm trong Unreal.</p>
   <div class="modes">
     <button class="mode main" data-mode="dau"><b>Đấu với máy</b><span>Hai ippon thắng trận</span></button>
     <button class="mode" data-mode="do"><b>Tập đỡ</b><span>Máy đánh đều, có mũi tên báo hướng</span></button>
@@ -187,6 +221,7 @@ body.play.reel #reel{opacity:1}
     <button class="mode" data-mode="dongtac"><b>Xem từng động tác</b><span>Chậm rồi nhanh, nhìn ngang và nhìn từ trước</span></button>
   </div>
   <div class="opts">
+    <label>Sân đấu <select id="court"></select></label>
     <label>Hạng của máy <select id="rank"></select></label>
     <label>Máy bên đỏ khi xem <select id="rank2"></select></label>
     <label>Thời gian <select id="minutes"><option value="3">3 phút</option><option value="5">5 phút</option></select></label>
@@ -194,6 +229,7 @@ body.play.reel #reel{opacity:1}
     <label><input type="checkbox" id="show-keys"> Hiện phím đang bấm</label>
     <label><input type="checkbox" id="nitou"> Tính đối thủ là nitou (chưa có hình hai kiếm)</label>
   </div>
+  <p id="court-note" role="status"></p>
   <details open><summary>Cách bấm</summary>
     <dl class="keys">
       <dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Bước nhỏ. Giữ phím là lặp từng bước</dd>
@@ -210,9 +246,16 @@ body.play.reel #reel{opacity:1}
 </main></div>
 
 <div class="panel" id="pause" hidden><div><h2 id="pause-title"></h2><button class="plain" id="resume">Chơi tiếp</button><button class="plain" id="again">Làm lại từ đầu</button><button class="plain" id="quit">Về màn hình chính</button></div></div>
-<div class="panel" id="over" hidden><div><h2 id="over-title"></h2><div id="over-score"></div><button class="plain" id="over-replay">Xem lại đòn hay</button><button class="plain" id="over-again">Trận nữa</button><button class="plain" id="over-quit">Về màn hình chính</button></div></div>
+<div id="review" hidden>
+  <header><h2><span id="rv-title"></span> <em>勝負あり</em></h2><p id="rv-sub"></p></header>
+  <section id="rv-side"><p id="rv-head">Các đòn đã trúng</p><p id="rv-none">Trận này không có đòn nào trúng để xem lại.</p><div id="rv-list"></div></section>
+  <section id="rv-why"><h2></h2><div id="rv-five"></div></section>
+  <section id="rv-time"><div id="rv-bar"></div><i id="rv-hit"></i><i id="rv-now"><span></span></i></section>
+  <div class="hints" id="rv-play"></div>
+  <div class="hints" id="rv-hints"></div>
+</div>
 <script type="module">
-import("./game.js").catch((e) => { const l = document.querySelector("#loading"); if (l) l.textContent = "Không mở được bản chơi thử: " + e.message; });
+import("./game.js").catch((e) => { const l = document.querySelector("#loading-text"); if (l) l.textContent = "Không mở được bản chơi thử: " + e.message; });
 </script>
 </body>
 </html>

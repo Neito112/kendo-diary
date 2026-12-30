@@ -1,0 +1,32 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><title>Xem động tác</title>
+<!-- Chạy: npm ci trong web/, rồi từ gốc repo: python3 -m http.server 8000, mở http://localhost:8000/kich-ban/xem.html?ma=dem-gian -->
+<style>body{margin:0;background:#8f9498;font:15px system-ui;color:#111}#tt{position:fixed;left:12px;top:10px;right:12px}input[type=range]{width:60%}canvas{display:block}</style>
+<div id="tt"><b id="ten"></b> <button id="chay">Dừng</button> <input id="t" type="range" min="0" max="1" step="0.001"> <span id="gio"></span> <label><input id="may" type="checkbox" checked> máy quay của cảnh</label> <span id="loi"></span></div>
+<script type="importmap">{"imports":{"three":"../web/node_modules/three/build/three.module.js","three/addons/":"../web/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from "three"; import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js"; import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js"; import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { taiNguoi } from "./dien.mjs"; import { dungCanh } from "./may-dung.mjs"; import { macDo } from "./mac-do.mjs";
+const $ = (i) => document.getElementById(i), ma = new URLSearchParams(location.search).get("ma") ?? "dem-gian", canh = (await import(`./canh/${ma}.mjs`)).default;
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }), sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, .05, 50), tu = new OrbitControls(cam, r.domElement);
+document.body.append(r.domElement); sc.background = new THREE.Color(0x8f9498); sc.add(new THREE.HemisphereLight(0xffffff, 0x777066, 2)); const den = new THREE.DirectionalLight(0xfff0dd, 2.5); den.position.set(3, 4, 3); sc.add(den, new THREE.GridHelper(8, 16));
+const co = () => { r.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }; addEventListener("resize", co); co();
+const DO = { ban: ["keikogi", "hakama"], goi: ["keikogi", "hakama", "do", "tare", "zekken", "tenugui"] }, NHOM = { keikogi: 0x25304f, hakama: 0x1c2336, vat_ao: 0x25304f, do: 0x15151a, tare: 0x1c2336, zekken: 0x1a1a22, tenugui: 0xe8e6df, men: 0x1a1c26 };
+const ds = await Promise.all(Object.keys(canh.nguoi).map(async (ai) => {
+  const d = await taiNguoi({ THREE, GLTFLoader, goc: "./dong-tac/", nguoi: ai }); sc.add(d.goc); let mon = null;
+  try { const g = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(`../vat-pham/mo-hinh/${ai}-do.glb`), l = canh.do?.[ai] ?? (/-\d$/.test(ma) ? DO.goi : ai === "nu" ? [...DO.ban, "tenugui"] : DO.ban); mon = macDo({ THREE, d, do: g, mon: l }); for (const [n, a] of Object.entries(mon)) if (Array.isArray(a)) for (const m of a) m.material = new THREE.MeshStandardMaterial({ color: NHOM[n] ?? 0x333333, roughness: .8, side: 2 }); }
+  catch { $("loi").textContent = "Chưa có vat-pham/ trên nhánh này nên người chưa mặc đồ."; }
+  const kiem = new THREE.Mesh(new THREE.CylinderGeometry(.011, .014, 1.18, 10), new THREE.MeshStandardMaterial({ color: 0xc9a35a })); d.nguoi3.add(kiem); return { d, mon, kiem, v: dungCanh({ THREE, d, vai: canh.nguoi[ai]({ THREE }), dai: canh.dai }), roi: null };
+}));
+$("ten").textContent = ma; const Y = new THREE.Vector3(0, 1, 0), a = new THREE.Vector3(), b = new THREE.Vector3(); let t = 0, chay = true, cu = performance.now();
+$("chay").onclick = () => { chay = !chay; $("chay").textContent = chay ? "Dừng" : "Chạy"; }; $("t").oninput = () => { chay = false; $("chay").textContent = "Chạy"; t = +$("t").value * canh.dai; };
+window.datGiay = (x) => { chay = false; t = x; }; // chụp ảnh tự động: datGiay(3.2) rồi chụp
+r.setAnimationLoop((now) => {
+  if (chay) t = (t + (now - cu) / 1000) % (canh.dai + 1); cu = now; $("t").value = t / canh.dai; const g = Math.min(t, canh.dai); $("gio").textContent = g.toFixed(2) + " s " + (canh.loi ?? []).filter(([s]) => g >= s && g < s + 1.2).map((x) => x[2]).join(" ");
+  for (const x of ds) {
+    const k = x.v.toi(g); x.kiem.visible = !!k.shinai; if (k.shinai) { a.fromArray(k.shinai, 0); b.fromArray(k.shinai, 3); x.kiem.position.copy(a).lerp(b, .5); x.kiem.quaternion.setFromUnitVectors(Y, b.sub(a).normalize()); }
+    if (k.doRoi && x.mon) { x.roi ??= x.mon.roi(k.doRoi.mon); x.roi(k.doRoi.dat); }
+  }
+  if ($("may").checked) { const m = (canh.catMay ?? []).filter(([s]) => g >= s).at(-1)?.[1] ?? canh.may; cam.position.set(...m.dung); cam.fov = 2 * Math.atan(12 / m.mm) * 180 / Math.PI; cam.updateProjectionMatrix(); cam.lookAt(...m.nhin); tu.target.set(...m.nhin); } else tu.update();
+  r.render(sc, cam);
+});
+</script></html>

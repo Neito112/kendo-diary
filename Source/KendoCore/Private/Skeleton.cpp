@@ -126,9 +126,8 @@ void SolveSkeleton(const Fighter& f, V3 out[kJointCount]) {
   out[jTsuba] = butt + dir * kTsubaAt;
   out[jTip] = butt + dir * kShinaiLen;
   const V3 sideAxis = Right(f.yaw + f.pose.az);
-  const V3 down = Norm(Cross(dir, sideAxis)) * -1.0f;
-  const V3 downOk = down.y > 0.0f && Abs(f.pose.el) < 1.3f ? down * -1.0f : down;
-  out[jEdge] = Norm(downOk * Cos(f.pose.roll) + sideAxis * Sin(f.pose.roll));
+  const V3 edge = Norm(Cross(dir, sideAxis));  // kiếm ra trước thì lưỡi xuống, dựng đứng thì ra trước, ngả sau thì lên
+  out[jEdge] = Norm(edge * Cos(f.pose.roll) + sideAxis * Sin(f.pose.roll));
   out[jFwd] = fwd;
 }
 

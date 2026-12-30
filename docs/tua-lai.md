@@ -34,6 +34,15 @@ celebration.play = ({ winner, mine, score, last, scene, camera, figs, core }) =>
 };
 ```
 
-Game gọi hàm này ngay sau phần tua lại, chờ `step` trả về `true` rồi mới hiện bảng kết quả. Trong lúc diễn, F cũng là bỏ qua. Chưa gán thì game đi thẳng tới bảng kết quả.
+Game gọi hàm này ngay sau phần tua lại, chờ `step` trả về `true` rồi mới hiện màn xem lại từng đòn. Trong lúc diễn, F cũng là bỏ qua. Chưa gán thì game đi thẳng tới màn xem lại từng đòn.
 
 Kendo thật: ăn mừng trên sân có thể bị trọng tài hủy ippon, nên màn ăn mừng chỉ chạy sau khi trận đã khép lại.
+
+## Màn xem lại từng đòn
+
+Hiện sau phần tua lại và màn ăn mừng. Mã ở `web/src/review.js`, hàng phím gợi ý dùng chung ở `web/src/keys.js`.
+
+- Bên trái là mọi đòn đã trúng trong trận, kể cả đòn không được tính. Bên phải là năm điều kiện, kèm số đo thật mà trọng tài trong game đã dùng. Thanh dưới chia theo pha: seme hoặc đỡ, ra đòn, zanshin, về thế hoặc mất thế.
+- W S chọn đòn, mũi tên trái phải (hoặc A D) tua từng khung 1/60 giây, Space chạy hay dừng, C đổi góc máy, R đấu lại, F về màn hình chính. Kéo chuột trên thanh thời gian cũng tua được.
+- Đòn hụt hẳn hoặc bị đỡ gọn thì không có trong danh sách. Nhật ký chưa có nên chưa có phím lưu.
+- Lõi: `Player::Seek` tới đúng một nhịp, lùi thì dựng lại từ ảnh chụp trạng thái rồi chạy tới, nên từng khung y hệt lúc đấu.

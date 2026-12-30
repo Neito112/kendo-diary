@@ -10,6 +10,10 @@ int TicksOf(float s) { return static_cast<int>(s / Match::kDt + 0.5f); }
 void Recorder::Start() {
   tick_ = count_ = 0;
   seen_ = 0;
+  for (int i = 0; i < 2; ++i) {
+    ready_[i] = began_[i] = 0;
+    act_[i] = Act::Kamae;
+  }
   for (Shot& s : ring_) s.tick = -1;
 }
 
@@ -28,6 +32,17 @@ void Recorder::After(const Match& m, const Input& a, const Input& b) {
     log_[tick_][i] = {(in[i]->held & kMask) | (in[i]->pressed & kMask) << 10 | (in[i]->released & kMask) << 20, in[i]->dx, in[i]->dy};
   }
   ++tick_;
+  for (int i = 0; i < 2; ++i) {
+    const Act now = m.f[i].act;
+    if (now != act_[i]) {
+      if (now == Act::Seme || now == Act::Guard) ready_[i] = tick_;
+      if (now == Act::Strike) {
+        began_[i] = tick_;
+        if (act_[i] != Act::Seme && act_[i] != Act::Choice) ready_[i] = tick_;
+      }
+      act_[i] = now;
+    }
+  }
   const unsigned int total = m.EventTotal();
   for (; seen_ != total; ++seen_) {
     const Event e = m.EventBack(static_cast<int>(total - seen_) - 1);
@@ -39,9 +54,17 @@ void Recorder::After(const Match& m, const Input& a, const Input& b) {
     x.line = j.line;
     x.technique = j.technique;
     x.special = j.special;
+    x.side = j.side;
     x.flags = j.flags;
     x.hit = tick_ - TicksOf(m.f[e.who].sinceContact);
     x.clock = m.clock + m.f[e.who].sinceContact;
+    x.ready = ready_[e.who];
+    x.began = began_[e.who];
+    x.bladeAt = j.bladeAt;
+    x.footOff = j.footOff;
+    x.aimErr = m.f[e.who].strike.aimErr;
+    x.brokeAt = m.f[e.who].zanshinBroken ? m.f[e.who].brokeAt : -1.0f;
+    x.need = Match::ZanshinNeed(m.f[e.who].strike.counter);
     if (e.type == Ev::Ippon) {
       x.count = m.f[e.who].ippon;
       x.score = 100.0f;
@@ -54,24 +77,35 @@ void Recorder::After(const Match& m, const Input& a, const Input& b) {
         const unsigned int five[5] = {kPlace, kBlade, kHasuji, kKiKenTai, kZanshin};
         int lack = 0;
         for (unsigned int k : five) lack += (j.flags & k) == 0u ? 1 : 0;
-        if (lack != 1) continue;
+        if (lack == 0) continue;  // ippon tới ngay sau, ghi ở đó
         x.kind = j.technique > 0 ? MomentKind::Counter : MomentKind::NearMiss;
-        x.score = j.technique > 0 ? 65.0f : 40.0f;
+        x.score = lack > 1 ? 10.0f : (j.technique > 0 ? 65.0f : 40.0f);
       }
     }
-    Add(m, x);
+    Add(x);
   }
 }
 
-void Recorder::Add(const Match& m, Moment x) {
-  (void)m;
+void Recorder::Add(Moment x) {
   // Cùng một đòn có thể vừa được chấm vừa được ippon: giữ bản đáng xem hơn.
   if (count_ > 0 && moments_[count_ - 1].who == x.who && moments_[count_ - 1].hit > x.hit - 12) {
     if (moments_[count_ - 1].score >= x.score) return;
     --count_;
   }
-  if (count_ == kMaxMoments) return;
+  if (count_ == kMaxMoments) {
+    // Hết chỗ thì bỏ đòn kém đáng xem nhất, đòn cũ trước.
+    int worst = 0;
+    for (int i = 1; i < count_; ++i) if (moments_[i].score < moments_[worst].score) worst = i;
+    if (moments_[worst].score > x.score) return;
+    for (int i = worst; i + 1 < count_; ++i) {
+      moments_[i] = moments_[i + 1];
+      base_[i] = base_[i + 1];
+    }
+    --count_;
+  }
   x.from = x.hit - TicksOf(x.technique > 0 ? 1.95f : 1.45f);
+  if (x.ready < x.from) x.ready = x.from;
+  if (x.began < x.ready) x.began = x.ready;
   if (x.from < 0) x.from = 0;
   x.to = x.hit + TicksOf(1.55f);
   // Ảnh chụp mới nhất mà vẫn trước lúc bắt đầu xem, không có thì lấy ảnh cũ nhất còn giữ.
@@ -100,7 +134,7 @@ int Recorder::Pick(int* out, int max) const {
     for (int i = 0; i < count_; ++i) {
       bool used = false;
       for (int k = 0; k < n; ++k) used |= out[k] == i;
-      if (!used && (best < 0 || moments_[i].score > moments_[best].score)) best = i;
+      if (!used && moments_[i].score > 30.0f && (best < 0 || moments_[i].score > moments_[best].score)) best = i;
     }
     if (best < 0) break;
     out[n++] = best;
@@ -117,6 +151,7 @@ int Recorder::Pick(int* out, int max) const {
 
 void Player::Open(const Recorder& r, int moment, float lead) {
   rec_ = &r;
+  moment_at_ = moment;
   moment_ = r.moments_[moment];
   m = r.base_[moment].m;
   tick_ = r.base_[moment].tick;
@@ -130,6 +165,17 @@ void Player::Open(const Recorder& r, int moment, float lead) {
   const float n = Len(axis_);
   axis_ = n > 0.01f ? axis_ * (1.0f / n) : V3{0.0f, 0.0f, 1.0f};
   fresh_ = true;
+}
+
+bool Player::Seek(int tick) {
+  if (rec_ == nullptr) return false;
+  if (tick < moment_.from) tick = moment_.from;
+  if (tick < tick_) {
+    m = rec_->base_[moment_at_].m;
+    tick_ = rec_->base_[moment_at_].tick;
+  }
+  while (tick_ < tick && Tick()) {}
+  return tick_ == tick;
 }
 
 bool Player::Tick() {

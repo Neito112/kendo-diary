@@ -1,0 +1,24 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><title>Men 0,73 và 0,95 giây</title>
+<!-- Chụp: npm ci trong web/, từ gốc repo chạy http.server, mở /kich-ban/rig/chup-men.html -->
+<style>body{margin:0;background:#8f9498;font:16px system-ui}.nhan{position:fixed;top:8px;color:#111;background:#fff8;padding:2px 8px}</style>
+<div class="nhan" style="left:8px">Men 0,73s · bên</div><div class="nhan" style="left:25%">Men 0,73s · trước</div>
+<div class="nhan" style="left:50%">Men 0,95s · bên</div><div class="nhan" style="left:75%">Men 0,95s · trước</div>
+<script type="importmap">{"imports":{"three":"../../web/node_modules/three/build/three.module.js","three/addons/":"../../web/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from "three"; import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js"; import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { taiKho } from "../../vat-pham/nguon/nhan-vat.js"; import { loadCore } from "../../web/src/core.js";
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(innerWidth, innerHeight); document.body.append(r.domElement);
+const sc = new THREE.Scene(); sc.background = new THREE.Color(0x8f9498);
+sc.add(new THREE.HemisphereLight(0xffffff, 0x777066, 2)); const den = new THREE.DirectionalLight(0xfff0dd, 2.5); den.position.set(3, 4, 3); sc.add(den);
+const kho = await taiKho({ THREE, GLTFLoader, MeshoptDecoder, goc: "../../vat-pham/" });
+const wasm = await (await fetch("../../choi/kendo.wasm")).arrayBuffer(), core = await loadCore(wasm);
+const ks = new kho.KiemSi(sc, { nguoi: "nam", do: { kote: null, men: null, do: null, tare: null, zekken: null } }); // bỏ kote/men để thấy ngón cái, như truoc-sau.jpg
+const cam = new THREE.PerspectiveCamera(32, (innerWidth / 4) / innerHeight, .05, 50);
+function khung(t) { core.demo(2); for (let k = 0, n = Math.round(t * 60); k < n; k++) { core.step(1 / 60); while (core.event()); } ks.update(core.pose(), 0); }
+function ve(i, t, ben) {
+  khung(t); const tam = ks.T.head.clone(); tam.y -= .25;
+  cam.position.copy(tam).add(ben ? new THREE.Vector3(2.6, .15, 0) : new THREE.Vector3(0, .15, -2.6));
+  cam.lookAt(tam); r.setViewport(innerWidth * i / 4, 0, innerWidth / 4, innerHeight); r.setScissor(innerWidth * i / 4, 0, innerWidth / 4, innerHeight); r.setScissorTest(true); r.render(sc, cam);
+}
+ve(0, .73, 1); ve(1, .73, 0); ve(2, .95, 1); ve(3, .95, 0); window.xong = 1;
+</script></html>

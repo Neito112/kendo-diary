@@ -76,6 +76,7 @@ struct StrikeInfo {
   unsigned int flags = 0;
   float bladeAt = 0.0f;     // chạm ở phần nào của lưỡi, 1 là mũi
   float aimErr = 0.0f;
+  float tilt = 0.0f;        // men chéo: -1 từ trái mình vào men phải của đối thủ, 1 thì ngược lại, 0 là men thẳng
 };
 
 struct Fighter {
@@ -119,6 +120,7 @@ struct Fighter {
 
   // Zanshin
   bool zanshinBroken = false;
+  float brokeAt = 0.0f;  // mất zanshin sau lúc chạm bao lâu
   Move zanshinMove = Move::None;
   bool judged = false;
   float sinceContact = 99.0f;
