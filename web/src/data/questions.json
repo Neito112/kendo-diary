@@ -1,0 +1,1151 @@
+{
+ "version": 1,
+ "total": 70,
+ "levels": [
+  {
+   "id": "6kyu",
+   "name": "6 Kyu",
+   "kind": "kyu"
+  },
+  {
+   "id": "5kyu",
+   "name": "5 Kyu",
+   "kind": "kyu"
+  },
+  {
+   "id": "4kyu",
+   "name": "4 Kyu",
+   "kind": "kyu"
+  },
+  {
+   "id": "3kyu",
+   "name": "3 Kyu",
+   "kind": "kyu"
+  },
+  {
+   "id": "2kyu",
+   "name": "2 Kyu",
+   "kind": "kyu"
+  },
+  {
+   "id": "1kyu",
+   "name": "1 Kyu",
+   "kind": "kyu"
+  },
+  {
+   "id": "1dan",
+   "name": "1 Dan",
+   "kind": "dan"
+  },
+  {
+   "id": "2dan",
+   "name": "2 Dan",
+   "kind": "dan"
+  },
+  {
+   "id": "3dan",
+   "name": "3 Dan",
+   "kind": "dan"
+  },
+  {
+   "id": "4dan",
+   "name": "4 Dan",
+   "kind": "dan"
+  },
+  {
+   "id": "5dan",
+   "name": "5 Dan",
+   "kind": "dan"
+  }
+ ],
+ "chapters": [
+  {
+   "n": 1,
+   "title": "Kendo là gì — lịch sử, tinh thần, lễ nghi"
+  },
+  {
+   "n": 2,
+   "title": "Dụng cụ — shinai, bogu, trang phục"
+  },
+  {
+   "n": 3,
+   "title": "Tư thế gốc — shisei, kamae, bước chân"
+  },
+  {
+   "n": 4,
+   "title": "Maai + seme"
+  },
+  {
+   "n": 5,
+   "title": "Đòn cơ bản — men, kote, do, tsuki"
+  },
+  {
+   "n": 6,
+   "title": "Đòn nâng cao — oji-waza, sen, tâm pháp"
+  },
+  {
+   "n": 7,
+   "title": "Jodan + Nitou"
+  },
+  {
+   "n": 8,
+   "title": "Luật thi đấu"
+  },
+  {
+   "n": 9,
+   "title": "Luyện tập — kirikaeshi, kata, shu-ha-ri"
+  }
+ ],
+ "questions": [
+  {
+   "id": "K6-01",
+   "level": "6kyu",
+   "chapter": 1,
+   "q": "Kendo bắt đầu và kết thúc bằng gì?",
+   "options": [
+    "Tiếng kiai",
+    "Lễ cúi (rei)",
+    "Sonkyo",
+    "Mokuso"
+   ],
+   "answer": 1,
+   "explain": "\"Kendo bắt đầu bằng lễ, kết thúc bằng lễ\" — rei là gốc của kendo.",
+   "source": "cơ bản"
+  },
+  {
+   "id": "K6-02",
+   "level": "6kyu",
+   "chapter": 2,
+   "q": "Bộ giáp kendo (bogu) gồm 4 món nào?",
+   "options": [
+    "Men, kote, do, tare",
+    "Men, kote, do, hakama",
+    "Men, do, tare, tenugui",
+    "Kote, do, tare, keikogi"
+   ],
+   "answer": 0,
+   "explain": "men (mặt), kote (tay), do (thân), tare (hông).",
+   "source": "cơ bản"
+  },
+  {
+   "id": "K6-03",
+   "level": "6kyu",
+   "chapter": 5,
+   "q": "4 vị trí ghi điểm hợp lệ (datotsu-bui) là gì?",
+   "options": [
+    "Men, kote, do, tsuki",
+    "Men, kote, do, hara",
+    "Men, do, tsuki, ashi",
+    "Kote, do, tsuki, mune"
+   ],
+   "answer": 0,
+   "explain": "men (đầu), kote (cổ tay), do (hông), tsuki (họng).",
+   "source": "cơ bản"
+  },
+  {
+   "id": "K6-04",
+   "level": "6kyu",
+   "chapter": 2,
+   "q": "Khi mặc bogu, thứ tự đúng là gì?",
+   "options": [
+    "Men → do → tare → kote",
+    "Tare → do → tenugui → men → kote trái → kote phải",
+    "Do → tare → men → kote",
+    "Tare → men → do → kote"
+   ],
+   "answer": 1,
+   "explain": "tare trước, do sau, tenugui rồi men, kote trái trước kote phải.",
+   "source": "cơ bản"
+  },
+  {
+   "id": "K6-05",
+   "level": "6kyu",
+   "chapter": 2,
+   "q": "Shinai được làm từ gì?",
+   "options": [
+    "Gỗ đặc",
+    "4 nan tre buộc lại",
+    "Nhựa cứng",
+    "Thép bọc da"
+   ],
+   "answer": 1,
+   "explain": "shinai gồm 4 nan tre (take) giữ bởi da + dây tsuru.",
+   "source": "cơ bản"
+  },
+  {
+   "id": "K5-01",
+   "level": "5kyu",
+   "chapter": 2,
+   "q": "Phần nào của shinai được dùng để đánh ghi điểm?",
+   "options": [
+    "Cả cây kiếm",
+    "Phần monouchi (datotsu-bu, từ đầu kiếm tới dây nakayui)",
+    "Chuôi kiếm",
+    "Mặt bên của kiếm"
+   ],
+   "answer": 1,
+   "explain": "chỉ mặt trước của monouchi mới tính điểm; đánh bằng mặt bên không tính.",
+   "source": "cơ bản"
+  },
+  {
+   "id": "K5-02",
+   "level": "5kyu",
+   "chapter": 2,
+   "q": "Hakama đúng có mấy nếp gấp?",
+   "options": [
+    "5 nếp",
+    "6 nếp",
+    "7 nếp (5 trước + 2 sau)",
+    "9 nếp"
+   ],
+   "answer": 2,
+   "explain": "hakama 7 nếp: 5 trước, 2 sau.",
+   "source": "cơ bản"
+  },
+  {
+   "id": "K5-03",
+   "level": "5kyu",
+   "chapter": 3,
+   "q": "Ở tư thế chudan-no-kamae, đầu kiếm (kensen) chĩa vào đâu?",
+   "options": [
+    "Ngực đối thủ",
+    "Cổ họng đối thủ",
+    "Bụng đối thủ",
+    "Đầu gối đối thủ"
+   ],
+   "answer": 1,
+   "explain": "kensen chĩa vào họng đối thủ, đúng đường giữa.",
+   "source": "POSES"
+  },
+  {
+   "id": "K5-04",
+   "level": "5kyu",
+   "chapter": 3,
+   "q": "Ở chudan, chân nào ở trước và gót chân nào hơi nhấc?",
+   "options": [
+    "Chân trái trước, gót phải nhấc",
+    "Chân phải trước, gót trái hơi nhấc",
+    "2 chân ngang nhau",
+    "Chân phải trước, gót phải nhấc"
+   ],
+   "answer": 1,
+   "explain": "chân phải trước, mũi chân trái ngang gót phải, gót trái hơi nhấc khỏi sàn.",
+   "source": "POSES"
+  },
+  {
+   "id": "K5-05",
+   "level": "5kyu",
+   "chapter": 3,
+   "q": "Sonkyo là gì?",
+   "options": [
+    "Cúi chào đứng",
+    "Ngồi xổm lưng thẳng khi bắt đầu/kết thúc đấu",
+    "Động tác rút kiếm",
+    "Cách cầm kiếm"
+   ],
+   "answer": 1,
+   "explain": "sonkyo là tư thế ngồi xổm, lưng thẳng, kiếm dựng trước mặt.",
+   "source": "cơ bản"
+  },
+  {
+   "id": "K4-01",
+   "level": "4kyu",
+   "chapter": 3,
+   "q": "Okuri-ashi là bước chân kiểu gì?",
+   "options": [
+    "Bước dài nhảy tới",
+    "Bước trượt, chân phải luôn trước, 2 chân không bắt chéo",
+    "Bước chéo sang bên",
+    "Bước lùi bằng chân trái trước"
+   ],
+   "answer": 1,
+   "explain": "okuri-ashi là bước trượt cơ bản, chân phải luôn ở trước.",
+   "source": "POSES"
+  },
+  {
+   "id": "K4-02",
+   "level": "4kyu",
+   "chapter": 4,
+   "q": "Issoku-itto-no-maai là khoảng cách nào?",
+   "options": [
+    "Xa tới mức không đánh tới",
+    "Một bước là đánh tới, một bước là tránh được",
+    "Áp sát chạm kiếm",
+    "Ngoài tầm kiếm"
+   ],
+   "answer": 1,
+   "explain": "issoku-itto = một bước một đòn — vừa tầm đánh, vừa tránh được.",
+   "source": "cơ bản"
+  },
+  {
+   "id": "K4-03",
+   "level": "4kyu",
+   "chapter": 4,
+   "q": "3 vùng maai cơ bản là gì?",
+   "options": [
+    "Toma, issoku-itto, chika-ma",
+    "Toma, chudan, jodan",
+    "Xa, vừa, gần theo mắt",
+    "Maai chỉ có 1 vùng"
+   ],
+   "answer": 0,
+   "explain": "toma (xa), issoku-itto-no-maai (một bước), chika-ma (gần).",
+   "source": "cơ bản"
+  },
+  {
+   "id": "K4-04",
+   "level": "4kyu",
+   "chapter": 3,
+   "q": "Fumikomi là gì?",
+   "options": [
+    "Giơ kiếm lên cao",
+    "Chân trái đạp sàn, chân phải dậm phẳng, lao người về trước",
+    "Lùi 2 bước nhỏ",
+    "Đỡ kiếm đối thủ"
+   ],
+   "answer": 1,
+   "explain": "fumikomi là bước dậm lao — lực đẩy từ chân trái, chân phải dậm phẳng xuống sàn.",
+   "source": "POSES"
+  },
+  {
+   "id": "K4-05",
+   "level": "4kyu",
+   "chapter": 5,
+   "q": "Kiai (kakegoe) dùng để làm gì?",
+   "options": [
+    "Chỉ để hét cho vui",
+    "Tập trung sức mạnh, gây áp lực, điều hòa hơi thở",
+    "Báo hiệu hết giờ",
+    "Xin trọng tài dừng trận"
+   ],
+   "answer": 1,
+   "explain": "kiai tập trung sức, uy hiếp đối thủ, hợp nhất hơi thở với đòn đánh.",
+   "source": "cơ bản"
+  },
+  {
+   "id": "K3-01",
+   "level": "3kyu",
+   "chapter": 5,
+   "q": "Chuỗi đòn men-uchi đúng là gì?",
+   "options": [
+    "Chudan → fumikomi → furikaburi → datotsu",
+    "Chudan → furikaburi → fumikomi → datotsu → zanshin",
+    "Furikaburi → chudan → datotsu",
+    "Datotsu → furikaburi → zanshin"
+   ],
+   "answer": 1,
+   "explain": "chudan → giơ kiếm (furikaburi) → dậm lao (fumikomi) → đánh trúng (datotsu) → giữ cảnh giác (zanshin).",
+   "source": "POSES"
+  },
+  {
+   "id": "K3-02",
+   "level": "3kyu",
+   "chapter": 5,
+   "q": "Khi giơ kiếm (furikaburi), tay trái lên tới đâu và kiếm nghiêng bao nhiêu?",
+   "options": [
+    "Ngang vai, kiếm thẳng đứng",
+    "Nắm trái cao hơn trán, kiếm ~45° lên và ra sau",
+    "Quá đầu, kiếm chạm lưng",
+    "Ngang ngực, kiếm ngang"
+   ],
+   "answer": 1,
+   "explain": "nắm trái trên trán, kiếm 45° ra sau, đầu không cúi.",
+   "source": "POSES"
+  },
+  {
+   "id": "K3-03",
+   "level": "3kyu",
+   "chapter": 5,
+   "q": "Đòn kote khác đòn men ở điểm nào?",
+   "options": [
+    "Kote vung to hơn men",
+    "Kote vung nhỏ và nhanh, đánh vào cổ tay, không giơ cao như men",
+    "Kote đánh bằng 1 tay",
+    "Kote không cần fumikomi"
+   ],
+   "answer": 1,
+   "explain": "kote là đòn nhỏ, nhanh, đáp vào cổ tay đối thủ.",
+   "source": "POSES"
+  },
+  {
+   "id": "K3-04",
+   "level": "3kyu",
+   "chapter": 5,
+   "q": "Đòn tsuki đánh vào đâu và khác các đòn khác thế nào?",
+   "options": [
+    "Đánh đầu, phải giơ cao",
+    "Đâm thẳng vào họng, không giơ kiếm, không hạ kensen",
+    "Chém chéo vào hông",
+    "Đánh vào chân"
+   ],
+   "answer": 1,
+   "explain": "tsuki đâm thẳng họng từ chudan, kiếm không giơ lên.",
+   "source": "POSES"
+  },
+  {
+   "id": "K3-05",
+   "level": "3kyu",
+   "chapter": 5,
+   "q": "Zanshin là gì?",
+   "options": [
+    "Động tác rút kiếm",
+    "Sự cảnh giác tiếp tục sau khi đánh trúng",
+    "Cách chào sau trận",
+    "Tư thế nghỉ giữa hiệp"
+   ],
+   "answer": 1,
+   "explain": "zanshin = tàn tâm — sau đòn vẫn giữ tư thế + tinh thần sẵn sàng, không buông lỏng.",
+   "source": "POSES"
+  },
+  {
+   "id": "K2-01",
+   "level": "2kyu",
+   "chapter": 8,
+   "q": "Trận đấu chuẩn (sanbon-shobu) thắng thế nào?",
+   "options": [
+    "Ai đánh trúng 1 đòn trước",
+    "Ai ghi 2 ippon trước",
+    "Ai đánh nhiều đòn nhất",
+    "Ai hết giờ còn đứng"
+   ],
+   "answer": 1,
+   "explain": "sanbon-shobu — 2 ippon thắng; 1 ippon khi hết giờ cũng thắng; hòa thì encho.",
+   "source": "DESIGN"
+  },
+  {
+   "id": "K2-02",
+   "level": "2kyu",
+   "chapter": 8,
+   "q": "Sân đấu chuẩn (shiai-jo) dài bao nhiêu?",
+   "options": [
+    "5–6 m",
+    "9–11 m",
+    "15 m",
+    "20 m"
+   ],
+   "answer": 1,
+   "explain": "sân chuẩn 9–11 m mỗi cạnh.",
+   "source": "DESIGN"
+  },
+  {
+   "id": "K2-03",
+   "level": "2kyu",
+   "chapter": 8,
+   "q": "Phạm lỗi hansoku 2 lần thì sao?",
+   "options": [
+    "Không sao",
+    "Đối thủ được 1 ippon",
+    "Bị đuổi khỏi sân",
+    "Trừ 1 ippon của mình"
+   ],
+   "answer": 1,
+   "explain": "2 hansoku = 1 ippon cho đối thủ.",
+   "source": "DESIGN"
+  },
+  {
+   "id": "K2-04",
+   "level": "2kyu",
+   "chapter": 1,
+   "q": "Trước buổi tập, mokuso có nguồn gốc từ đâu và để làm gì?",
+   "options": [
+    "Thần đạo, để cầu may",
+    "Thiền (Zen), để tĩnh tâm + tập trung",
+    "Nho giáo, để học lễ",
+    "Không có nguồn gốc"
+   ],
+   "answer": 1,
+   "explain": "mokuso bắt nguồn từ Thiền — tĩnh tâm trước khi tập. [CKF-Shodan-2]",
+   "source": "cơ bản"
+  },
+  {
+   "id": "K2-05",
+   "level": "2kyu",
+   "chapter": 8,
+   "q": "Có mấy trọng tài trong 1 trận đấu và họ cầm gì?",
+   "options": [
+    "1 trọng tài, cầm còi",
+    "3 trọng tài (1 chính + 2 phụ), cầm cờ đỏ/trắng",
+    "5 trọng tài, cầm bảng",
+    "Không có trọng tài"
+   ],
+   "answer": 1,
+   "explain": "3 shinpan — shushin + 2 fukushin, giơ cờ đỏ/trắng khi ghi điểm.",
+   "source": "cơ bản"
+  },
+  {
+   "id": "K1-01",
+   "level": "1kyu",
+   "chapter": 9,
+   "q": "Lợi ích của kirikaeshi là gì?",
+   "options": [
+    "Chỉ để khởi động",
+    "Rèn thể lực, tenouchi đúng, bước chân, khoảng cách, hơi thở, kiai và tinh thần",
+    "Chỉ để đánh men nhanh",
+    "Không có lợi ích đặc biệt"
+   ],
+   "answer": 1,
+   "explain": "kirikaeshi (đánh men liên tục tiến–lùi) rèn toàn diện: sức bền, cầm kiếm, chân, maai, thở, kiai.",
+   "source": "AUSKF-1Kyu"
+  },
+  {
+   "id": "K1-02",
+   "level": "1kyu",
+   "chapter": 2,
+   "q": "Dây men-himo thật buộc ở đâu và buông tới đâu?",
+   "options": [
+    "Buộc trước trán, buông tới vai",
+    "Buộc nút sau gáy, nhiều sợi buông dài xuống lưng tới giữa lưng/eo",
+    "Buộc 2 bên tai",
+    "Không có dây, men cài bằng khóa"
+   ],
+   "answer": 1,
+   "explain": "men-himo chàm đậm, buộc sau gáy, buông dài xuống lưng. [ATTIRE-STUDY]",
+   "source": "cơ bản"
+  },
+  {
+   "id": "K1-03",
+   "level": "1kyu",
+   "chapter": 3,
+   "q": "5 tư thế kamae cơ bản là gì?",
+   "options": [
+    "Chudan, jodan, gedan, hasso, waki",
+    "Chudan, jodan, gedan, men, kote",
+    "Jodan, chudan, nitou, hasso, waki",
+    "Chỉ có chudan và jodan"
+   ],
+   "answer": 0,
+   "explain": "5 kamae: chudan, jodan, gedan, hasso, waki. [CKF-Nidan-1]",
+   "source": "cơ bản"
+  },
+  {
+   "id": "K1-04",
+   "level": "1kyu",
+   "chapter": 5,
+   "q": "Khi đánh do-uchi, kiếm đi theo đường nào?",
+   "options": [
+    "Bổ thẳng đứng xuống",
+    "Chém chéo, đáp vào phần dưới bên hông của do",
+    "Đâm thẳng",
+    "Gạt ngang rồi thôi"
+   ],
+   "answer": 1,
+   "explain": "do-uchi là đòn chém chéo vào hông dưới. [POSES]",
+   "source": "POSES"
+  },
+  {
+   "id": "K1-05",
+   "level": "1kyu",
+   "chapter": 4,
+   "q": "Seme là gì?",
+   "options": [
+    "Một đòn đánh",
+    "Sự ép tới (áp lực) làm đối thủ lung lay để tạo sơ hở",
+    "Cách lùi",
+    "Tư thế thủ"
+   ],
+   "answer": 1,
+   "explain": "seme = ép — phá thế + tinh thần đối thủ để mở ra cơ hội đánh. [CKF-Sandan-3]",
+   "source": "cơ bản"
+  },
+  {
+   "id": "D1-01",
+   "level": "1dan",
+   "chapter": 5,
+   "q": "Ki-ken-tai-ichi (気剣体一致) nghĩa là gì?",
+   "options": [
+    "Kiếm nhanh + chân nhanh",
+    "Khí (tinh thần) + kiếm + thể (thân thể/bước chân) hợp nhất trong một đòn",
+    "3 đòn liên tiếp",
+    "3 tư thế kamae"
+   ],
+   "answer": 1,
+   "explain": "ki = tinh thần/ý chí, ken = đường kiếm, tai = thân thể — cả 3 phải đồng thời trong đòn đánh thì mới là đòn đúng.",
+   "source": "CKF-Shodan-1"
+  },
+  {
+   "id": "D1-02",
+   "level": "1dan",
+   "chapter": 1,
+   "q": "Mokuso trước buổi tập bắt nguồn từ đâu?",
+   "options": [
+    "Thần đạo (Shinto)",
+    "Nho giáo (Confucianism)",
+    "Thiền (Zen Buddhism)",
+    "Phật giáo Mật tông"
+   ],
+   "answer": 2,
+   "explain": "mokuso (mặc tưởng) bắt nguồn từ Thiền — tĩnh tâm, tập trung tinh thần trước khi tập. (Khác với shinzen-ni-rei có gốc Thần đạo.)",
+   "source": "CKF-Shodan-2"
+  },
+  {
+   "id": "D1-03",
+   "level": "1dan",
+   "chapter": 5,
+   "q": "Kể 3 lợi ích của kiai (kakegoe). Đáp án đúng nhất là nhóm nào?",
+   "options": [
+    "Hét to, dọa đối thủ, báo trọng tài",
+    "Tập trung sức mạnh, gây áp lực/uy hiếp đối thủ, điều hòa hơi thở + thể hiện tinh thần",
+    "Thở ra, nghỉ ngơi, chào hỏi",
+    "Chỉ có tác dụng tâm lý, không ảnh hưởng đòn đánh"
+   ],
+   "answer": 1,
+   "explain": "kiai hợp nhất khí–lực–thở, tăng uy lực đòn và ép tinh thần đối thủ.",
+   "source": "CKF-Shodan-3"
+  },
+  {
+   "id": "D1-04",
+   "level": "1dan",
+   "chapter": 3,
+   "q": "3 loại bước chân (ashi-sabaki) thường kể là gì?",
+   "options": [
+    "Suri-ashi, okuri-ashi, hiraki-ashi",
+    "Fumikomi, sonkyo, rei",
+    "Ayumi, kiai, zanshin",
+    "Suri-ashi, tsuki, harai"
+   ],
+   "answer": 0,
+   "explain": "suri-ashi (lướt), okuri-ashi (trượt đuổi), hiraki-ashi (chéo) — đủ 5 loại còn có tsugi-ashi + ayumi-ashi. [Kaminarikan-1]",
+   "source": "CKF-Shodan-4"
+  },
+  {
+   "id": "D1-05",
+   "level": "1dan",
+   "chapter": 5,
+   "q": "Vì sao zanshin quan trọng?",
+   "options": [
+    "Để nghỉ lấy hơi",
+    "Sau đòn vẫn giữ cảnh giác + tư thế, nếu buông lỏng sẽ bị phản đòn",
+    "Để chào đối thủ",
+    "Để trọng tài dễ chấm"
+   ],
+   "answer": 1,
+   "explain": "đòn chỉ hoàn chỉnh khi có zanshin; buông lỏng sau đòn là sơ hở cho đối thủ phản công.",
+   "source": "CKF-Shodan-5"
+  },
+  {
+   "id": "D1-06",
+   "level": "1dan",
+   "chapter": 3,
+   "q": "Bốn loại ashi-sabaki là gì?",
+   "options": [
+    "Suri-ashi, okuri-ashi, tsugi-ashi, hiraki-ashi",
+    "Fumikomi, suri-ashi, okuri-ashi, zanshin",
+    "Suri-ashi, okuri-ashi, men, kote",
+    "Ayumi, rei, sonkyo, mokuso"
+   ],
+   "answer": 0,
+   "explain": "4 loại chính: suri (lướt), okuri (trượt đuổi), tsugi (nối), hiraki (chéo); ayumi-ashi là bước đi thường, tính riêng thành loại thứ 5.",
+   "source": "AUSKF-1Dan-B"
+  },
+  {
+   "id": "D1-07",
+   "level": "1dan",
+   "chapter": 2,
+   "q": "Bộ phận nào KHÔNG phải của shinai?",
+   "options": [
+    "Tsuka",
+    "Tsuba",
+    "Sakigawa",
+    "Koshiita"
+   ],
+   "answer": 3,
+   "explain": "koshiita là tấm cứng sau lưng hakama, không phải bộ phận shinai. Shinai gồm: take (4 nan), tsuka, tsuba, sakigawa, nakayui, tsuru.",
+   "source": "RMKIF-Ikkyu-A"
+  },
+  {
+   "id": "D1-08",
+   "level": "1dan",
+   "chapter": 2,
+   "q": "Khi bảo quản shinai, điều an toàn quan trọng nhất là gì?",
+   "options": [
+    "Sơn màu cho đẹp",
+    "Kiểm tra nứt/dằm tre trước mỗi buổi tập, không dùng shinai hỏng",
+    "Ngâm nước cho mềm",
+    "Để ngoài nắng cho khô"
+   ],
+   "answer": 1,
+   "explain": "shinai nứt/dằm có thể gãy gây thương tích — phải kiểm tra, giữ tsuru + nakayui chặt. [CKF-Nidan-5]",
+   "source": "cơ bản"
+  },
+  {
+   "id": "D2-01",
+   "level": "2dan",
+   "chapter": 3,
+   "q": "Kamae nào KHÔNG nằm trong 5 kamae cơ bản?",
+   "options": [
+    "Hasso",
+    "Waki",
+    "Nitou",
+    "Gedan"
+   ],
+   "answer": 2,
+   "explain": "5 kamae: chudan, jodan, gedan, hasso, waki. Nitou là kiểu cầm 2 kiếm, không phải kamae.",
+   "source": "CKF-Nidan-1"
+  },
+  {
+   "id": "D2-02",
+   "level": "2dan",
+   "chapter": 4,
+   "q": "Khoảng cách nào là \"một bước một đòn\"?",
+   "options": [
+    "Toma",
+    "Issoku-itto-no-maai",
+    "Chika-ma",
+    "Yokote-maai"
+   ],
+   "answer": 1,
+   "explain": "issoku-itto = một bước là đánh tới, một bước là tránh được.",
+   "source": "CKF-Nidan-2"
+  },
+  {
+   "id": "D2-03",
+   "level": "2dan",
+   "chapter": 2,
+   "q": "Phần nào của shinai dùng để đánh, và vì sao bắt buộc dùng phần đó?",
+   "options": [
+    "Chuôi, vì cầm chắc",
+    "Monouchi (datotsu-bu), vì chỉ phần đó mới tính điểm + an toàn",
+    "Mặt bên, vì diện tích lớn",
+    "Đầu kiếm, vì nhọn"
+   ],
+   "answer": 1,
+   "explain": "datotsu-bu (monouchi, từ đầu tới nakayui) là phần ghi điểm duy nhất; đánh bằng mặt bên hoặc phần khác không tính + dễ gây thương tích.",
+   "source": "CKF-Nidan-3"
+  },
+  {
+   "id": "D2-04",
+   "level": "2dan",
+   "chapter": 8,
+   "q": "Hành vi nào là hansoku (phạm lỗi) trong thi đấu?",
+   "options": [
+    "Đánh men đúng luật",
+    "Bước ra khỏi sân (jogai)",
+    "Hét kiai to",
+    "Lùi 2 bước okuri-ashi"
+   ],
+   "answer": 1,
+   "explain": "hansoku gồm: ra khỏi sân, làm rơi shinai, túm/vật đối thủ, hành vi thiếu lễ — 2 lỗi = 1 ippon cho đối thủ.",
+   "source": "CKF-Nidan-4"
+  },
+  {
+   "id": "D2-05",
+   "level": "2dan",
+   "chapter": 6,
+   "q": "\"Tứ giới\" (shikai — 4 thứ bệnh của tâm) gồm những gì?",
+   "options": [
+    "Tham, sân, si, mạn",
+    "Kinh ngạc (kyo), sợ hãi (ku), nghi ngờ (gi), rối loạn (waku)",
+    "Mệt, đói, khát, buồn ngủ",
+    "Vội, chậm, mạnh, yếu"
+   ],
+   "answer": 1,
+   "explain": "shikai 四戒: 驚 (kinh ngạc), 懼 (sợ), 疑 (nghi), 惑 (rối) — 4 trạng thái tâm làm đòn đánh mất hiệu quả.",
+   "source": "AUSKF-2Dan-A"
+  },
+  {
+   "id": "D2-06",
+   "level": "2dan",
+   "chapter": 7,
+   "q": "Jodan-no-kamae chuẩn trong thi đấu là loại nào?",
+   "options": [
+    "Migi-jodan",
+    "Hidari-jodan (chân trái trước)",
+    "Katate-jodan 1 tay phải",
+    "Jodan không phân loại"
+   ],
+   "answer": 1,
+   "explain": "hidari-jodan (chân trái trước) là chuẩn phổ biến nhất, tầm đánh xa + katate-men mạnh. [POSES §17]",
+   "source": "cơ bản"
+  },
+  {
+   "id": "D2-07",
+   "level": "2dan",
+   "chapter": 7,
+   "q": "Trong nitou, kiếm dài (daito) và kiếm ngắn (shoto) dài tối đa bao nhiêu (người lớn)?",
+   "options": [
+    "120 cm / 70 cm",
+    "114 cm / 62 cm",
+    "110 cm / 60 cm",
+    "100 cm / 50 cm"
+   ],
+   "answer": 1,
+   "explain": "daito ≤114 cm (≥440 g nam), shoto ≤62 cm (280–300 g nam) theo chuẩn AJKF/FIK. [POSES §18]",
+   "source": "cơ bản"
+  },
+  {
+   "id": "D2-08",
+   "level": "2dan",
+   "chapter": 7,
+   "q": "Đòn bằng shoto trong nitou khi nào KHÔNG tính điểm?",
+   "options": [
+    "Khi đánh trúng kote",
+    "Khi đánh từ tsubazeriai (áp sát)",
+    "Khi đánh trúng men",
+    "Khi đánh trúng do"
+   ],
+   "answer": 1,
+   "explain": "theo hướng dẫn trọng tài FIK, đòn shoto từ tsubazeriai về nguyên tắc không tính điểm. [POSES §18]",
+   "source": "cơ bản"
+  },
+  {
+   "id": "D3-01",
+   "level": "3dan",
+   "chapter": 8,
+   "q": "Yuko-datotsu (đòn ghi điểm hợp lệ) cần những yếu tố nào? Chọn nhóm đủ 5 yếu tố:",
+   "options": [
+    "Đúng vị trí + đúng phần kiếm + hasuji đúng + kiai + zanshin (trong ki-ken-tai-ichi)",
+    "Mạnh + nhanh + hét to",
+    "Trúng là được, không cần gì thêm",
+    "Đúng vị trí + đúng lúc + đúng người"
+   ],
+   "answer": 0,
+   "explain": "yuko-datotsu = đúng datotsu-bui, đúng datotsu-bu, hasuji đúng, có kiai, có zanshin, tư thế + khí–kiếm–thể hợp nhất.",
+   "source": "CKF-Sandan-1"
+  },
+  {
+   "id": "D3-02",
+   "level": "3dan",
+   "chapter": 5,
+   "q": "Mục đích của fumikomi là gì?",
+   "options": [
+    "Để nghỉ chân",
+    "Tạo lực lao bùng nổ + đưa thân vào đúng thời điểm của đòn (ki-ken-tai-ichi)",
+    "Để tránh đòn",
+    "Để chào đối thủ"
+   ],
+   "answer": 1,
+   "explain": "fumikomi biến sức chân thành tốc độ + uy lực của đòn, đồng bộ với kiếm và khí.",
+   "source": "CKF-Sandan-2"
+  },
+  {
+   "id": "D3-03",
+   "level": "3dan",
+   "chapter": 4,
+   "q": "Seme đạt được điều gì?",
+   "options": [
+    "Ghi điểm trực tiếp",
+    "Phá thế + tinh thần đối thủ, ép họ động đậy để lộ sơ hở",
+    "Phòng thủ",
+    "Hết giờ"
+   ],
+   "answer": 1,
+   "explain": "seme là nghệ thuật ép — không cần đánh mà vẫn khiến đối thủ mất thế.",
+   "source": "CKF-Sandan-3"
+  },
+  {
+   "id": "D3-04",
+   "level": "3dan",
+   "chapter": 1,
+   "q": "Shinzen-ni-rei (cúi trước thần điện) bắt nguồn từ đâu?",
+   "options": [
+    "Thiền (Zen)",
+    "Thần đạo (Shinto)",
+    "Nho giáo (Confucianism)",
+    "Không có nguồn gốc"
+   ],
+   "answer": 1,
+   "explain": "shinzen-ni-rei có gốc Thần đạo — tỏ lòng kính trọng + biết ơn; khác mokuso (gốc Thiền).",
+   "source": "CKF-Sandan-4"
+  },
+  {
+   "id": "D3-05",
+   "level": "3dan",
+   "chapter": 6,
+   "q": "Ba nhóm oji-waza (đòn phản công) là gì? Chọn nhóm đúng:",
+   "options": [
+    "Nuki-waza, suriage-waza, kaeshi-waza (kèm uchiotoshi)",
+    "Men, kote, do",
+    "Harai, nidan, debana",
+    "Seme, fumikomi, zanshin"
+   ],
+   "answer": 0,
+   "explain": "oji-waza gồm nuki (tránh rồi đánh), suriage (gạt lên rồi đánh), kaeshi (đỡ rồi phản), uchiotoshi (đập kiếm xuống rồi đánh).",
+   "source": "CKF-Sandan-5"
+  },
+  {
+   "id": "D3-06",
+   "level": "3dan",
+   "chapter": 4,
+   "q": "Enzan-no-metsuke (mắt nhìn núi xa) nghĩa là gì?",
+   "options": [
+    "Nhìn chằm chằm vào mắt đối thủ",
+    "Nhìn bao quát toàn thân đối thủ như nhìn núi xa, không dán mắt vào 1 điểm",
+    "Nhắm mắt lại",
+    "Nhìn xuống chân đối thủ"
+   ],
+   "answer": 1,
+   "explain": "metsuke đúng là nhìn toàn cục — dán mắt vào 1 điểm sẽ bỏ lỡ chuyển động khác.",
+   "source": "AUSKF-3Dan-B"
+  },
+  {
+   "id": "D3-07",
+   "level": "3dan",
+   "chapter": 6,
+   "q": "Mittsu-no-sen (ba thế chủ động) gồm những gì?",
+   "options": [
+    "Sen-no-sen, sen-sen-no-sen, go-no-sen",
+    "Men, kote, do",
+    "Seme, fumikomi, zanshin",
+    "Chudan, jodan, gedan"
+   ],
+   "answer": 0,
+   "explain": "sen-no-sen (đánh ngay khi đối thủ khởi động), sen-sen-no-sen (đánh trước cả khi đối thủ kịp khởi động), go-no-sen (đỡ rồi phản).",
+   "source": "Kaminarikan-8"
+  },
+  {
+   "id": "D3-08",
+   "level": "3dan",
+   "chapter": 6,
+   "q": "San-sappo (tam sát pháp — 3 cách \"giết\" trong seme) là gì?",
+   "options": [
+    "Giết khí, giết kiếm, giết kĩ thuật của đối thủ",
+    "Đánh men, kote, do",
+    "3 bước chân",
+    "3 tư thế kamae"
+   ],
+   "answer": 0,
+   "explain": "san-sappo 三殺法: ki-o-korosu (diệt khí), ken-o-korosu (diệt kiếm), waza-o-korosu (diệt kĩ thuật).",
+   "source": "Kaminarikan-9"
+  },
+  {
+   "id": "D4-01",
+   "level": "4dan",
+   "chapter": 9,
+   "q": "Lợi ích của Kendo no Kata với shinai keiko là gì?",
+   "options": [
+    "Kata chỉ để biểu diễn",
+    "Kata dạy hình thức đúng, khoảng cách, nhịp độ, zanshin và nguyên lý (riai) — nền tảng cho đánh shinai",
+    "Kata thay thế được shinai keiko",
+    "Kata không liên quan shinai"
+   ],
+   "answer": 1,
+   "explain": "Nippon Kendo Kata (10 bài: 7 tachi + 3 kodachi) là gốc của kĩ thuật — học kata để hiểu đúng đòn đánh khi đeo bogu.",
+   "source": "CKF-Yondan-1"
+  },
+  {
+   "id": "D4-02",
+   "level": "4dan",
+   "chapter": 1,
+   "q": "Điều gì phân biệt kendo với một môn thể thao thuần túy?",
+   "options": [
+    "Có tính điểm",
+    "Kendo là budo — mục đích là rèn luyện nhân cách qua nguyên lý của kiếm, không chỉ thắng thua",
+    "Dùng kiếm tre",
+    "Mặc đồ truyền thống"
+   ],
+   "answer": 1,
+   "explain": "theo quan niệm ZNKR (1975), kendo là \"con đường rèn luyện nhân cách qua nguyên lý của kiếm\" — thắng thua chỉ là 1 phần.",
+   "source": "CKF-Yondan-2"
+  },
+  {
+   "id": "D4-03",
+   "level": "4dan",
+   "chapter": 1,
+   "q": "Vì sao coi trọng reigi (lễ nghi)?",
+   "options": [
+    "Để cho đẹp mắt",
+    "Lễ nghi là tinh thần của kendo: tôn trọng đối thủ, thầy, đạo trường — kendo bắt đầu và kết thúc bằng lễ",
+    "Để trọng tài dễ chấm",
+    "Lễ nghi chỉ là hình thức, không quan trọng"
+   ],
+   "answer": 1,
+   "explain": "reigi thể hiện tôn trọng + biết ơn; mất lễ là mất gốc kendo.",
+   "source": "CKF-Yondan-3"
+  },
+  {
+   "id": "D4-04",
+   "level": "4dan",
+   "chapter": 6,
+   "q": "Sutemi (捨て身) nghĩa là gì?",
+   "options": [
+    "Bỏ kiếm chạy",
+    "Xả thân — dồn toàn bộ thân + tâm vào đòn, không giữ lại cho mình",
+    "Đầu hàng",
+    "Giả vờ thua"
+   ],
+   "answer": 1,
+   "explain": "sutemi = \"vứt bỏ thân mình\" — đánh hết mình không toan tính an toàn; đòn sutemi mới có uy lực thật.",
+   "source": "CKF-Yondan-4"
+  },
+  {
+   "id": "D4-05",
+   "level": "4dan",
+   "chapter": 5,
+   "q": "Hasuji (刃筋) là gì?",
+   "options": [
+    "Lực đánh",
+    "Hướng lưỡi kiếm — góc của lưỡi kiếm khi chém (phải đúng thì đòn mới \"cắt\" đúng)",
+    "Tốc độ kiếm",
+    "Độ dài kiếm"
+   ],
+   "answer": 1,
+   "explain": "hasuji là đường lưỡi — lưỡi phải đúng hướng thì đòn mới sắc + hợp lệ.",
+   "source": "CKF-Yondan-4"
+  },
+  {
+   "id": "D4-06",
+   "level": "4dan",
+   "chapter": 5,
+   "q": "Te-no-uchi (手の内) là gì?",
+   "options": [
+    "Găng tay",
+    "Kĩ thuật cầm kiếm bằng tay — cách siết + vận lực qua bàn tay (chủ yếu ngón út + áp út)",
+    "Cổ tay áo",
+    "Động tác đỡ"
+   ],
+   "answer": 1,
+   "explain": "te-no-uchi là \"công phu trong bàn tay\" — cầm kiếm đúng thì đòn mới có sae (độ sắc, giòn).",
+   "source": "CKF-Yondan-4"
+  },
+  {
+   "id": "D4-07",
+   "level": "4dan",
+   "chapter": 8,
+   "q": "Khi làm trọng tài (shinpan), điểm quan trọng nào sau đây là đúng?",
+   "options": [
+    "Đứng yên 1 chỗ cả trận",
+    "Quan sát datotsu đúng (vị trí + phần kiếm + hasuji + kiai + zanshin), giơ cờ dứt khoát, hội ý khi cần, công bằng",
+    "Chỉ cần xem ai đánh mạnh hơn",
+    "Theo cảm tính"
+   ],
+   "answer": 1,
+   "explain": "shinpan phải đứng đúng vị trí, phán yuko-datotsu đủ yếu tố, cờ dứt khoát, hội ý khi bất đồng.",
+   "source": "CKF-Yondan-6"
+  },
+  {
+   "id": "D4-08",
+   "level": "4dan",
+   "chapter": 4,
+   "q": "Shin-ki-ryoku-itchi (心気力一致) nghĩa là gì?",
+   "options": [
+    "Tâm + khí + lực hợp nhất",
+    "3 đòn liên tiếp",
+    "3 tư thế",
+    "Tâm + kiếm + thể"
+   ],
+   "answer": 0,
+   "explain": "shin (tâm) + ki (khí/năng lượng) + ryoku (sức mạnh) hợp nhất. (Khác ki-ken-tai-ichi: khí–kiếm–thể.)",
+   "source": "Kaminarikan-11"
+  },
+  {
+   "id": "D5-01",
+   "level": "5dan",
+   "chapter": 9,
+   "q": "Shu-ha-ri (守破離) là 3 giai đoạn học tập nào?",
+   "options": [
+    "Thủ – phá – ly: giữ đúng hình thức → thử nghiệm + phá khuôn → vượt khỏi hình thức, thành phong cách riêng",
+    "Đánh – đỡ – chạy",
+    "Sơ cấp – trung cấp – cao cấp theo năm",
+    "3 bài kata đầu"
+   ],
+   "answer": 0,
+   "explain": "shu (giữ), ha (phá), ri (ly) — học đúng trước, rồi hiểu sâu, rồi tự do sáng tạo sau nhiều năm.",
+   "source": "CKF-Godan-1c"
+  },
+  {
+   "id": "D5-02",
+   "level": "5dan",
+   "chapter": 9,
+   "q": "Senpai-kohai trong kendo có ý nghĩa gì?",
+   "options": [
+    "Chỉ là cách xưng hô",
+    "Quan hệ tiền bối–hậu bối: truyền dạy, gương mẫu, trách nhiệm + tôn trọng lẫn nhau — nền tảng của đạo trường",
+    "Chia đội thi đấu",
+    "Thứ hạng thi"
+   ],
+   "answer": 1,
+   "explain": "senpai dạy + nêu gương, kohai học + tôn trọng; quan hệ này giữ kỉ luật + truyền thống của dojo.",
+   "source": "CKF-Godan-1b"
+  },
+  {
+   "id": "D5-03",
+   "level": "5dan",
+   "chapter": 6,
+   "q": "Sen-no-sen và go-no-sen khác nhau thế nào?",
+   "options": [
+    "Không khác nhau",
+    "Sen-no-sen: đánh ngay khi đối thủ vừa khởi động (chủ động trước); go-no-sen: đỡ/phản sau đòn đối thủ (phản công)",
+    "Sen là đánh, go là chạy",
+    "Sen dùng cho kyu, go dùng cho dan"
+   ],
+   "answer": 1,
+   "explain": "sen-no-sen = tiên thủ (đánh vào thời điểm đối thủ động), go-no-sen = hậu thủ (đỡ rồi phản) — cả 2 đều là mittsu-no-sen.",
+   "source": "CKF-Godan-2b"
+  },
+  {
+   "id": "D5-04",
+   "level": "5dan",
+   "chapter": 8,
+   "q": "Trách nhiệm của trọng tài chính (shushin) trong tsubazeriai là gì?",
+   "options": [
+    "Không làm gì",
+    "Giám sát, tách 2 đấu thủ khi cần, xử lý vi phạm, điều hành trận đấu",
+    "Chỉ đếm giờ",
+    "Chỉ giơ cờ"
+   ],
+   "answer": 1,
+   "explain": "shushin điều hành trận đấu, xử lý tsubazeriai kéo dài, gogi (tranh cãi) và fusen-gachi (thắng do đối thủ vắng mặt/bỏ cuộc).",
+   "source": "CKF-Godan-2c"
+  },
+  {
+   "id": "D5-05",
+   "level": "5dan",
+   "chapter": 5,
+   "q": "Yếu tố quan trọng của tenouchi khi đánh là gì?",
+   "options": [
+    "Siết chặt cả bàn tay",
+    "Siết bằng ngón út + áp út, các ngón còn lại thả lỏng, bóp đúng lúc chạm đích tạo sae",
+    "Cầm thật lỏng",
+    "Chỉ dùng tay phải"
+   ],
+   "answer": 1,
+   "explain": "tenouchi đúng = lực tập trung ở ngón út + áp út, siết đúng khoảnh khắc chạm đích.",
+   "source": "CKF-Godan-3c"
+  },
+  {
+   "id": "D5-06",
+   "level": "5dan",
+   "chapter": 9,
+   "q": "Shu-ha-ri được hỏi ở cấp nào trong đề thi viết AJKF?",
+   "options": [
+    "1 Dan",
+    "3 Dan",
+    "5 Dan",
+    "Không có trong đề thi"
+   ],
+   "answer": 2,
+   "explain": "shu-ha-ri là chủ đề cấp cao (4–5 Dan) — đòi hỏi hiểu biết về quá trình học tập dài hạn.",
+   "source": "Kaminarikan-12"
+  },
+  {
+   "id": "D5-07",
+   "level": "5dan",
+   "chapter": 9,
+   "q": "Khi dạy kendo cho người mới, điểm quan trọng nhất là gì?",
+   "options": [
+    "Cho đánh nhau ngay",
+    "Dạy đúng hình thức cơ bản + lễ nghi + an toàn trước, kiên nhẫn, làm gương",
+    "Chỉ dạy lý thuyết",
+    "Ép tập nặng ngay"
+   ],
+   "answer": 1,
+   "explain": "dạy người mới phải bắt đầu từ shisei, kamae, ashi-sabaki, rei + an toàn — nền sai thì sau này khó sửa. [CKF-Godan-1a]",
+   "source": "BUSHIZO"
+  },
+  {
+   "id": "D5-08",
+   "level": "5dan",
+   "chapter": 1,
+   "q": "Theo Điều 1 quan niệm ZNKR, kendo có thể là \"công cụ hòa bình thế giới\" vì sao?",
+   "options": [
+    "Vì kendo cấm đánh nhau",
+    "Vì kendo rèn nhân cách, tôn trọng con người, vượt qua thắng thua — tinh thần đó lan ra xã hội",
+    "Vì kendo là môn Olympic",
+    "Vì kendo không có thi đấu"
+   ],
+   "answer": 1,
+   "explain": "triết lý kendo (ZNKR 1975): rèn nhân cách qua kiếm, yêu chuộng hòa bình — đó là ý nghĩa \"kendo là công cụ hòa bình\". [CKF-Godan-1f]",
+   "source": "cơ bản"
+  }
+ ]
+}
