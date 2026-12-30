@@ -2,6 +2,8 @@
 
 Quy ước chung, cách mở trang và `window.kendo.ui` như `dot-1.md`. Mỗi mục một commit, chạy bài kiểm của mục đó trước khi sang mục sau. Các màn trong đợt này thay cho dòng "Phòng này làm ở đợt sau."
 
+**Cảnh sau lưng** đều có sẵn trong `canh/`, gọi `courts.use`: màn 14 dùng `tap`, màn 18 tới 21 dùng `hoc`, góc máy lấy từ `courts.stage.info.may[0]`. Màn 15 tập trên sân, dùng `san1` hoặc sân người chơi chọn gần nhất: phòng `tap` chỉ có 1,9 m sau cọc, đánh xong lướt qua sẽ chui vào tường. Tệp của Claude trong `dot-1.md` vẫn không sửa.
+
 Vòng chơi phải khép kín sau đợt này: đấu một trận, xem lại đòn, lưu vào Nhật ký, tập trên cọc rơm. Và: đọc sách, thi, lên hạng.
 
 ## Mục 4. Phòng tập: màn 14 và 15
@@ -31,11 +33,22 @@ Xuất `TECHNIQUES`, mỗi dòng `{ id, name, kanji, group, line, then, counter,
 | dou-kaeshi-men | Dou-kaeshi-men | 胴返し面 | Oji waza, phản đòn | 1 | 7 | 0 | chuột phải kéo ngang trái, rồi E | tự bước chếch theo đòn | 20 | Dou-kaeshi-men |
 | tsuki-suriage-men-phai | Tsuki-suriage-men phải | 突き摺り上げ面 | Oji waza, phản đòn | 1 | 11 | 0 | chuột phải kéo xuống, rồi E | tự bước chếch theo đòn | 20 | Tsuki-suriage-men |
 
+Thêm hai dòng men chéo, mới có trong lõi, ngay sau `men`. Hai dòng này có thêm trường `side`; dòng khác `side` là 0:
+
+| id | name | kanji | group | line | counter | special | drag | foot | page | demo | side |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| migi-men | Migi-men | 右面 | Đòn cơ bản | 1 | -1 | 0 | kéo lên | giữ A, bước chếch trái | 11 | Migi-men | 1 |
+| hidari-men | Hidari-men | 左面 | Đòn cơ bản | 1 | -1 | 0 | kéo lên | giữ D, bước chếch phải | 11 | Hidari-men | 2 |
+
+`core.judge(0).side` cho biết đòn vừa rồi là 1, 2 hay 0. Bài men chéo chỉ đạt khi đúng `side`, sai thì nhắc "Giữ A để vào men phải" hoặc "Giữ D để vào men trái". Bài `men` thì `side` nào cũng được.
+
 `then` chỉ `kote-men` có, bằng 1; dòng khác `null`. `text`:
 
 | id | text |
 |---|---|
 | men | Giơ kiếm qua đầu tới khi thấy men đối thủ giữa hai tay, dậm bước và chém thẳng xuống giữa men trong một nhịp liền. |
+| migi-men | Bước chếch trái, giơ thẳng qua đầu, lật cổ tay trên đầu rồi chém chéo xuống men phải của đối thủ. Tay trái vẫn ở giữa thân. |
+| hidari-men | Bước chếch phải, lật cổ tay trên đầu rồi chém chéo xuống men trái của đối thủ. |
 | kote | Giơ vừa đủ thấy cổ tay phải của đối thủ qua giữa hai tay, chém thẳng xuống, tay trái dừng ngang rốn. |
 | dou | Giơ như men, lật cổ tay trên đầu rồi chém chéo 45 độ vào hông phải của đối thủ. |
 | hidari-dou | Giơ như men, lật cổ tay sang bên kia rồi chém chéo vào hông trái của đối thủ. |
