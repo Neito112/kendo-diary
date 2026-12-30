@@ -92,13 +92,13 @@ def gon(m):
         k['f']=[1,1,1]; new[m.name]=k; return k
     tex=m['tex']; col=np.array(list(m['ma'])); al=bool(m['tr']); f=col*1.35; g=max(1.,round(f.max()*1.12,2)) if tex else 1.; f=f/g
     if tex:
-        e='.png' if os.path.exists(T+tex+'_c.png') else '.jpg'; n=nt.nodes.new('ShaderNodeTexImage'); n.image=img(anh(tex+'_c'+e,2048 if tex in('go_san','go_moc') else 512 if tex in('muc','rom','vai','giay','la_rung') else 1024,g),False); L.new(n.outputs[0],b.inputs['Base Color'])
+        e='.png' if os.path.exists(T+tex+'_c.png') else '.jpg'; n=nt.nodes.new('ShaderNodeTexImage'); n.image=img(anh(tex+'_c'+e,2048 if tex in('go_san','go_moc') or tex.startswith('troi_') else 512 if tex in('muc','rom','vai','giay','la_rung') else 1024,g),False); L.new(n.outputs[0],b.inputs['Base Color'])
         if al: L.new(n.outputs[1],b.inputs['Alpha'])
         if os.path.exists(T+tex+'_n.png') and tex not in('vai','giay'): n=nt.nodes.new('ShaderNodeTexImage'); n.image=img(anh(tex+'_n.png',1024),True); q=nt.nodes.new('ShaderNodeNormalMap'); L.new(n.outputs[0],q.inputs[1]); L.new(q.outputs[0],b.inputs['Normal'])
         if m['nh']<0 and os.path.exists(T+tex+'_r.jpg'): n=nt.nodes.new('ShaderNodeTexImage'); n.image=img(anh(tex+'_r.jpg',1024),True); s=nt.nodes.new('ShaderNodeSeparateColor'); L.new(n.outputs[0],s.inputs[0]); L.new(s.outputs[1],b.inputs['Roughness'])
     if m['nh']>=0: b.inputs['Roughness'].default_value=m['nh']
     b.inputs['Metallic'].default_value=m['kl']; k['f']=list(f)
-    if m['ph'] or m.name=='giay': k.name=('den_' if m['ph']>1 else 'giay_' if m.name=='giay' else 'vach_')+m.name
+    if m['ph'] or m.name=='giay': k.name=('den_' if m['ph']>.3 else 'giay_' if m.name=='giay' else 'vach_')+m.name
     new[m.name]=k; return k
 fx={}
 for n,o in rep.items():
@@ -108,13 +108,13 @@ for n,o in rep.items():
     mi=np.zeros(len(me.polygons),int); me.polygons.foreach_get('material_index',mi); lt=np.zeros(len(me.polygons),int); me.polygons.foreach_get('loop_total',lt); lm=np.repeat(mi,lt)
     la=[bool(m.get('tr')) and m.name.startswith(('la_','duong_xi')) for m in me.materials]
     if any(la):   # lá: nướng không tin được, dùng sáng trời đều, thấp dần khi xuống gần gốc
-        lv=np.zeros(nl,int); me.loops.foreach_get('vertex_index',lv); vs=np.unique(lv[np.array(la)[lm]]); zc=np.zeros(len(me.vertices)*3); me.vertices.foreach_get('co',zc); zc=zc.reshape(-1,3)[:,2]; h=np.clip((zc[vs]-zc.min())/max(np.ptp(zc),.1),0,1); A[n][vs]=np.array([.80,.95,1.05])*(.55+.75*h)[:,None]
+        lv=np.zeros(nl,int); me.loops.foreach_get('vertex_index',lv); vs=np.unique(lv[np.array(la)[lm]]); zc=np.zeros(len(me.vertices)*3); me.vertices.foreach_get('co',zc); zc=zc.reshape(-1,3)[:,2]; h=np.clip((zc[vs]-zc.min())/max(np.ptp(zc),.1),0,1); A[n][vs]=np.array(P.get('la_sang',[.80,.95,1.05]))*(.55+.75*h)[:,None]
     ms=[gon(m) for m in me.materials]; F=np.array([list(m['f']) for m in ms] or [[1,1,1]]); C[:,:3]*=F[np.clip(lm,0,len(F)-1)]
     for i,m in enumerate(ms): me.materials[i]=m
     for q in list(me.color_attributes): me.color_attributes.remove(q)
     c=me.color_attributes.new('Mau','FLOAT_COLOR','CORNER'); c.data.foreach_set('color',np.clip(C,0,1).ravel())
     E=np.clip(A[n]/LMAX,0,1)**.5; vi=np.zeros(nl,int); me.loops.foreach_get('vertex_index',vi); c=me.color_attributes.new('Sang','FLOAT_COLOR','CORNER'); c.data.foreach_set('color',np.concatenate([E,np.ones((len(E),1))],1)[vi].astype('f').ravel()); me.color_attributes.active_color=me.color_attributes['Mau']; me.color_attributes.render_color_index=0
-ns=P.pop('nhan_sang',1.); P['sang_max']=round(LMAX*ns,3)
+ns=P.pop('nhan_sang',1.); P.pop('la_sang',0); P['sang_max']=round(LMAX*ns,3)
 if 'mat_troi' in P: P['mat_troi']['manh']=round(P['mat_troi']['manh']*ns,2)
 bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in obs]
 bpy.ops.export_scene.gltf(filepath=out+t+'.glb',use_selection=True,export_format='GLB',export_image_format='WEBP',export_image_quality=82,export_vertex_color='ACTIVE',export_all_vertex_colors=True,export_active_vertex_color_when_no_material=True,export_tangents=False,export_animations=False,export_yup=True,export_meshopt_compression_enable=True,export_gpu_instances=True)

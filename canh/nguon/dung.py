@@ -5,7 +5,7 @@ from mathutils import Vector, Matrix
 HERE=os.path.dirname(os.path.abspath(__file__)); T=HERE+'/tex/'
 R=np.random.default_rng(5)
 NHE=bool(os.environ.get('NHE'))  # bản nhẹ cho trình duyệt: ít cạnh hơn, cùng hình dáng
-SIZE=dict(vua=2.,giay=.6,chieu=.45,da=1.6,soi=1.2,reu=1.6,dat=2.,mai=1.,dong=1.,vai=.1,rom=.3,sashiko=.04,gach=1.2,ngoi=1.,co=1.6,tuyet=2.,btong=2.,cat=2.)
+SIZE=dict(ngoi_hai=1.2,da_ghep=5.,vua_min=2.,vua=2.,giay=.6,chieu=.45,da=1.6,soi=1.2,reu=1.6,dat=2.,mai=1.,dong=1.,vai=.1,rom=.3,sashiko=.04,gach=1.2,ngoi=1.2,co=1.6,tuyet=2.,btong=2.,cat=2.)
 WOOD=('go_san','go_moc','go_toi','go_xam')
 def reset():
     bpy.ops.wm.read_factory_settings(use_empty=True); M.clear()
@@ -154,6 +154,7 @@ class Khoi:
         if along=='x': u0,u1,v0,v1=y0,y1,x0,x1
         else: u0,u1,v0,v1=x0,x1,y0,y1
         n=round((u1-u0)/bw); bw=(u1-u0)/n; VV=[];FF=[];UU=[];CC=[];off=0
+        if NHE: return s._san_nhe(u0,u1,v0,v1,z,bw,n,mt,L,along,tv,wear,seg)
         for i in range(n):
             a=u0+i*bw; v=v0-R.uniform(0,L[0]); 
             while v<v1:
@@ -169,6 +170,26 @@ class Khoi:
                 for j,rv in((0,0),(k,1)): pass
                 off+=(k+1)*4
         s.add(VV,FF,UU,mt,np.array(CC),False); s.add([(x0,y0,z-.012),(x1,y0,z-.012),(x1,y1,z-.012),(x0,y1,z-.012)],[[0,1,2,3]],np.zeros((4,2)),mat('khe_san',color=(.012,.008,.005),rough=.95),1.)
+    def _san_nhe(s,u0,u1,v0,v1,z,bw,n,mt,L,along,tv,wear,seg):
+        """sàn cho trình duyệt: không cắt khe thật (khe mảnh bị rỗ hạt khi nhìn xa), ghi khoảng cách tới mép tấm vào kênh alpha của màu đỉnh, nap-canh.js vẽ khe từ đó"""
+        VV=[];FF=[];UU=[];CC=[];off=0; b2=bw/2
+        for i in range(n):
+            a=u0+i*bw; v=v0-R.uniform(0,L[0])
+            while v<v1:
+                e=v+R.uniform(*L); p,q=max(v,v0),min(e,v1); v=e
+                if q-p<.02: continue
+                ys=[p,(p+q)/2,q] if q-p<2.2*b2 else [p,*np.linspace(p+b2,q-b2,max(1,int(round((q-p-bw)/seg)))+1),q]; m=len(ys)
+                strip=R.integers(0,8)/8+R.random()*max(0,.125-bw/1.6)*.98; vo=R.random(); fl=R.random()<.5; t=np.clip(R.normal(1,tv),.72,1.3); hue=R.normal(0,.03)
+                for j,yy in enumerate(ys):
+                    for x_ in(0.,b2,bw):
+                        P=(a+x_,yy,z) if along=='y' else (yy,a+x_,z); w=1. if wear is None else wear(P[0],P[1]); VV.append(P); UU.append((strip+((bw-x_) if fl else x_)/1.6,vo+(yy-p)/3.2)); CC.append((t*w*(1+hue),t*w,t*w*(1-hue),1. if x_==b2 and 0<j<m-1 else 0.))
+                for j in range(m-1):
+                    o=off+j*3; c=o+4 if j<m-2 else o+1   # đường chéo luôn đi qua đỉnh giữa, nếu không góc tấm bị tô đen
+                    fs=[(o,o+1,c),(o,c,o+3),(o+1,o+2,c),(o+2,o+5,c)] if c==o+4 else [(o,c,o+3),(c,o+4,o+3),(c,o+5,o+4),(c,o+2,o+5)]
+                    if 0<j<m-2: fs=[(o,o+1,o+4,o+3),(o+1,o+2,o+5,o+4)]
+                    for f in fs: FF.append(list(f) if along=='y' else list(f)[::-1])
+                off+=m*3
+        s.add(VV,FF,UU,mt,np.array(CC),False); q=[(u0,v0,z-.004),(u1,v0,z-.004),(u1,v1,z-.004),(u0,v1,z-.004)]; q=q if along=='y' else [(b,a_,c) for a_,b,c in q][::-1]; s.add(q,[[0,1,2,3]],np.array([(.02,0),(.1,0),(.1,.5),(.02,.5)]),mt,.8)  # lót dưới, che kẽ giữa các tấm
     def vach(s,z,half=5.,lw=.08,mt=None):
         """vạch sân luật FIK: cạnh ngoài 2*half (tính cả vạch), dấu giữa 35 cm, vạch đứng 50 cm cách tâm 1.4 m"""
         mt=mt or mat('vach',color=(.86,.85,.80),rough=.7,emit=.12); h=.002; h2=half-lw/2
@@ -179,7 +200,7 @@ class Khoi:
     def done(s,ang=32,parent=None):
         me=bpy.data.meshes.new(s.name); me.from_pydata(np.concatenate(s.V).tolist(),[],s.F)
         l=me.uv_layers.new(name='UVMap'); l.data.foreach_set('uv',np.asarray(s.U,float).ravel()); 
-        C=np.array([np.broadcast_to(c,3) for c in s.C],float); C=np.concatenate([np.clip(C,0,4)/1.35,np.ones((len(C),1))],1); a=me.color_attributes.new('Mau','FLOAT_COLOR','CORNER'); a.data.foreach_set('color',C.astype('f').ravel())
+        A4=np.array([c[3] if np.shape(c)==(4,) else 1. for c in s.C]); C=np.array([np.broadcast_to(c[:3] if np.shape(c)==(4,) else c,3) for c in s.C],float); C=np.concatenate([np.clip(C,0,4)/1.35,A4[:,None]],1); a=me.color_attributes.new('Mau','FLOAT_COLOR','CORNER'); a.data.foreach_set('color',C.astype('f').ravel())
         for m in s.mats: me.materials.append(m)
         me.polygons.foreach_set('material_index',s.mi); me.polygons.foreach_set('use_smooth',s.sm)
         me.update(); 
