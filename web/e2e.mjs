@@ -24,7 +24,7 @@ page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
 // Bài chơi thử chạy trên sàn đơn giản cho nhanh. CANH=san1 thì chạy trên sân đó.
 const CANH = process.env.CANH ?? "dojo";
 if (process.env.CLIP === "san-hong") { await page.setRequestInterception(true); page.on("request", (q) => (q.url().endsWith(".glb") ? q.abort() : q.continue())); }
-await page.goto(`http://localhost:8123/choi/?kiem=1&canh=${CANH}` + (process.env.CLIP ? `&hat=${process.env.HAT ?? 1}` : ""));
+await page.goto(`http://localhost:8123/choi/?kiem=1&canh=${CANH}` + (process.env.CLIP ? `&hat=${process.env.HAT ?? 1}&kieu=${process.env.KIEU ?? "that"}` : ""));
 await page.waitForSelector("#menu:not([hidden])", { timeout: 240000 });
 
 let clip = 0, filming = false;
@@ -95,15 +95,19 @@ if (process.env.CLIP) {
     errors.splice(0, errors.length, ...errors.filter((e) => !/ERR_FAILED/.test(e)));
     await finish();
   }
-  if (process.env.CLIP === "hinh") { // từng mức chất lượng ở đúng một khoảnh khắc, kèm thời gian vẽ
+  if (process.env.CLIP === "hinh") { // từng mức chất lượng và từng kiểu hình ở đúng một khoảnh khắc, kèm thời gian vẽ
+    const set = (q, l) => page.evaluate(async (a, b) => { const k = window.kendo; await k.setLook(b); k.quality.set(a); await k.courts.queue; }, q, l);
+    const measure = () => page.evaluate(() => { const k = window.kendo, R = k.courts.renderer, gl = R.getContext(), px = new Uint8Array(4); const one = () => { k.advance(0, true); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); }; one(); const t = performance.now(); one(); one(); return { ms: Math.round((performance.now() - t) / 2), rong: gl.drawingBufferWidth, san: k.courts.id, nho: `${R.info.memory.geometries}/${R.info.memory.textures}`, kieu: k.look.id }; });
     await page.evaluate(() => { window.kendo.courts.only = null; });
     await page.select("#rank", "8"); await page.select("#rank2", "9"); await begin("xem"); await go(7);
-    for (const id of ["cao", "vua", "thap", "nhe"]) {
-      await page.evaluate(async (q) => { const k = window.kendo; k.quality.set(q); await k.courts.queue; }, id);
-      const ms = await page.evaluate(() => { const k = window.kendo, gl = k.courts.renderer.getContext(), px = new Uint8Array(4); const one = () => { k.advance(0, true); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); }; one(); one(); const t = performance.now(); for (let i = 0; i < 4; i++) one(); return { ms: Math.round((performance.now() - t) / 4), tam_giac: k.courts.renderer.info.render.triangles, san: k.courts.id }; });
-      console.log(`mức ${id}`, JSON.stringify(ms)); await shot(`hinh-${CANH}-${id}`);
-      assert.equal(ms.san, id === "nhe" ? "dojo" : CANH);
+    for (const [q, l] of [["cao", "that"], ["cao", "anime"], ["vua", "anime"], ["thap", "that"], ["thap", "anime"], ["nhe", "that"], ["nhe", "anime"], ["cao", "that"]]) {
+      await set(q, l); const m = await measure(); console.log(`mức ${q} ${l}`, JSON.stringify(m)); await shot(`hinh-${CANH}-${q}-${l}`);
+      assert.equal(m.san, q === "nhe" ? "dojo" : CANH); assert.equal(m.kieu, l);
     }
+    await set("cao", "anime");
+    for (let i = 0; i < 900 && !(await page.evaluate(() => window.kendo.look.burst > 0)); i++) await go(1 / 60, true); // tới lúc có đòn trúng đẹp
+    await shot(`hinh-${CANH}-trung`);
+    await page.evaluate(() => { const k = window.kendo; k.start("dongtac"); k.moves.play(0, true); }); await go(1.2, true); await shot(`hinh-${CANH}-dong-tac`);
     await finish();
   }
   if (process.env.CLIP === "san") { // một trận đủ ba phút trên sân thật, rồi đổi sân qua lại

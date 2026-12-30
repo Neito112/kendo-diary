@@ -2,12 +2,13 @@
 // Cách đo: xem mỗi khung hình mất bao lâu. Chậm thì bớt số điểm ảnh trước, vì mắt khó thấy nhất; không đủ mới bỏ sân thật.
 import * as THREE from "three";
 
-// px: tối đa bao nhiêu triệu điểm ảnh. shadow: cỡ bóng người. every: mấy khung mới vẽ lại bóng một lần. plain: dùng sàn đơn giản.
+// px: tối đa bao nhiêu triệu điểm ảnh. dpr: tối đa mấy điểm ảnh vẽ cho một điểm của trang. shadow: cỡ bóng người. every: mấy khung mới vẽ lại bóng một lần. plain: dùng sàn đơn giản.
+// samples, height: chỉ dùng cho kiểu Anime, khử răng cưa mấy lần và lượt vẽ nền cao bao nhiêu điểm ảnh.
 const LEVELS = {
-  cao: { name: "Cao", px: 8.3, dpr: 2, shadow: 2048, every: 1 },
-  vua: { name: "Vừa", px: 2.1, dpr: 1.25, shadow: 1024, every: 1 },
-  thap: { name: "Thấp", px: 0.95, dpr: 1, shadow: 1024, every: 2 },
-  nhe: { name: "Rất nhẹ", px: 0.55, dpr: 1, shadow: 512, every: 2, plain: true },
+  cao: { name: "Cao", px: 8.3, dpr: 2, shadow: 2048, every: 1, samples: 4, height: 900 },
+  vua: { name: "Vừa", px: 2.1, dpr: 1.25, shadow: 1024, every: 1, samples: 4, height: 720 },
+  thap: { name: "Thấp", px: 0.95, dpr: 0.8, shadow: 1024, every: 2, samples: 2, height: 540 },
+  nhe: { name: "Rất nhẹ", px: 0.55, dpr: 0.65, shadow: 512, every: 2, samples: 0, height: 400, plain: true },
 };
 const LADDER = ["cao", "vua", "thap", "nhe"];
 export const QUALITY = [{ id: "tudong", name: "Tự động" }, ...LADDER.map((id) => ({ id, name: LEVELS[id].name }))];

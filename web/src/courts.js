@@ -29,7 +29,7 @@ export class Courts {
   // screen: { show(tên sân), progress(0..1), hide(), fail(tên sân) }
   // only: tên sân ép dùng ở mọi nơi. Bài kiểm mở ?canh=dojo để khỏi phải tải cảnh nặng.
   constructor({ scene, renderer, camera, root = "../canh", screen, only = null }) {
-    Object.assign(this, { scene, renderer, camera, root, screen, only, now: null, stage: null, shade: null, shadow: 1024, every: 1, wanted: null, loading: false, queue: Promise.resolve() });
+    Object.assign(this, { scene, renderer, camera, root, screen, only, now: null, stage: null, shade: null, look: null, shadow: 1024, every: 1, wanted: null, loading: false, queue: Promise.resolve() });
   }
   get id() { return this.now?.id ?? null; }
   // Đổi sân. Trả về tên sân thật sự đang dùng: tải hỏng thì là "dojo". Gọi dồn dập thì chỉ lần cuối được nạp.
@@ -48,7 +48,8 @@ export class Courts {
         this.camera.updateMatrixWorld();
         if (this.stage.sun) this.shade = new SunShadow(this.scene, this.stage, this.renderer, this.camera);
         this.tune(this.shadow, this.every);
-        await this.renderer.compileAsync(this.scene, this.camera);
+        this.look?.court();
+        await (this.look?.compile() ?? this.renderer.compileAsync(this.scene, this.camera));
       } catch (e) {
         console.warn("Không tải được sân", c.id, e);
         this.drop();
@@ -56,7 +57,7 @@ export class Courts {
       this.loading = false;
     }
     if (!this.now) {
-      this.stage = buildDojo(this.scene, this.renderer); this.now = PLAIN;
+      this.stage = buildDojo(this.scene, this.renderer); this.now = PLAIN; this.look?.court();
       if (c) this.screen.fail(c.name);
     }
     this.screen.hide();

@@ -1,5 +1,6 @@
 // Người mẫu xám và shinai bốn nan. Đây là hình tạm để thử điều khiển, không phải nhân vật của game.
 import * as THREE from "three";
+import { celMaterial } from "./anime.js";
 import { J, JOINTS } from "./core.js";
 
 const UP = new THREE.Vector3(0, 1, 0);
@@ -142,11 +143,12 @@ function shinai() {
 }
 
 export class Figure {
-  constructor(scene, { clay, ribbon }) {
+  constructor(scene, { clay, ribbon, flat }) {
     this.group = new THREE.Group();
     scene.add(this.group);
     const skin = new THREE.MeshPhysicalMaterial({ color: clay, roughness: 0.72, sheen: 0.35, sheenRoughness: 0.6, sheenColor: new THREE.Color(0xffffff) });
     const joint = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(clay).multiplyScalar(0.62), roughness: 0.6 });
+    this.ink = new Map([[skin, flat], [joint, flat]]);
     const mesh = (geo, mat = skin) => { const m = new THREE.Mesh(geo, mat); m.castShadow = m.receiveShadow = true; this.group.add(m); return m; };
     this.limbs = LIMBS.map(([a, b, r0, r1, len, o]) => ({ a: J[a], b: J[b], len, m: mesh(fit(limb(r0, r1, o), len)) }));
     this.balls = [["ShL", 0.056], ["ShR", 0.056], ["ElL", 0.0415], ["ElR", 0.0415], ["KnL", 0.0565], ["KnR", 0.0565]].map(([j, r]) => ({ j: J[j], m: mesh(new THREE.SphereGeometry(r, 24, 18), joint) }));
@@ -177,6 +179,20 @@ export class Figure {
     this.trail.frustumCulled = false;
     scene.add(this.trail);
     this.hist = [];
+  }
+
+  // Đổi cách tô: true là màu phẳng kiểu Anime, false là chất liệu thật
+  cel(on) {
+    this.anime = on;
+    this.trail.material.blending = on ? THREE.CustomBlending : THREE.NormalBlending;
+    Object.assign(this.trail.material, { blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor });
+    this.group.traverse((o) => {
+      if (!o.isMesh) return;
+      o.userData.real ??= o.material;
+      const r = o.userData.real;
+      if (on) r.userData.cel ??= celMaterial(this.ink.get(r) ?? r.color.getHex(), { gloss: r.clearcoat ? 1 : 0, side: r.side, vertexColors: r.vertexColors });
+      o.material = on ? r.userData.cel : r;
+    });
   }
 
   update(pose, offset, cutting, firstPerson) {
@@ -225,8 +241,8 @@ export class Figure {
     for (let i = 0; i < this.trailN; i++) {
       const h = this.hist[Math.min(i, this.hist.length - 1)];
       p.setXYZ(i * 2, h[0].x, h[0].y, h[0].z); p.setXYZ(i * 2 + 1, h[1].x, h[1].y, h[1].z);
-      const a = h[2] * 0.26 * (1 - i / (this.trailN - 1));
-      c.setXYZW(i * 2, 1, 0.95, 0.85, a); c.setXYZW(i * 2 + 1, 1, 0.95, 0.85, a * 0.15);
+      const a = h[2] * (this.anime ? 0.85 : 0.26) * (1 - i / (this.trailN - 1));
+      c.setXYZW(i * 2, 1, 0.95, 0.85, a); c.setXYZW(i * 2 + 1, 1, 0.95, 0.85, a * (this.anime ? 0.05 : 0.15));
     }
     p.needsUpdate = c.needsUpdate = true;
   }

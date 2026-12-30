@@ -22,7 +22,7 @@ body.locked{cursor:none}
 #loading-line{position:absolute;left:calc(96*var(--u));bottom:calc(76*var(--u));margin:0;display:flex;align-items:center;gap:calc(22*var(--u));font-size:max(17px,calc(26*var(--u)));line-height:1.25}
 #loading-bar{display:block;width:calc(300*var(--u));height:3px;background:#efe6d338}#loading-bar i{display:block;height:100%;background:var(--paper);transform:scaleX(0);transform-origin:0 50%}
 .quality-now{margin:0;color:var(--paper-dim);font-size:14px}.panel .row{display:flex;gap:10px;align-items:center;justify-content:center}#fps{position:fixed;right:10px;bottom:6px;font:400 15px/1 var(--sans);color:var(--paper-dim);text-shadow:0 1px 3px #000;font-variant-numeric:tabular-nums}
-#court-note{margin:0;color:var(--gold)}#court-note:empty{display:none}
+#device-note,#court-note{margin:0;color:var(--gold)}#court-note:empty{display:none}
 .shade{position:fixed;inset:0;background:linear-gradient(90deg,#120c07f2 0%,#120c07d9 38%,#120c0740 72%,#120c0720 100%);overflow:auto}
 .sheet{width:min(680px,100%);min-height:100%;padding:clamp(24px,5vh,56px) clamp(20px,4vw,64px);display:flex;flex-direction:column;gap:22px}
 h1{font:400 clamp(38px,5.2vw,64px)/1.05 var(--serif);margin:0;letter-spacing:-.01em;text-wrap:balance}
@@ -223,6 +223,7 @@ body.play.reel #reel{opacity:1}
   </div>
   <div class="opts">
     <label>Sân đấu <select id="court"></select></label>
+    <label>Kiểu hình <select class="look"></select></label>
     <label>Chất lượng hình <select class="quality"></select> <span class="quality-now"></span></label>
     <label>Hạng của máy <select id="rank"></select></label>
     <label>Máy bên đỏ khi xem <select id="rank2"></select></label>
@@ -232,7 +233,8 @@ body.play.reel #reel{opacity:1}
     <label><input type="checkbox" id="show-fps"> Hiện số khung hình</label>
     <label><input type="checkbox" id="nitou"> Tính đối thủ là nitou (chưa có hình hai kiếm)</label>
   </div>
-  <p id="court-note" role="status"></p>
+  <p id="device-note" hidden>Bản này cần chuột và bàn phím, điện thoại chưa chơi được.</p>
+    <p id="court-note" role="status"></p>
   <details open><summary>Cách bấm</summary>
     <dl class="keys">
       <dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Bước nhỏ. Giữ phím là lặp từng bước</dd>
@@ -249,7 +251,7 @@ body.play.reel #reel{opacity:1}
 </main></div>
 
 <div id="fps" hidden></div>
-<div class="panel" id="pause" hidden><div><h2 id="pause-title"></h2><button class="plain" id="resume">Chơi tiếp</button><button class="plain" id="again">Làm lại từ đầu</button><label class="row">Chất lượng hình <select class="quality"></select></label><p class="quality-now"></p><button class="plain" id="quit">Về màn hình chính</button></div></div>
+<div class="panel" id="pause" hidden><div><h2 id="pause-title"></h2><button class="plain" id="resume">Chơi tiếp</button><button class="plain" id="again">Làm lại từ đầu</button><label class="row">Kiểu hình <select class="look"></select></label><label class="row">Chất lượng hình <select class="quality"></select></label><p class="quality-now"></p><button class="plain" id="quit">Về màn hình chính</button></div></div>
 <div id="review" hidden>
   <header><h2><span id="rv-title"></span> <em>勝負あり</em></h2><p id="rv-sub"></p></header>
   <section id="rv-side"><p id="rv-head">Các đòn đã trúng</p><p id="rv-none">Trận này không có đòn nào trúng để xem lại.</p><div id="rv-list"></div></section>
@@ -259,7 +261,7 @@ body.play.reel #reel{opacity:1}
   <div class="hints" id="rv-hints"></div>
 </div>
 <script type="module">
-import("./game.js?v=ea170575ca").catch((e) => { const l = document.querySelector("#loading-text"); if (l) l.textContent = "Không mở được bản chơi thử: " + e.message; });
+import("./game.js?v=c62ab713b7").catch((e) => { const l = document.querySelector("#loading-text"); if (l) l.textContent = "Không mở được bản chơi thử: " + e.message; });
 </script>
 </body>
 </html>
