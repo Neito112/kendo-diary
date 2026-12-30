@@ -52,7 +52,7 @@ jobs:
           node-version: 22
       - name: Gói cần dùng
         run: |
-          get() { sudo timeout 75 apt-get update -q && sudo timeout 100 apt-get install -yq --no-install-recommends clang lld ffmpeg; }
+          get() { sudo timeout 75 apt-get update -q && sudo timeout 220 apt-get install -yq --no-install-recommends clang lld ffmpeg; }
           command -v clang++ && command -v wasm-ld && command -v ffmpeg || get || get || get
       - run: npm ci && npm run build && npm test
         working-directory: web
