@@ -208,7 +208,7 @@ export class Look {
       if (!o.isMesh || !m || Array.isArray(m) || (m.isShaderMaterial && !/^troi_/.test(m.name))) return;
       if (!made.has(m)) {
         // Khe ván, vạch sân dùng chung số với mặt sàn, để không kẻ thêm nét chồng lên.
-        const n = onFloor(m.name) ? 1000 : made.size + 2;
+        const n = onFloor(m.name) ? 1 : made.size + 2; // 1 cũng là số của nền trời, nên kẽ hở li ti giữa hai tấm ván không thành chấm
         m.userData.baked = !!o.geometry.attributes.color_1;
         made.set(m, /^troi_/.test(m.name) ? sky(m, n) : flat(m, n, stage.info, board));
       }
