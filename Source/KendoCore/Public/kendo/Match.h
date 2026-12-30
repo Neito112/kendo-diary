@@ -93,10 +93,10 @@ class KENDOCORE_API Match {
 // Máy quay chếch bên: thấy trọn hai shinai. Đổi bên, thu phóng, hoặc góc nhìn thứ nhất.
 struct Camera {
   V3 pos, look;
-  float fov = 58.0f;  // góc mở dọc, độ
+  float fov = 45.0f;  // góc mở dọc, độ
   float yaw = 0.0f;
-  float side = 1.0f;
-  float sideGoal = 1.0f;
+  float side = -1.0f;
+  float sideGoal = -1.0f;
   float zoom = 1.0f;
   bool first = false;
   bool started = false;

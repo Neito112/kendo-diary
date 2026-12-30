@@ -62,8 +62,10 @@ addEventListener("resize", () => { resize(); if (manual) advance(0, true); });
 const MODES = {
   dau: { id: 0, name: "Đấu với máy" }, do: { id: 1, name: "Tập đỡ" }, danh: { id: 2, name: "Tập đánh" }, xem: { id: 3, name: "Xem hai máy đấu" }, dongtac: { id: 2, name: "Xem từng động tác" },
 };
-const opt = Object.assign({ rank: 3, rank2: 6, side: 1, zoom: 1, first: false, hint: true, minutes: 3, nitou: false, keys: true, court: "san1", fps: false, look: "that" }, store.get("opt", {}));
+const opt = Object.assign({ rank: 3, rank2: 6, side: -1, cam: 2, zoom: 1, first: false, hint: true, minutes: 3, nitou: false, keys: true, court: "san1", fps: false, look: "that" }, store.get("opt", {}));
+if (opt.cam !== 2) { opt.side = -1; opt.cam = 2; } // người chơi cũ: đổi sang góc trái mới đúng một lần
 const saveOpt = () => store.set("opt", opt);
+saveOpt();
 const defaults = core.tuning();
 const DEFAULTS = Object.fromEntries(defaults.map((t) => [t.key, t.value]));
 const saved = store.get("tune", {});
@@ -466,7 +468,7 @@ function advance(dt, draw) {
 }
 // Nền của màn hình chính là một trận hai máy đấu thật.
 core.start(3, 7, 8, 11, 0);
-core.camera(1, 1.15, 0);
+core.camera(opt.side, 1.15, 0);
 resize(); courts.tune(quality.level.shadow, quality.level.every);
 look.tune(quality.level);
 await setLook(LOOKS.some((q) => q.id === params.get("kieu")) ? params.get("kieu") : opt.look);
