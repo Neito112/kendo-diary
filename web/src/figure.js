@@ -221,18 +221,22 @@ export class Figure {
     basis(this.head, UP, v[J.Fwd]);
     this.head.visible = !firstPerson;
     this.limbs[8].m.visible = !firstPerson;
-    // Góc thứ nhất: phần tay nào sát mắt thì ẩn trọn phần đó. Kiếm luôn vẽ đủ.
-    const far = (a, b) => {
-      if (!firstPerson || !eye) return true;
-      d.subVectors(b, a); x.subVectors(eye, a);
-      return x.addScaledVector(d, -THREE.MathUtils.clamp(x.dot(d) / Math.max(1e-6, d.lengthSq()), 0, 1)).length() > 0.32;
-    };
-    for (const l of this.limbs) if ([J.ElL, J.ElR].includes(l.a) || [J.ElL, J.ElR].includes(l.b)) l.m.visible = far(v[l.a], v[l.b]);
-    for (const b of this.balls) if ([J.ElL, J.ElR, J.ShL, J.ShR].includes(b.j)) b.m.visible = far(v[b.j], v[b.j]);
+    // Góc thứ nhất: tay giơ lên ngang mắt thì ẩn trọn hai tay, hạ xuống thì hiện lại. Kiếm luôn vẽ đủ.
+    let near = 9, up = false;
+    if (firstPerson && eye) for (const [a, b] of [["ElL", "HaL"], ["ElR", "HaR"]]) {
+      d.subVectors(v[J[b]], v[J[a]]); x.subVectors(eye, v[J[a]]);
+      near = Math.min(near, x.addScaledVector(d, -THREE.MathUtils.clamp(x.dot(d) / Math.max(1e-6, d.lengthSq()), 0, 1)).length());
+      up ||= v[J[b]].y > eye.y - 0.05;
+    }
+    this.noArms = up || near < (this.noArms ? 0.38 : 0.32);
+    const arms = !this.noArms, isArm = (k) => [J.ElL, J.ElR, J.ShL, J.ShR].includes(k);
+    for (const l of this.limbs) if (isArm(l.a)) l.m.visible = arms;
+    for (const b of this.balls) if (isArm(b.j)) b.m.visible = arms;
+    for (const h of this.hands) h.visible = arms;
     this.ribbon.position.copy(v[J.Pelvis]).addScaledVector(v[J.Fwd], -0.128).addScaledVector(UP, 0.10);
     basis(this.ribbon, UP, v[J.Fwd]);
     const dir = new THREE.Vector3().subVectors(v[J.Tip], v[J.Butt]).normalize();
-    [J.HaL, J.HaR].forEach((j, i) => { this.hands[i].position.copy(v[j]); this.hands[i].visible = far(v[j], v[j]); this.hands[i].quaternion.setFromUnitVectors(UP, dir); });
+    [J.HaL, J.HaR].forEach((j, i) => { this.hands[i].position.copy(v[j]); this.hands[i].quaternion.setFromUnitVectors(UP, dir); });
     [["AnL", "ToL"], ["AnR", "ToR"]].forEach(([a, t], i) => {
       const f = this.feet[i];
       d.subVectors(v[J[t]], v[J[a]]);
