@@ -11,6 +11,7 @@ import { Review } from "./review.js";
 import { celebration } from "./celebrate.js";
 
 const $ = (s) => document.querySelector(s);
+$("#ban-dung").textContent = "Bản dựng " + (new URL(import.meta.url).searchParams.get("v") ?? "0123456789");
 const params = new URLSearchParams(location.search);
 const manual = params.has("kiem"); // kiểm thử tự động cầm nhịp thời gian, xem web/e2e.mjs
 const store = {
