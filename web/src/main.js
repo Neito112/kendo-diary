@@ -26,11 +26,11 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(65, 1, 0.05, 200);
-const courts = new Courts({ scene, renderer, camera, screen: {
-  show(name) { $("#loading").hidden = false; $("#loading-court").textContent = name; $("#loading-text").textContent = "Đang mở sân"; this.progress(0); },
+const courts = new Courts({ scene, renderer, camera, only: params.get("canh"), screen: { // ?canh=san2 ép một sân ở mọi nơi, không đụng tới sân đã chọn
+  show(name) { $("#loading").hidden = false; $("#loading-court").textContent = name; $("#loading-text").textContent = "Đang mở"; this.progress(0); },
   progress(k) { $("#loading-bar i").style.transform = `scaleX(${Math.min(1, k).toFixed(3)})`; },
   hide() { $("#loading").hidden = true; },
-  fail(name) { $("#court-note").textContent = `Không tải được sân ${name}, đang dùng ${PLAIN.name.toLowerCase()}.`; $("#court").value = PLAIN.id; },
+  fail(name) { $("#court-note").textContent = `Không tải được ${name}, đang dùng ${PLAIN.name.toLowerCase()}.`; $("#court").value = PLAIN.id; },
 } });
 const figs = [new Figure(scene, { clay: 0xb9b6b0, ribbon: 0xb3231d }), new Figure(scene, { clay: 0x6d7076, ribbon: 0xf1ede4 })];
 
@@ -130,8 +130,10 @@ const moves = {
     this.fresh = false;
     this.mid.lerp(new THREE.Vector3((a.x + b.x) / 2, 0, (a.z + b.z) / 2), k); this.at.lerp(new THREE.Vector3(a.x, 0, a.z), Math.min(1, k * 2));
     const W = innerWidth, H = innerHeight, cut = Math.round(W * 0.6), list = $("#move-list").offsetWidth; // chừa chỗ cho danh sách bên trái
-    const wide = Math.max(3.1, Math.abs(a.z - b.z) + 1.5) / ((cut - list) / H), tall = 2.5;
-    this.zoom = THREE.MathUtils.lerp(this.zoom ?? 5, Math.max(wide, tall) / 2 / Math.tan(Math.PI / 12), k);
+    const half = Math.max(2.5, Math.max(3.1, Math.abs(a.z - b.z) + 1.5) / ((cut - list) / H)) / 2;
+    // Đứng xa hết mức mà chưa chạm cột của sân, rồi mở góc cho vừa.
+    this.zoom = THREE.MathUtils.lerp(this.zoom ?? 5, Math.min(half / Math.tan(Math.PI / 12), courts.now.roam - this.mid.x), k);
+    this.side.fov = THREE.MathUtils.radToDeg(2 * Math.atan(half / this.zoom));
     this.side.position.copy(this.mid).add(new THREE.Vector3(this.zoom, 1.25, 0)); this.side.aspect = cut / H;
     this.side.lookAt(this.mid.x, 1.02, this.mid.z); this.side.setViewOffset(cut, H, -list / 2, 0, cut, H);
     this.front.position.copy(this.at).add(new THREE.Vector3(0, 1.35, -4.7)); this.front.aspect = (W - cut) / H;
@@ -425,7 +427,7 @@ function advance(dt, draw) {
 // Nền của màn hình chính là một trận hai máy đấu thật.
 core.start(3, 7, 8, 11, 0);
 core.camera(1, 1.15, 0);
-await courts.use(params.get("canh") ?? opt.court); // ?canh=san2 mở thẳng một sân, không đụng tới sân đã chọn
+await courts.use(opt.court);
 if (manual) advance(0.02, true); else requestAnimationFrame(frame);
 $("#menu").hidden = false;
 if (params.has("che-do") && MODES[params.get("che-do")]) start(params.get("che-do"));

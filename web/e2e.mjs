@@ -90,7 +90,7 @@ if (process.env.CLIP) {
   }
   if (process.env.CLIP === "san-hong") { // tệp hình của sân không tải được: vẫn vào trận được trên sàn đơn giản
     assert.equal(await page.evaluate(() => window.kendo.courts.id), "dojo");
-    assert.match(await page.$eval("#court-note", (e) => e.textContent), /^Không tải được sân Võ đường gỗ cổ/);
+    assert.match(await page.$eval("#court-note", (e) => e.textContent), /^Không tải được Võ đường gỗ cổ/);
     await shot("san-hong-menu"); await begin("dau"); await go(1); await shot("san-hong-tran");
     errors.splice(0, errors.length, ...errors.filter((e) => !/ERR_FAILED/.test(e)));
     await finish();
@@ -120,6 +120,11 @@ if (process.env.CLIP) {
     await begin("danh");
     await page.evaluate(() => window.kendo.core.camera(1, 1.45, 0)); await go(0.5); await shot(`${CANH}-tap`); await seeable("khi phóng xa hết cỡ");
     await page.evaluate(() => window.kendo.start("dongtac")); await go(1); await shot(`${CANH}-dong-tac`);
+    for (let i = 0; i < await page.evaluate(() => window.kendo.moves.items.length); i++) {
+      await page.evaluate((k) => window.kendo.moves.play(k, false), i); await go(1.2, true);
+      assert.deepEqual(await page.evaluate(() => { const k = window.kendo, s = k.core.state(); return s.f.map((f) => k.courts.blocked(f.x, 1.2, f.z, k.moves.side)).filter(Boolean); }), [], `xem động tác ${i}: bị che`);
+    }
+    await page.evaluate(() => { window.kendo.courts.only = null; });
     const mem = () => page.evaluate(() => { window.kendo.advance(0, true); return { ...window.kendo.courts.renderer.info.memory }; });
     const other = CANH === "san1" ? "san2" : "san1", marks = [];
     for (let i = 0; i < 4; i++) { for (const c of [other, "dojo", CANH]) assert.equal(await page.evaluate((x) => window.kendo.courts.use(x), c), c); marks.push(await mem()); }
