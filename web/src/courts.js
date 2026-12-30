@@ -32,7 +32,7 @@ export class Courts {
   // screen: { show(tên sân), progress(0..1), hide(), fail(tên sân) }
   // only: tên sân ép dùng ở mọi nơi. Bài kiểm mở ?canh=dojo để khỏi phải tải cảnh nặng.
   constructor({ scene, renderer, camera, root = "../canh", screen, only = null }) {
-    Object.assign(this, { scene, renderer, camera, root, screen, only, now: null, stage: null, shade: null, look: null, shadow: 1024, every: 1, wanted: null, loading: false, queue: Promise.resolve() });
+    Object.assign(this, { scene, renderer, camera, root, screen, only, now: null, stage: null, shade: null, look: null, depth: null, shadow: 1024, every: 1, wanted: null, loading: false, queue: Promise.resolve() });
   }
   get id() { return this.now?.id ?? null; }
   // Đổi sân. Trả về tên sân thật sự đang dùng: tải hỏng thì là "dojo". Gọi dồn dập thì chỉ lần cuối được nạp.
@@ -48,7 +48,7 @@ export class Courts {
       this.loading = true; this.screen.show(c.name);
       try {
         this.stage = await this.fetch(c); this.now = c;
-        this.camera.updateMatrixWorld();
+        this.camera.updateMatrixWorld(); this.shadows();
         if (this.stage.sun) this.shade = new SunShadow(this.scene, this.stage, this.renderer, this.camera);
         this.tune(this.shadow, this.every);
         this.look?.court();
@@ -60,13 +60,19 @@ export class Courts {
       this.loading = false;
     }
     if (!this.now) {
-      this.stage = buildDojo(this.scene, this.renderer); this.now = PLAIN; this.look?.court();
+      this.stage = buildDojo(this.scene, this.renderer); this.now = PLAIN; this.shadows(); this.look?.court();
       if (c) this.screen.fail(c.name);
     }
     this.screen.hide();
     return this.id;
   }
-  drop() { this.look?.strip(); this.shade?.go(); this.stage?.go(); this.shade = this.stage = this.now = null; }
+  // three.js dùng chung một chất liệu bóng cho mọi vật, và nó nhớ ảnh của sân cũ sau khi sân đã dọn, mỗi lần đổi sân lại sót một ảnh trên card.
+  // Nên mỗi sân có chất liệu bóng riêng, dọn sân thì bỏ luôn. Lá có lỗ thì three.js đã tự làm riêng.
+  shadows() {
+    const depth = (this.depth = new THREE.MeshDepthMaterial());
+    this.stage.root.traverse((o) => { if (o.isMesh && o.castShadow && !(o.material.alphaTest > 0)) o.customDepthMaterial = depth; });
+  }
+  drop() { this.depth?.dispose(); this.depth = null; this.look?.strip(); this.shade?.go(); this.stage?.go(); this.shade = this.stage = this.now = null; }
   // Cỡ bóng của người và mấy khung vẽ lại một lần, theo mức chất lượng
   tune(shadow, every) { Object.assign(this, { shadow, every }); if (this.shade) { this.shade.size(shadow); this.shade.every = every; } }
   fetch(c) {
