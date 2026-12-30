@@ -292,6 +292,15 @@ KD_EXPORT(kd_reel_seek)(float rel, int shot) -> void {
   gPlay.Steady();
   gPlay.View(gCam, shot, 0.0f);
 }
+static unsigned char gReelBuf[40000];
+KD_EXPORT(kd_reel_buffer)() -> unsigned char* { return gReelBuf; }
+KD_EXPORT(kd_reel_export)(int i) -> int { return gRec.Save(gPick[i], gReelBuf, 40000); }
+KD_EXPORT(kd_reel_import)(int n) -> int {
+  if (n < 0 || n > 40000) return 0;
+  if (!gRec.Load(gReelBuf, n)) return 0;
+  gPick[0] = 0;
+  return 1;
+}
 KD_EXPORT(kd_reel_close)() -> void {
   gReel = false;
   gCam.started = false;

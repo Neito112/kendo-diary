@@ -59,6 +59,12 @@ export async function loadCore(bytes) {
       const [kind, who, line, technique, special, flags, count, clock, bladeAt, aim, foot, broke, need, from, ready, began, to, side, against] = f32(x.kd_reel_what(i), 19);
       return { i, kind, who, line, technique, special, flags, count, clock, bladeAt, aim, foot, broke, need, from, ready, began, to, side, against };
     }),
+    reelExport: (i) => { const n = x.kd_reel_export(i); return n ? new Uint8Array(x.memory.buffer, x.kd_reel_buffer(), n).slice() : null; },
+    reelImport: (bytes) => {
+      if (!bytes || bytes.length > 40000) return false;
+      new Uint8Array(x.memory.buffer, x.kd_reel_buffer(), bytes.length).set(bytes);
+      return x.kd_reel_import(bytes.length) === 1;
+    },
     reelSeek: x.kd_reel_seek,
     reelOpen: x.kd_reel_open, reelStep: x.kd_reel_step, reelClose: x.kd_reel_close,
     demo: x.kd_demo, demoTime: x.kd_demo_t,

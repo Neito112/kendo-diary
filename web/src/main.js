@@ -22,6 +22,7 @@ const store = {
   set: (k, v) => { try { localStorage.setItem("kendo-thu-" + k, JSON.stringify(v)); } catch { /* trình duyệt chặn lưu */ } },
 };
 
+const wasmHash = (buf) => { let h = 2166136261; for (const b of new Uint8Array(buf)) { h ^= b; h = Math.imul(h, 16777619); } return h >>> 0; };
 const bytes = await fetch(new URL("./kendo.wasm" + new URL(import.meta.url).search, import.meta.url)).then((r) => { if (!r.ok) throw new Error("Không tải được kendo.wasm"); return r.arrayBuffer(); });
 const core = await loadCore(bytes);
 
@@ -330,7 +331,8 @@ const after = {
       actions: newUI && uiMatch ? {
         again: () => { after.reset(); ui.go("tran", uiMatch.mode === "hang" ? { ...uiMatch, rank: undefined } : uiMatch); },
         quit: () => { after.reset(); running = false; ui.go("05"); },
-      } : { again: () => start(mode), quit: toMenu },
+        save: saveMove,
+      } : { again: () => start(mode), quit: toMenu, save: saveMove },
     });
     if (document.pointerLockElement) document.exitPointerLock();
     if (newUI && ui) { ui.screen = "12"; for (const sec of Object.values(ui.sections)) sec.hidden = true; }
@@ -589,11 +591,48 @@ addEventListener("mousemove", (e) => {
     ui.lobbyState.camPitch = Math.max(-20 * Math.PI / 180, Math.min(25 * Math.PI / 180, ui.lobbyState.camPitch + e.movementY / innerHeight));
   }
 });
-function openDon(id) { ui.go("16"); } // mục L nối tiếp
+const b64 = (bytes) => { let s = ""; for (let i = 0; i < bytes.length; i += 8192) s += String.fromCharCode(...bytes.subarray(i, i + 8192)); return btoa(s); };
+const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+// Bấm L ở màn 12: gói đòn vào bản lưu. Trả true nếu đã lưu, chuỗi là lời báo.
+function saveMove(m) {
+  if (!ui) return "Chưa lưu được";
+  const moves = ui.data.moves ?? (ui.data.moves = []);
+  if (moves.length >= 60) return "Nhật ký đã đủ 60 đòn, xóa bớt rồi lưu";
+  const pack = core.reelExport(m.i);
+  if (!pack) return "Chưa lưu được đòn này";
+  const { i, ...rest } = m;
+  const entry = { id: `don-${Date.now()}-${moves.length}`, at: new Date().toISOString(),
+    title: core.strokeName(m.line, m.technique, m.special, m.side, m.against ?? 0),
+    rank: uiMatch?.rank ?? opt.rank, opp: uiMatch?.opponent?.name ?? "Đối thủ",
+    ...rest, wasm: wasmHash(bytes), data: b64(pack) };
+  moves.unshift(entry);
+  try { localStorage.setItem("kendo-nhat-ky", JSON.stringify(ui.data)); }
+  catch { moves.shift(); return "Máy hết chỗ lưu"; }
+  return true;
+}
+function openDon(id) {
+  const entry = (ui.data.moves ?? []).find((x) => x.id === id);
+  if (!entry) { ui.go("16"); return; }
+  running = false; paused = true; after.reset();
+  const { data, wasm, ...rest } = entry;
+  const old = wasm !== wasmHash(bytes);
+  let list = null, note = "";
+  if (old) { list = [{ ...rest, i: 0 }]; note = "Đòn này lưu từ bản cũ của trận đấu nên không tua lại được."; }
+  else if (core.reelImport(unb64(data))) list = core.reel();
+  else { list = [{ ...rest, i: 0 }]; note = "Đòn này lưu từ bản cũ của trận đấu nên không tua lại được."; }
+  after.review.open({ title: entry.title, sub: `Đối thủ ${entry.opp ?? ""}.`, seconds: opt.minutes * 60,
+    who: ["Bạn", "Đối thủ"], list, don: true, note,
+    actions: { quit: () => { after.reset(); ui.go("16"); }, again: () => {} } });
+  ui.screen = "don";
+  for (const sec of Object.values(ui.sections)) sec.hidden = true;
+}
 const courtScreen0 = courts.screen;
 const uiCtx = {
   core, courts, quality, look, setLook,
   cameraSide: () => opt.side,
+  first: () => opt.first, setFirst,
+  fovFirst: () => opt.fovFirst,
+  setFovFirst: (v) => { opt.fovFirst = Math.min(90, Math.max(65, v)); saveOpt(); syncGoc(); applyCam(); },
   flipCamera: () => { opt.side = -opt.side; saveOpt(); applyCam(); },
   backgroundDemo() {
     running = false; paused = true; walker.group.visible = walker.trail.visible = false;

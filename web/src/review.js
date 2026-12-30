@@ -32,8 +32,9 @@ export class Review {
     const lack = this.five(m).filter(([, ok]) => !ok).map(([n]) => n.toLowerCase());
     return ["Vì sao đòn này không tính", `Trúng nhưng không tính: thiếu ${lack.join(", ")}`];
   }
-  open({ title, sub, seconds, who, actions }) {
-    this.held = 0.35; this.list = this.core.reel(); this.seconds = seconds; this.on = true; this.who = who;
+  open({ title, sub, seconds, who, actions, list = null, don = false, note = "" }) {
+    this.held = 0.35; this.list = list ?? this.core.reel(); this.seconds = seconds; this.on = true; this.who = who;
+    this.don = don; this.saved = new Set(); this.note = note;
     $("#rv-title").textContent = title; $("#rv-sub").textContent = sub;
     const box = $("#rv-list");
     box.replaceChildren(...this.list.map((m, i) => {
@@ -45,15 +46,22 @@ export class Review {
     $("#rv-none").hidden = this.list.length > 0; $("#rv-why").hidden = $("#rv-time").hidden = $("#rv-head").hidden = !this.list.length;
     this.actions = actions;
     const some = this.list.length > 0;
-    hints($("#rv-hints"), [
-      ...(some ? [["W S", "Chọn đòn"], ["← →", "Tua từng khung"]] : []),
-      ["R", "Đấu lại", actions.again], ["F", "Về màn hình chính", actions.quit],
-    ]);
+    this.paintHints();
     hints($("#rv-play"), some ? [["Space", "Chạy, dừng", () => this.key("Space")], ["C", "Đổi góc", () => this.key("KeyC")]] : []);
     $("#review").hidden = false; document.body.classList.add("review");
     // Mở ở ippon cuối, vì đó là đòn vừa quyết trận
     const last = this.list.findLastIndex((m) => m.kind === 0);
     if (some) this.pick(last >= 0 ? last : 0);
+  }
+  paintHints() {
+    const some = this.list.length > 0, cur = this.list[this.n];
+    hints($("#rv-hints"), [
+      ...(some ? [["← →", "Tua từng khung"]] : []),
+      ...(some && !this.don && this.actions.save ? [["L", this.saved.has(cur?.i) ? "Đã lưu" : "Lưu vào Nhật ký", () => this.key("KeyL")]] : []),
+      ...(this.don ? [] : [["R", "Đấu lại", this.actions.again]]),
+      ["F", this.don ? "Về Nhật ký" : "Về màn hình chính", this.actions.quit],
+    ]);
+    if (this.note) $("#rv-sub").textContent = this.note;
   }
   pick(i) {
     this.n = (i + this.list.length) % this.list.length;
@@ -72,7 +80,8 @@ export class Review {
       return s;
     }).filter((s) => parseFloat(s.style.width.slice(5)) > 0));
     $("#rv-hit").style.left = `${-m.from / span * 100}%`;
-    this.core.reelOpen(m.i, VIEWS[this.view], -m.from); this.cut();
+    if (!this.don || !this.note) this.core.reelOpen(m.i, VIEWS[this.view], -m.from);
+    this.cut(); this.paintHints();
     this.play = true; this.seek(Math.max(m.from, m.began - 0.35));
   }
   seek(rel) {
@@ -92,7 +101,7 @@ export class Review {
   key(code, repeat = false) {
     if (!repeat && this.held <= 0) { // vừa bấm F bỏ qua phần tua thì cú F ngay sau chưa tính
       if (code === "KeyF" || code === "Escape") { this.actions.quit(); return true; }
-      if (code === "KeyR") { this.actions.again(); return true; }
+      if (code === "KeyR" && !this.don) { this.actions.again(); return true; }
     }
     if (!this.list.length) return false;
     if (code === "ArrowLeft" || code === "ArrowRight" || code === "KeyA" || code === "KeyD") {
@@ -104,6 +113,16 @@ export class Review {
     if (code === "KeyS" || code === "ArrowDown") { this.pick(this.n + 1); return true; }
     if (code === "Space") { this.play = !this.play; return true; }
     if (code === "KeyC") { this.view = (this.view + 1) % VIEWS.length; this.seek(this.rel); return true; }
+    if (code === "KeyL" && !this.don && this.actions.save) {
+      const m = this.list[this.n];
+      if (!this.saved.has(m.i)) {
+        const msg = this.actions.save(m);
+        if (msg === true) { this.saved.add(m.i); this.note = ""; }
+        else this.note = msg || "";
+        this.paintHints();
+      }
+      return true;
+    }
     return false;
   }
   close() {
