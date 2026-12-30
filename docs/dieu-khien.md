@@ -9,6 +9,7 @@
 | Giữ chuột trái | Vào seme, hiện vòng tròn. Trong vòng chuột chỉ đẩy mũi kiếm | 01, 02 |
 | Kéo ra khỏi vòng | Ra đòn: lên men, chéo trái kote, ngang trái dou trái, ngang phải dou phải, xuống tsuki. Đối thủ nitou thì chéo phải cũng là kote | 02, 03 |
 | Phím hướng kèm đòn | Dậm chân đúng hướng, zanshin đi tiếp hướng đó | 09 |
+| Giữ A hoặc D khi đánh men | Bước chếch và chém chéo: A vào men phải của đối thủ, D vào men trái. Không có phím mới | men chéo |
 | Giữ seme lâu | Mũi kiếm chậm dần. Cạn thì đánh trễ thêm, chuột phải bị khóa tới khi hồi | 04, 06 |
 | Đang đánh, kéo sang hướng khác | Đổi đòn, chỉ trước điểm đổi đòn cuối | 07b |
 | Đang đánh, kéo ngược vào vòng | Đòn giả, về lại seme | 07b |

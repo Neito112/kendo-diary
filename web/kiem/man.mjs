@@ -39,8 +39,8 @@ async function open(man, save = mau, extra = "") {
   page.on("pageerror", (e) => errors.push(String(e).slice(0, 200)));
   page.on("console", (m) => { if (m.type() === "error") errors.push(m.text().slice(0, 200)); });
   await page.evaluateOnNewDocument((k, v) => { if (!sessionStorage.kiem) { sessionStorage.kiem = 1; localStorage.clear(); if (v) localStorage.setItem(k, v); } }, "kendo-nhat-ky", save && JSON.stringify(save));
-  await page.goto(`${base}choi/?kiem=1&hat=46&man=${man}${extra}`);
-  await page.waitForFunction(() => window.kendo && !document.querySelector("#loading"), { timeout: 60000 });
+  await page.goto(`${base}choi/?kiem=1&hat=46&man=${man}${extra.includes("canh=") ? "" : "&canh=dojo"}${extra}`);
+  await page.waitForFunction(() => window.kendo && (document.querySelector("#loading")?.hidden ?? true), { timeout: 60000 });
   must(await page.evaluate(() => !!window.kendo.ui), "chưa có window.kendo.ui");
   await go(0.6);
 }
@@ -159,6 +159,9 @@ await check("2", "phím số đi thẳng tới từng phòng, Esc về sảnh", 
   for (const [k, id] of [["Digit1", "05"], ["Digit2", "14"], ["Digit3", "16"], ["Digit4", "18"], ["Digit5", "22"], ["Digit6", "24"], ["Digit7", "26"], ["Digit8", "27"]]) {
     await open("03"); await press(k, 2.5); await expect(id, "bấm " + k); await press("Escape", 2.5); await expect("03", `Esc từ màn ${id}`);
   }
+});
+await check("2", "sảnh thật: nạp đúng cảnh, đồ trong cảnh nằm đúng chỗ của lối vào", async () => {
+  await open("03", mau, "&canh=sanh"); must(await page.evaluate(() => window.kendo.courts.id) === "sanh", "sảnh phải dùng cảnh sanh"); await pic("03-canh-that"); await page.keyboard.down("Tab"); await go(0.5); await pic("04-canh-that"); await page.keyboard.up("Tab");
 });
 await check("2", "lại gần một chỗ thì hiện tên chỗ đó, F là vào", async () => {
   await open("03"); const p = await page.evaluate(() => window.kendo.ui.doors.find((d) => d.go === "14")); must(p && Number.isFinite(p.x), "window.kendo.ui.doors phải có { go, name, x, z }");

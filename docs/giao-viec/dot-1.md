@@ -37,6 +37,10 @@ Mỗi mục đứng riêng: có tệp phải đụng, cách chạy, trường h�
 
 **Phím ngoài trận.** W S hoặc mũi tên lên xuống chọn dòng, chạy vòng từ cuối về đầu. A D hoặc mũi tên trái phải đổi giá trị, đổi trang. F hoặc Enter xác nhận. Esc lùi. Chuột: rê là chọn, bấm là xác nhận. **Q và E không dùng ở đâu ngoài trận.** Đang gõ trong ô chữ thì mọi phím tắt trừ Esc và Enter đều nghỉ. Bỏ qua `e.repeat` cho F và Esc.
 
+**Tệp của Claude, không sửa:** `web/src/courts.js`, `web/src/dojo.js`, `web/canh/`, `canh/`, `Source/KendoCore/Private/Match.cpp`, `Skeleton.cpp`, `Tables.cpp`, `Ai.cpp`, `Demo.cpp`, `Tuning.h`. Claude đang làm thêm sân và động tác trong các tệp này song song với bạn. Cần đổi thì ghi vào báo cáo. Riêng `Skeleton.cpp` có một chỗ giao cho bạn ở việc xương, làm trên nhánh `muse/rig` theo tài liệu của việc đó, không làm ở đợt này.
+
+**Cảnh nặng.** Mỗi cảnh 6 tới 9 MB. Thêm `&canh=dojo` vào địa chỉ thì mọi nơi dùng sàn đơn giản, bài kiểm chạy như vậy cho nhanh. Vì thế đừng đọc vị trí đồ từ lưới của cảnh: dùng bảng số trong tài liệu này. Trước khi báo xong phải mở ít nhất một lần không có `canh=dojo` và chụp sảnh, màn 31 trên cả hai sân.
+
 **Phòng chưa làm.** Các màn 14, 16, 18, 19, 22, 24, 26, 27, 29 đợt này chỉ cần tên phòng đúng chỗ, một dòng "Phòng này làm ở đợt sau." cỡ 26, và phím Esc về sảnh. Không vẽ thêm gì, không giả vờ có dữ liệu.
 
 ## Mục 0. Khởi động
@@ -83,22 +87,22 @@ Kiểm: `MUC=1 npm run cham:donvi`, `MUC=1 npm run cham:man`, và `npm run e2e` 
 
 ## Mục 2. Sảnh: màn 03 và 04
 
-Sảnh là căn dojo đang có trong `dojo.js`, thêm đồ để nhận ra tám chỗ. Người chơi đi bộ trong đó. Người mẫu vẫn là mẫu xám.
+Sảnh là cảnh `sanh` có sẵn trong `canh/`, Neito đã duyệt hình ("đẹp rồi"). Nạp bằng `await courts.use("sanh")`, không dựng đồ, không thêm đèn, không sửa cảnh. Tải hỏng thì `courts` tự dùng sàn đơn giản, sảnh vẫn phải đi được. Người chơi đi bộ trong đó. Người mẫu vẫn là mẫu xám.
 
-**Hệ trục.** Sân 10 x 10 m ở giữa, tường ở ±9 m. Người chơi bắt đầu ở (0, -6,2), nhìn về z dương. Nhìn về z dương thì bên trái màn hình là x dương.
+**Hệ trục.** Phòng 14,4 x 14,4 m, tường ở ±7,2. Người chơi bắt đầu ở (0, 4,2), nhìn về z âm, đúng góc của ảnh duyệt `canh/anh-duyet/phong-sanh.jpg`. Nhìn về z âm thì bên phải màn hình là x dương.
 
-| Số | `go` | Tên hiện lên | x, z | Đồ để nhận ra, dựng bằng mã |
+| Số | `go` | Tên hiện lên | x, z | Đồ có sẵn trong cảnh ở chỗ đó |
 |---|---|---|---|---|
-| 1 | 05 | Sân đấu | 0, 0 | Hai kiếm sĩ đứng chudan giữa sân |
-| 2 | 14 | Phòng tập | 6,5, 7,4 | Một cọc rơm: thân trụ quấn rơm, hai tay, đế gỗ |
-| 3 | 16 | Nhật ký của tôi | 7,8, 1,5 | Bàn thấp, quyển sổ, đèn giấy |
-| 4 | 18 | Học và Thi | -2,4, 7,8 | Kệ sách thấp, ba tấm đệm ngồi |
-| 5 | 22 | Phòng thay đồ | -7,8, 3,5 | Kệ gỗ hai tầng, để trống, chưa bày bogu |
-| 6 | 24 | Khán đài | -6,2, 7,8 | Bậc gỗ ba tầng |
-| 7 | 26 | Câu lạc bộ | -7,6, -3,8 | Bàn trà tròn thấp, đèn |
-| 8 | 27 | Bảng tên của tôi | 2,6, 8,2 | Dãy thẻ gỗ trên tường |
+| 1 | 05 | Sân đấu | 0, 0 | Vạch sân, hai kiếm sĩ đứng chudan |
+| 2 | 14 | Phòng tập | -6, -5,9 | Cọc rơm |
+| 3 | 16 | Nhật ký của tôi | -5,9, -2,2 | Bàn thấp, đệm, đèn giấy |
+| 4 | 18 | Học và Thi | -3,6, 7 | Cửa rèm bên trái, sau lưng lúc bắt đầu |
+| 5 | 22 | Phòng thay đồ | 6,9, -1,8 | Kệ giáp |
+| 6 | 24 | Khán đài | 3,6, 7 | Cửa rèm bên phải, sau lưng lúc bắt đầu |
+| 7 | 26 | Câu lạc bộ | 7, 6 | Cửa rèm cuối tường bên phải |
+| 8 | 27 | Bảng tên của tôi | -4,1, -7,1 | Dãy thẻ gỗ trên tường |
 
-Đồ làm bằng khối bo cạnh và vật liệu gỗ sẵn có, đúng tỉ lệ thật, có bóng đổ. Đây là đồ tạm chờ sân thật, nên gọn, sạch, không màu mè, không chữ trên đồ.
+Toạ độ lấy từ mã dựng cảnh. Mở ra thấy món nào lệch quá 0,3 m so với bảng thì theo cảnh và ghi vào báo cáo.
 
 **Hai kiếm sĩ giữa sân:** `core.start(2, 0, 0, 1, 0)` rồi cứ `core.step(dt)`, họ đứng chudan và thở. Không tiếng, không HUD.
 
@@ -117,9 +121,9 @@ Sảnh là căn dojo đang có trong `dojo.js`, thêm đồ để nhận ra tám
 
 Kiếm xách ở tay trái bên hông, mũi chúc ra sau. Khi đi: hai bàn chân đưa trước sau xen kẽ theo quãng đường đã đi, sải 0,62 m, bàn chân đang trụ không trượt trên sàn, nhấc 5 cm; tay phải vung nhẹ 8 độ; hông nhún 1 cm. Dáng đi này là tạm, Neito sẽ xem sau.
 
-**Đi:** W A S D theo hướng máy quay, 1,6 m mỗi giây, lên đủ tốc trong 0,15 giây. Người xoay theo hướng đi, 540 độ mỗi giây. Giữ Shift không làm gì. Không ra khỏi ±8,3 m. Không xuyên qua hai kiếm sĩ (vòng 0,6 m) và đồ vật (vòng 0,7 m): bị chặn thì trượt dọc theo mép, không khựng.
+**Đi:** W A S D theo hướng máy quay, 1,6 m mỗi giây, lên đủ tốc trong 0,15 giây. Người xoay theo hướng đi, 540 độ mỗi giây. Giữ Shift không làm gì. Không ra khỏi ±6,7 m. Không xuyên qua hai kiếm sĩ (vòng 0,6 m) và đồ vật: cọc rơm vòng 0,7 m; bàn Nhật ký hộp 1 x 1,6 m; kệ giáp hộp x từ 6,5 trở ra, z từ -3,6 tới 0; giá shinai hộp x từ 2,9 tới 5,5, z từ -6,7 trở vào tường; hai ghế và trống nhìn ảnh mà đặt hộp: bị chặn thì trượt dọc theo mép, không khựng.
 
-**Máy quay:** sau lưng 2,7 m, lệch sang phải 0,62 m để người đứng chệch trái như ảnh 03, cao 1,75 m, nhìn hơi xuống, góc mở 50 độ. Bấm vào cảnh thì khóa con trỏ và rê chuột xoay nhìn, lên xuống trong khoảng -20 tới 25 độ. Không khóa thì vẫn đi được bằng phím. Máy quay không chui qua tường: gần tường thì tiến lại sát người.
+**Máy quay:** sau lưng 2,7 m, lệch sang phải 0,62 m để người đứng chệch trái như ảnh 03, cao 1,75 m, nhìn hơi xuống, góc mở 50 độ. Bấm vào cảnh thì khóa con trỏ và rê chuột xoay nhìn, lên xuống trong khoảng -20 tới 25 độ. Không khóa thì vẫn đi được bằng phím. Máy quay không chui qua tường: x và z giữ trong ±6,9 m, gần tường thì tiến lại sát người.
 
 **Chữ:** góc trái trên là tên và hạng thật, mờ sau 3 giây đứng yên, hiện lại khi bấm phím bất kỳ. Đứng trong 1,9 m của một chỗ (sân đấu là 3 m) thì hiện nhãn đứng đúng tại chỗ đó trong cảnh, cùng dòng "F Vào phòng tập" ở giữa dưới. Hai chỗ cùng gần thì lấy chỗ gần giữa màn hình hơn. Phím: Tab nhìn quanh, N mở màn 16, Esc mở màn 13 bản sảnh, chỉ có Tiếp tục, Cài đặt, Về màn mở đầu.
 
@@ -129,7 +133,7 @@ Kiếm xách ở tay trái bên hông, mũi chúc ra sau. Khi đi: hai bàn châ
 
 **Chỗ nối cho kịch bản hài** (người khác làm): `web/src/ui/lobby.js` xuất `lobbyActor = { play: null }`. Khi khác `null`, mỗi khung gọi `lobbyActor.play({ dt, player, idle, near })`; trả về mảng 23 khớp thì dùng mảng đó thay cho dáng đứng, trả về `null` thì thôi. Bấm phím đi là dáng đi được dùng ngay, không chờ.
 
-Rời sảnh thì bỏ hết đồ và `Figure` thứ ba khỏi cảnh, giải phóng hình khối. Vào ra 20 lần, `renderer.info.memory.geometries` không được tăng dần.
+Rời sảnh thì bỏ `Figure` thứ ba khỏi cảnh, giải phóng hình khối; cảnh thì `courts` tự dọn khi nạp cảnh khác. Vào ra 20 lần, `renderer.info.memory.geometries` không được tăng dần.
 
 Kiểm: `MUC=2 npm run cham:man`
 
@@ -165,13 +169,21 @@ Bên phải dòng Đấu hạng là hạng và điểm thật, như "5 Kyu, 40/1
 - Mọi trận có người chơi: `style`. Đếm từ sự kiện: `EV.Strike` của mình theo đường kiếm (đánh khi lùi, `special` 4, tính vào `hiki`), `EV.Ippon`, `EV.GuardUp`, `EV.Clash`, `EV.Perfect`, thời gian ở thế seme, và điều kiện còn thiếu của đòn trúng mà không được tính.
 - `xem` không ghi gì. Bỏ trận đấu hạng ghi như thua, tỉ số lúc bỏ, `delta` theo `singlePoints`.
 
-**Chọn sân, màn 31.** `web/src/courts.js` xuất `COURTS`, mỗi sân: `{ id, name, group: "trong" | "ngoai", note, floor, ready, times: ["sáng", "chiều", "tối"], weather: [...], build(scene, renderer) }`. `build` trả về `{ sun, setTime(i), setWeather(i), dispose() }`. Chín sân, tên đúng như sau, đợt này chỉ sân đầu `ready: true`:
-- Trong nhà: Võ đường gỗ cổ, Võ đường làng mùa đông, Nhà thể chất trường học, Đại hội.
-- Ngoài trời: Sàn gỗ giữa rừng tuyết tùng, Bãi cỏ thành cổ, Rừng trúc, Sân đình làng Việt, Sân tuyết đêm đuốc.
+**Chọn sân, màn 31.** `web/src/courts.js` đã có sẵn và **là tệp của Claude, không sửa**. Nó lo danh sách, nạp, đổi, dọn, màn chờ và lúc tải hỏng. Bạn chỉ làm màn chọn:
 
-Sân chưa sẵn màu `--faint`, bên phải ghi "đang dựng", F không chọn được. Võ đường gỗ cổ là `buildDojo` hiện nay, tách lại cho đúng khuôn trên; `setTime` đổi hướng nắng, màu nắng, độ sáng cửa giấy. A D đổi giờ rồi trời, R bốc ngẫu nhiên trong các sân sẵn, F lấy sân, Esc về 05. Cảnh sau lưng đổi ngay theo dòng đang chọn, hai kiếm sĩ đứng sẵn trên sân. Dừng trên sân chưa sẵn thì cảnh giữ sân trước đó.
+| Có sẵn | Là gì |
+|---|---|
+| `COURTS` | Chín sân `{ id, name, group: "trong" hoặc "ngoai", floor, ranked, ready }`. `ui.courts` trả thẳng danh sách này |
+| `await courts.use(id)` | Đổi sân, trả về sân thật sự đang dùng. Hỏng thì trả về `"dojo"`. Gọi dồn dập thì chỉ lần cuối được nạp |
+| `courts.id`, `courts.loading` | Sân đang dùng, đang nạp hay không |
 
-`dispose()` phải bỏ sạch hình khối, vật liệu, ảnh bề mặt và đèn. Mọi sân cùng kích thước và vạch, **không sân nào được đổi luật hay cỡ sân trong lõi**.
+- Hiện hai nhóm, sân `ready: false` màu `--faint`, bên phải ghi "đang dựng", F không chọn được. Hiện có `san1` và `san2` sẵn, bảy sân kia Claude đang dựng, khi xong chỉ đổi một chữ trong `courts.js`: đừng ghi cứng số sân.
+- Dòng Nền lấy từ `floor`. **Bỏ dòng Giờ và Trời, bỏ phím A D**: mỗi sân hiện chỉ có một giờ, một kiểu trời.
+- Dừng trên một sân sẵn 0,35 giây thì cảnh sau lưng đổi sang sân đó, hai kiếm sĩ đứng sẵn. Lướt nhanh thì không nạp. Trong lúc nạp vẫn bấm phím chọn được: màn chờ chung che cả màn, nên ở màn 31 hiện chữ "Đang mở" cạnh tên sân thay cho màn chờ, bằng cách gán tạm `courts.screen` rồi trả lại khi rời màn.
+- R bốc ngẫu nhiên trong các sân sẵn, F lấy sân, Esc về 05 và giữ sân cũ. Sân đã chọn ghi vào bản lưu, lần sau mở lại đúng sân đó.
+- Đấu hạng tự bốc trong các sân `ready` và `ranked`. Vào trận thì `await courts.use(court)` rồi mới `start()`.
+
+Mọi sân cùng kích thước và vạch, **không sân nào được đổi luật hay cỡ sân trong lõi**.
 
 Không được đổi: `Source/KendoCore/Private/Match.cpp`, `Skeleton.cpp`, `Tables.cpp`, `Ai.cpp`, `Tuning.h`.
 

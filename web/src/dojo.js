@@ -43,12 +43,18 @@ function woodTexture(renderer, size, planks, seed, base) {
   });
 }
 
-export function buildDojo(scene, renderer) {
-  const pm = new THREE.PMREMGenerator(renderer);
-  scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.30;
-  scene.background = new THREE.Color(0x14100c);
-  scene.fog = new THREE.Fog(0x1b140e, 14, 34);
+// Trả về { root, sun, follow(x, z), go() }, cùng khuôn với napCanh.
+export function buildDojo(world, renderer) {
+  const old = { environment: world.environment, environmentIntensity: world.environmentIntensity, background: world.background, fog: world.fog }, look = [renderer.toneMapping, renderer.toneMappingExposure];
+  const scene = new THREE.Group();
+  world.add(scene);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.02;
+  const pm = new THREE.PMREMGenerator(renderer), room = new RoomEnvironment(), shine = pm.fromScene(room, 0.04);
+  pm.dispose(); room.dispose();
+  world.environment = shine.texture;
+  world.environmentIntensity = 0.30;
+  world.background = new THREE.Color(0x14100c);
+  world.fog = new THREE.Fog(0x1b140e, 14, 34);
 
   const [fc, fr] = woodTexture(renderer, 2048, 16, 77, [25, 44, 33]);
   for (const t of [fc, fr]) t.repeat.set(9, 9);
@@ -126,5 +132,15 @@ export function buildDojo(scene, renderer) {
   const rim = new THREE.DirectionalLight(0xbcd2ff, 0.9);
   rim.position.set(6, 4, -6);
   scene.add(rim);
-  return { sun };
+  return {
+    root: scene, sun,
+    follow(x, z) { sun.target.position.set(x, 0, z); sun.position.set(x - 6.5, 7.5, z + 3.5); },
+    go() {
+      world.remove(scene); sun.dispose(); shine.dispose();
+      const mats = new Set();
+      scene.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); mats.add(o.material); } });
+      for (const m of mats) { for (const k of ["map", "roughnessMap", "bumpMap"]) m[k]?.dispose(); m.dispose(); }
+      Object.assign(world, old); [renderer.toneMapping, renderer.toneMappingExposure] = look;
+    },
+  };
 }

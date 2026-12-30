@@ -41,7 +41,7 @@ Chưa đúng hoặc chưa có:
 | `Private/Tables.cpp` | Bảng đòn, tầm với, phản đòn theo thế đỡ, tên gọi |
 | `Private/Skeleton.cpp` | Từ trạng thái ra 23 khớp để vẽ (`SolveSkeleton`) |
 | `Ai.h`, `Ai.cpp` | Đối thủ máy. Nó trả về `Input` như người chơi, nhìn đối thủ qua một độ trễ. `Duel` đấu, `Dummy` đứng yên, `Feeder` đánh đều cho người tập đỡ |
-| `Demo.h`, `Demo.cpp` | Kịch bản 15 động tác mẫu |
+| `Demo.h`, `Demo.cpp` | Kịch bản 17 động tác mẫu |
 | `Replay.h`, `Replay.cpp` | `Recorder` ghi trận, `Player` phát lại đúng từng nhịp |
 
 ### Bản trình duyệt: `web`
@@ -53,7 +53,9 @@ Chưa đúng hoặc chưa có:
 | `src/main.js` | Vòng vẽ, phím chuột, HUD, menu thử, trình tự sau trận |
 | `src/inputs.js` | Hình phím và chuột trong trận, chỉ hiện thứ đang bấm |
 | `src/figure.js` | Người mẫu xám và shinai, dựng từ 23 khớp |
-| `src/dojo.js` | Dojo tạm, dựng bằng mã |
+| `src/courts.js` | Danh sách sân và phòng, nạp, đổi, dọn, tải hỏng thì dùng sàn đơn giản. Tệp của Claude |
+| `canh/nap-canh.js` | Nạp một cảnh trong `/canh` lên three.js. Tệp của Claude |
+| `src/dojo.js` | Sàn tập đơn giản, dựng bằng mã, dùng khi cảnh không tải được |
 | `src/reel.js` | Tua lại đòn hay ngay sau trận |
 | `src/review.js` | Màn 12, xem lại từng đòn |
 | `src/keys.js` | Hàng phím gợi ý góc phải dưới, dùng chung |
@@ -67,7 +69,7 @@ Chưa đúng hoặc chưa có:
 `choi/` là kết quả đóng gói. Không sửa tay. Sửa trong `web/src` rồi `npm run build`, và commit cả `choi/` vì trang thật lấy thẳng từ đó.
 
 ### Còn lại
-`tests/core_tests.cpp` kiểm lõi, 27 bài. `docs/dong-tac-kendo.md` là nguồn của mọi tư thế. `docs/dieu-khien.md` là bảng phím. `docs/tua-lai.md` nói về ghi và phát lại. `docs/man-hinh/` là bố cục 31 màn. `.github/workflows/kiem-thu.yml` chạy mọi kiểm thử khi đẩy mã.
+`tests/core_tests.cpp` kiểm lõi, 29 bài. `docs/dong-tac-kendo.md` là nguồn của mọi tư thế. `docs/dieu-khien.md` là bảng phím. `docs/tua-lai.md` nói về ghi và phát lại. `docs/man-hinh/` là bố cục 31 màn. `.github/workflows/kiem-thu.yml` chạy mọi kiểm thử khi đẩy mã.
 
 ## 4. Một khung hình đi từ phím tới màn hình
 
