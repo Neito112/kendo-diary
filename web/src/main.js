@@ -422,6 +422,9 @@ function drawHud(s, dt) {
   hud.hint.classList.toggle("on", cue);
 }
 
+// Card đồ họa bị nhả ra rồi nối lại (ngủ máy, đổi card): bóng nướng và phản chiếu đã mất, nên mở lại sân.
+canvas.addEventListener("webglcontextrestored", () => { courts.queue = courts.queue.then(() => courts.load(courts.id)); });
+
 // ---------- Vòng vẽ
 let lastT = performance.now(), told = 0;
 function frame(t) {
