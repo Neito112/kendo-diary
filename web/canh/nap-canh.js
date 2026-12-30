@@ -27,7 +27,7 @@ function dungAnhSangNuong(mat, lmax) {
 }
 
 // Màu phát sáng theo tên vật liệu; còn lại là giấy đèn dầu.
-const MAU_DEN = [[/^den_den_tran/, 0xfff4e0, 2.5], [/^den_led_do/, 0xff2a14, 2], [/^den_led_trang/, 0xf4f8ff, 1.6], [/^den_led_vang/, 0xffb020, 1.8], [/^den_led_luc/, 0x20ff70, 0.9], [/^den_kinh_mo/, 0xdfeeff, 0.5], [/^den_(than|lua)/, 0xff5a14, 3]];
+const MAU_DEN = [[/^den_den_tran/, 0xfff4e0, 2.5], [/^den_led_do/, 0xff2a14, 2], [/^den_led_trang/, 0xf4f8ff, 1.6], [/^den_led_vang/, 0xffb020, 1.8], [/^den_led_luc/, 0x20ff70, 0.9], [/^den_den_long_do/, 0xff3a18, 1.6], [/^den_nen/, 0xff9a40, 3], [/^den_kinh_mo/, 0xdfeeff, 0.5], [/^den_(than|lua)/, 0xff5a14, 3]];
 
 // Ngọn lửa: thẻ ảnh có sẵn, đung đưa và liếm lên theo đồng hồ.
 function vatLieuLua(map) {
