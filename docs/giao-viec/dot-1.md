@@ -185,7 +185,7 @@ Bên phải dòng Đấu hạng là hạng và điểm thật, như "5 Kyu, 40/1
 | `await courts.use(id)` | Đổi sân, trả về sân thật sự đang dùng. Hỏng thì trả về `"dojo"`. Gọi dồn dập thì chỉ lần cuối được nạp |
 | `courts.id`, `courts.loading` | Sân đang dùng, đang nạp hay không |
 
-- Hiện hai nhóm, sân `ready: false` màu `--faint`, bên phải ghi "đang dựng", F không chọn được. Hiện có `san1` và `san2` sẵn, bảy sân kia Claude đang dựng, khi xong chỉ đổi một chữ trong `courts.js`: đừng ghi cứng số sân.
+- Hiện hai nhóm, sân `ready: false` màu `--faint`, bên phải ghi "đang dựng", F không chọn được. Cả chín sân đã sẵn; `san6`, `san8`, `san9` có `ranked: false`, ghi "chỉ đấu tự do": đừng ghi cứng số sân.
 - Dòng Nền lấy từ `floor`. **Bỏ dòng Giờ và Trời, bỏ phím A D**: mỗi sân hiện chỉ có một giờ, một kiểu trời.
 - Dừng trên một sân sẵn 0,35 giây thì cảnh sau lưng đổi sang sân đó, hai kiếm sĩ đứng sẵn. Lướt nhanh thì không nạp. Trong lúc nạp vẫn bấm phím chọn được: màn chờ chung che cả màn, nên ở màn 31 hiện chữ "Đang mở" cạnh tên sân thay cho màn chờ, bằng cách gán tạm `courts.screen` rồi trả lại khi rời màn.
 - R bốc ngẫu nhiên trong các sân sẵn, F lấy sân, Esc về 05 và giữ sân cũ. Sân đã chọn ghi vào bản lưu, lần sau mở lại đúng sân đó.

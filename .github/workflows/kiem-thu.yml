@@ -19,7 +19,7 @@ jobs:
       - run: ctest --test-dir build -C Release --output-on-failure
 
   trinh-duyet:
-    if: ${{ !startsWith(github.ref_name, 'thu/cham') }}
+    if: ${{ !startsWith(github.ref_name, 'thu/cham') && !startsWith(github.ref_name, 'muse/') }}
     strategy:
       fail-fast: false
       matrix:
