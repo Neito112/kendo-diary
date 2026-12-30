@@ -46,6 +46,7 @@ jobs:
           CLIP: ${{ matrix.clip }}
           CANH: ${{ matrix.canh || 'dojo' }}
           HAT: "46"
+          TO: '[["a",1.35,[1.15,0.8,0.05]],["b",1.9,[1.15,0.8,0.05]],["c",1.9,[1.0,1,0.08]],["d",2.6,[1.1,0.9,0.06]]]'
           KIEU: ${{ matrix.kieu || 'that' }}
       - if: matrix.clip != '' && !startsWith(matrix.clip, 'san') && matrix.clip != 'hinh'
         run: ffmpeg -v error -framerate 30 -i web/anh/clip/%04d.jpg -c:v libx264 -crf 21 -pix_fmt yuv420p web/anh/${{ matrix.phan }}.mp4 && rm -r web/anh/clip

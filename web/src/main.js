@@ -340,7 +340,7 @@ function onEvent(e) {
     case EV.Clash: sound.clash(1); if (mine) hud.say("Đỡ được", "good", 1.2); break;
     case EV.Perfect: sound.clash(1.4); freeze = 0.07; break;
     case EV.CounterGo: sound.swish(); if (mine) { hud.pick = e.a === hud.pair[0] ? 0 : 1; hud.pickT = 0.42; } break;
-    case EV.Hit: { const clean = (e.b & 15) === 15; sound.hit(clean); if (clean) { freeze = 0.085; look.hit(); } break; }
+    case EV.Hit: { const clean = (e.b & 15) === 15; sound.hit(clean); if (clean) { freeze = 0.085; if (mode !== "dongtac") look.hit(); } break; }
     case EV.Stamp: sound.stamp(); break;
     case EV.StepSmall: sound.step(); break;
     case EV.Harai: sound.clash(0.6); if (mine) hud.say("Harai, kiếm đối thủ lệch ra", "good", 1.2); break;

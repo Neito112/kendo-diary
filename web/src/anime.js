@@ -30,7 +30,7 @@ export function celMaterial(color, { gloss = 0, side = THREE.FrontSide, vertexCo
         vec3 sun = normalize( ( viewMatrix * vec4( key, 0.0 ) ).xyz );
         vec3 l = normalize( sun * vec3( 1.0, 1.0, 0.45 ) + vec3( 0.0, 0.35, 0.55 ) ); // họa sĩ xoay đèn một chút để mặt không bao giờ tối hết
         float d = dot( n, l ), w = fwidth( d ) + 0.012;
-        float k = smoothstep( 0.18 - w, 0.18 + w, d ), deep = 1.0 - smoothstep( -0.42 - w, -0.42 + w, d );
+        float k = smoothstep( 0.27 - w, 0.27 + w, d ), deep = 1.0 - smoothstep( -0.42 - w, -0.42 + w, d );
         vec3 c = base * step( 0.45, vC.r ) + base * vec3( 0.55, 0.42, 0.45 ) * ( 1.0 - step( 0.45, vC.r ) );
         vec3 dark = c * shade; dark *= 1.0 - 0.16 * deep;
         c = mix( dark, c * lit, k );
@@ -42,15 +42,26 @@ export function celMaterial(color, { gloss = 0, side = THREE.FrontSide, vertexCo
   });
 }
 
+// Bóng tròn dưới chân, một mảng phẳng như trong phim vẽ. Chỉ làm tối sàn, không đụng kênh alpha.
+export function footShade() {
+  const m = new THREE.Mesh(new THREE.CircleGeometry(1, 28), new THREE.MeshBasicMaterial({ color: 0x1a1030, transparent: true, opacity: 0.42, depthWrite: false, toneMapped: false, fog: false, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor }));
+  m.rotation.x = -Math.PI / 2; m.renderOrder = 1; m.visible = false;
+  return m;
+}
+
 // ---------- Các lượt vẽ
-const GRADE = `uniform sampler2D tScene; uniform float k;
+const GRADE = `uniform sampler2D tScene; uniform float k; uniform vec3 mood; // mood: độ đậm màu, độ ngả tím của vùng tối, độ nâng vùng tối
 void main(){
   vec4 s = texture2D( tScene, vUv );
-  vec3 c = pow( 1.0 - exp( -max( s.rgb, 0.0 ) * k ), vec3( 0.4545 ) );
-  float l = dot( c, vec3( 0.299, 0.587, 0.114 ) );
-  c = mix( vec3( l ), c, 1.34 );
-  c = mix( c, c * vec3( 0.88, 0.92, 1.16 ) + vec3( 0.045, 0.035, 0.095 ), 1.0 - smoothstep( 0.05, 0.62, l ) );
-  c *= mix( vec3( 1.0 ), vec3( 1.05, 1.02, 0.95 ), smoothstep( 0.55, 0.95, l ) );
+  vec3 x = max( s.rgb, 0.0 ) * k;
+  // Ép sáng theo độ sáng chung, không ép từng màu, để nắng trên gỗ không cháy thành cam gắt; chỗ rất sáng thì nhạt về kem.
+  float L = dot( x, vec3( 0.2126, 0.7152, 0.0722 ) ), T = 1.0 - exp( -L * 1.15 );
+  vec3 c = x * ( T / max( L, 1e-4 ) );
+  c = mix( c, vec3( T ) * vec3( 1.04, 1.0, 0.92 ), 0.15 + 0.5 * smoothstep( 0.35, 0.95, T ) );
+  c = pow( clamp( c, 0.0, 1.0 ), vec3( 0.4545 ) );
+  float l = dot( c, vec3( 0.299, 0.587, 0.114 ) ), dark = 1.0 - smoothstep( 0.12, 0.66, l );
+  c = mix( vec3( l ), c, mood.x );
+  c = mix( c, mix( c, vec3( l ) * vec3( 0.86, 0.90, 1.34 ), 0.45 ) + vec3( 0.75, 0.65, 1.0 ) * mood.z, dark * mood.y );
   float q = l * 7.0, step7 = ( floor( q ) + smoothstep( 0.2, 0.8, fract( q ) ) ) / 7.0;
   c *= mix( 1.0, ( step7 + 0.02 ) / ( l + 0.02 ), 0.55 );
   gl_FragColor = vec4( clamp( c, 0.0, 1.0 ), smoothstep( 0.8, 1.0, s.a ) );
@@ -89,10 +100,11 @@ void main(){
   // Viền mực: độ sâu trên một mặt phẳng thay đổi đều, chỗ nào gãy là có mép. Xa thì nét mảnh lại.
   float d = D( vec2( 0.0 ) ), nearest = d;
   for ( int i = 0; i < 4; i ++ ) nearest = min( nearest, D( vec2( i == 0 ? 2.0 : i == 1 ? -2.0 : 0.0, i == 2 ? 2.0 : i == 3 ? -2.0 : 0.0 ) ) );
-  float zn = Z( nearest ), z = Z( d ), r = clamp( 5.0 / zn, 0.55, 1.5 );
+  float zn = Z( nearest ), z = Z( d ), r = clamp( 7.0 / zn, 0.8, 2.0 );
   float a = D( vec2( r, 0.0 ) ), b = D( vec2( -r, 0.0 ) ), e = D( vec2( 0.0, r ) ), f = D( vec2( 0.0, -r ) );
   float t = r * 0.7071, g = D( vec2( t, t ) ), h = D( vec2( -t, -t ) ), p = D( vec2( t, -t ) ), q = D( vec2( -t, t ) );
-  float bend = max( max( abs( a + b - 2.0 * d ), abs( e + f - 2.0 * d ) ), max( abs( g + h - 2.0 * d ), abs( p + q - 2.0 * d ) ) );
+  // Chỉ tô phía xa của mép, nên thanh shinai mảnh vẫn giữ trọn màu tre.
+  float bend = max( 0.0, 2.0 * d - min( min( a + b, e + f ), min( g + h, p + q ) ) );
   float gap = bend * z * z * ( far - near ) / ( near * far );
   float who = 1.0 - min( s.a, min( min( texture2D( tScene, vUv + vec2( r, 0.0 ) * px ).a, texture2D( tScene, vUv - vec2( r, 0.0 ) * px ).a ), min( texture2D( tScene, vUv + vec2( 0.0, r ) * px ).a, texture2D( tScene, vUv - vec2( 0.0, r ) * px ).a ) ) );
   float ink = smoothstep( 0.022, 0.05, gap ) * who;
@@ -100,7 +112,7 @@ void main(){
   c = mix( c, c * vec3( 0.36, 0.30, 0.42 ), line * 0.7 );
   c = mix( c, vec3( 0.075, 0.05, 0.10 ), ink * 0.94 );
   vec3 glow = texture2D( tGlow, vUv ).rgb * 0.5; c = 1.0 - ( 1.0 - c ) * ( 1.0 - glow );
-  c += warm * 0.10 * smoothstep( 0.35, 1.25, vUv.y + 0.25 * ( vUv.x - 0.5 ) ) * ( 1.0 - c ); // nắng phủ nhẹ từ trên xuống
+  c += warm * 0.06 * smoothstep( 0.35, 1.25, vUv.y + 0.25 * ( vUv.x - 0.5 ) ) * ( 1.0 - c ); // nắng phủ nhẹ từ trên xuống
   // Nét tốc độ dồn vào giữa màn hình, chỉ ở ngoài rìa để không che shinai
   if ( burst > 0.0 ) {
     vec2 m = ( vUv - 0.5 ) * vec2( aspect, 1.0 ); float ang = atan( m.y, m.x ) * 28.0, id = floor( ang ), far0 = length( m );
@@ -113,7 +125,7 @@ void main(){
 export class Look {
   // figures: những người cần đổi cách tô. courts: để lấy hướng nắng của sân.
   constructor({ renderer, scene, camera, figures, courts }) {
-    Object.assign(this, { renderer, scene, camera, figures, courts, id: "that", rt: null, burst: 0, samples: 4, height: 720, size: new THREE.Vector2() });
+    Object.assign(this, { renderer, scene, camera, figures, courts, id: "that", rt: null, burst: 0, samples: 4, height: 720, size: new THREE.Vector2(), bright: 1.35, mood: new THREE.Vector3(1.15, 0.8, 0.05) });
     this.able = renderer.extensions.has("EXT_color_buffer_float") || renderer.extensions.has("EXT_color_buffer_half_float");
     courts.look = this;
   }
@@ -157,7 +169,7 @@ export class Look {
     this.rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: this.samples, depthTexture });
     const small = () => new THREE.WebGLRenderTarget(4, 4, { depthBuffer: false });
     [this.gradeT, this.paintT, this.glowA, this.glowB] = [small(), small(), small(), small()];
-    this.grade = pass({ tScene: { value: this.rt.texture }, k: { value: 1 } }, GRADE);
+    this.grade = pass({ tScene: { value: this.rt.texture }, k: { value: 1 }, mood: { value: this.mood } }, GRADE);
     this.paint = pass({ tGrade: { value: this.gradeT.texture }, px: { value: new THREE.Vector2() } }, PAINT);
     this.paint.defines = { R: 3 };
     this.glow = pass({ tFrom: { value: null }, dir: { value: new THREE.Vector2() }, cut: { value: 0 } }, GLOW);
@@ -185,7 +197,7 @@ export class Look {
       const h = Math.min(H, this.height), w = Math.round((W * h) / H), gh = Math.max(90, Math.round(h / 4)), gw = Math.round((W * gh) / H);
       this.gradeT.setSize(w, h); this.paintT.setSize(w, h); this.glowA.setSize(gw, gh); this.glowB.setSize(gw, gh);
       this.paint.uniforms.px.value.set(h / 720 / w, 1 / 720); // cỡ nét cọ giữ nguyên dù vẽ to hay nhỏ
-      this.final.uniforms.px.value.set(Math.max(1, H / 900) / W, Math.max(1, H / 900) / H);
+      const p = Math.max(0.7, H / 900); this.final.uniforms.px.value.set(p / W, p / H);
       this.final.uniforms.aspect.value = W / H;
     }
     this.rt.viewport.set(0, 0, W, H); this.rt.scissor.set(0, 0, W, H); this.rt.scissorTest = false;
@@ -195,7 +207,7 @@ export class Look {
       this.rt.viewport.set(...v); this.rt.scissor.set(...v); this.rt.scissorTest = true; R.setRenderTarget(this.rt);
     });
     const go = (m, to) => { this.quad.material = m; R.setRenderTarget(to); this.quad.render(R); };
-    this.grade.uniforms.k.value = R.toneMappingExposure * (R.toneMapping === THREE.AgXToneMapping ? 0.85 : 1.1);
+    this.grade.uniforms.k.value = R.toneMappingExposure * (R.toneMapping === THREE.AgXToneMapping ? 1 : 1.2) * this.bright;
     go(this.grade, this.gradeT); go(this.paint, this.paintT);
     const g = this.glow.uniforms;
     g.tFrom.value = this.paintT.texture; g.cut.value = 0.72; g.dir.value.set(1.4 / this.glowA.width, 0); go(this.glow, this.glowA);
