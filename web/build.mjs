@@ -31,6 +31,8 @@ await build({
 });
 // Chữ: EB Garamond và Shippori Mincho, giấy phép OFL, bản chép ở docs/giay-phep.
 cpSync(join(here, "fonts"), join(out, "chu"), { recursive: true });
+// Ảnh sách: chép nguyên từ ban-cu, book.json trỏ assets/book/... tính từ choi/.
+cpSync(join(root, "ban-cu/assets/book"), join(out, "assets/book"), { recursive: true });
 // Gắn dấu phiên bản vào địa chỉ tệp để trình duyệt không ghép trang mới với mã cũ còn trong bộ đệm.
 const mark = createHash("sha256");
 for (const f of ["game.js", "kendo.wasm"]) mark.update(readFileSync(join(out, f)));
