@@ -1,6 +1,6 @@
 # Sân 4: Nhà thể chất trường học, buổi trưa
 from ngoaitroi import *
-TT=dict(ten='Nhà thể chất trường học',phoi=.15,phoi_web=1.05,nen=[.66,.80,.95],suong=None,ban_kinh_bong=14,mau_phu=dict(la_phong_xanh=[.62,1.,.55]),la_sang=[.9,1.,.95])
+TT=dict(ten='Nhà thể chất trường học',phoi=.15,phoi_web=1.05,nen=[.66,.80,.95],suong=None,ban_kinh_bong=14,la_sang=[.9,1.,.95])
 MAY=[((-10.6,-7.2,1.75),(4.5,2.6,1.9),60),((3.6,-7.6,1.7),(-6.4,5.,2.3),62),((-3.8,-1.9,1.6),(12,.6,2.5),56)]
 W,D=12.,9.
 def ong(k,P,r,mt,n=8): k.tube(P,r,mt,n,1.)

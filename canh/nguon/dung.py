@@ -5,7 +5,7 @@ from mathutils import Vector, Matrix
 HERE=os.path.dirname(os.path.abspath(__file__)); T=HERE+'/tex/'
 R=np.random.default_rng(5)
 NHE=bool(os.environ.get('NHE'))  # bản nhẹ cho trình duyệt: ít cạnh hơn, cùng hình dáng
-SIZE=dict(da_ghep=5.,vua_min=2.,vua=2.,giay=.6,chieu=.45,da=1.6,soi=1.2,reu=1.6,dat=2.,mai=1.,dong=1.,vai=.1,rom=.3,sashiko=.04,gach=1.2,ngoi=1.2,co=1.6,tuyet=2.,btong=2.,cat=2.)
+SIZE=dict(ngoi_hai=1.2,da_ghep=5.,vua_min=2.,vua=2.,giay=.6,chieu=.45,da=1.6,soi=1.2,reu=1.6,dat=2.,mai=1.,dong=1.,vai=.1,rom=.3,sashiko=.04,gach=1.2,ngoi=1.2,co=1.6,tuyet=2.,btong=2.,cat=2.)
 WOOD=('go_san','go_moc','go_toi','go_xam')
 def reset():
     bpy.ops.wm.read_factory_settings(use_empty=True); M.clear()
@@ -189,7 +189,7 @@ class Khoi:
                     if 0<j<m-2: fs=[(o,o+1,o+4,o+3),(o+1,o+2,o+5,o+4)]
                     for f in fs: FF.append(list(f) if along=='y' else list(f)[::-1])
                 off+=m*3
-        s.add(VV,FF,UU,mt,np.array(CC),False)
+        s.add(VV,FF,UU,mt,np.array(CC),False); q=[(u0,v0,z-.004),(u1,v0,z-.004),(u1,v1,z-.004),(u0,v1,z-.004)]; q=q if along=='y' else [(b,a_,c) for a_,b,c in q][::-1]; s.add(q,[[0,1,2,3]],np.array([(.02,0),(.1,0),(.1,.5),(.02,.5)]),mt,.8)  # lót dưới, che kẽ giữa các tấm
     def vach(s,z,half=5.,lw=.08,mt=None):
         """vạch sân luật FIK: cạnh ngoài 2*half (tính cả vạch), dấu giữa 35 cm, vạch đứng 50 cm cách tâm 1.4 m"""
         mt=mt or mat('vach',color=(.86,.85,.80),rough=.7,emit=.12); h=.002; h2=half-lw/2

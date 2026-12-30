@@ -18,7 +18,6 @@ function dungAnhSangNuong(mat, lmax) {
         #ifdef USE_COLOR_ALPHA
           float keVan = vColor.a, rongVan = max( fwidth( keVan ), 1e-4 );
           diffuseColor.rgb *= 1.0 - 0.8 * clamp( ( max( 0.035, rongVan ) - keVan ) / rongVan, 0.0, 1.0 ) * min( 1.0, 0.035 / rongVan );
-          diffuseColor.a = 1.0;
         #endif`)
       .replace("#include <lights_fragment_maps>", "#include <lights_fragment_maps>\n  #if defined( RE_IndirectDiffuse )\n    irradiance = vSang * vSang * sangMax * PI;\n  #endif")
       .replace("#include <lights_fragment_end>", "float sangTai = clamp( dot( vSang * vSang * sangMax, vec3( 0.6 ) ), 0.0, 1.0 );\n  radiance *= mix( 0.25, 1.0, sangTai );\n#include <lights_fragment_end>")
@@ -53,10 +52,11 @@ function hatRoi({ hop, so = 800, mau = [1, 1, 1], co = 0.03, roi = 0.7, gio = 0.
   return o;
 }
 
-export async function napCanh(scene, renderer, goc, ten, { bong = 2048 } = {}) {
+export async function napCanh(scene, renderer, goc, ten, { bong = 2048, tai } = {}) {
+  // tai(k): phần đã tải của tệp hình, từ 0 tới 1. Máy chủ không báo cỡ tệp thì ước theo 8 MB.
   const [info, gltf, hdr] = await Promise.all([
     fetch(`${goc}/${ten}.json`).then((r) => { if (!r.ok) throw new Error(`Không tải được cảnh ${ten}`); return r.json(); }),
-    new GLTFLoader().loadAsync(`${goc}/${ten}.glb`),
+    new GLTFLoader().loadAsync(`${goc}/${ten}.glb`, (e) => tai?.(e.lengthComputable ? e.loaded / e.total : 1 - Math.exp(-e.loaded / 8e6))),
     new HDRLoader().loadAsync(`${goc}/${ten}.hdr`),
   ]);
   const root = gltf.scene, cu = { env: scene.environment, k: scene.environmentIntensity, nen: scene.background, fog: scene.fog, phoi: renderer.toneMappingExposure, tm: renderer.toneMapping };
@@ -66,6 +66,10 @@ export async function napCanh(scene, renderer, goc, ten, { bong = 2048 } = {}) {
     const m = o.material, giay = /^(giay|den)_/.test(m.name);
     o.receiveShadow = !giay; o.castShadow = !m.name.startsWith("den_") &&  // giấy cản nắng, chỉ đèn là không
        !/^(vach|go_san|go_deck|soi|reu|khe_san|ke_mau|troi_|tuyet|co_|la_thong|toi_xa)/.test(m.name);
+    if (m.name.startsWith("troi_")) {  // vòm trời: chỉ là ảnh, không nhận đèn, không mờ theo sương
+      o.material = m.userData.troi ??= new THREE.MeshBasicMaterial({ map: m.map, fog: false, side: THREE.DoubleSide, name: m.name });
+      o.material.color.setScalar(info.sang_troi ?? 1); o.castShadow = o.receiveShadow = false; o.frustumCulled = false; return;
+    }
     if (da.has(m)) return;
     da.add(m);
     const mau = info.mau_phu?.[m.name.replace(/_g$/, "")]; if (mau) m.color.setRGB(...mau);
@@ -86,7 +90,7 @@ export async function napCanh(scene, renderer, goc, ten, { bong = 2048 } = {}) {
 
   const pm = new THREE.PMREMGenerator(renderer);
   hdr.mapping = THREE.EquirectangularReflectionMapping;
-  const env = pm.fromEquirectangular(hdr).texture;
+  const phanChieu = pm.fromEquirectangular(hdr), env = phanChieu.texture;
   hdr.dispose(); pm.dispose();
   scene.environment = env; scene.environmentIntensity = 1;
   scene.background = new THREE.Color(...(info.nen ?? info.suong?.mau ?? [0.02, 0.016, 0.012]));
@@ -110,7 +114,7 @@ export async function napCanh(scene, renderer, goc, ten, { bong = 2048 } = {}) {
       scene.remove(root); if (hat) { scene.remove(hat); hat.geometry.dispose(); hat.material.dispose(); } if (sun) { scene.remove(sun, sun.target); sun.dispose(); }
       const anh = new Set();
       root.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); for (const k of ["map", "normalMap", "roughnessMap"]) if (o.material[k]) anh.add(o.material[k]); o.material.dispose(); } });
-      anh.forEach((t) => t.dispose()); env.dispose();
+      anh.forEach((t) => t.dispose()); phanChieu.dispose(); // bỏ cả khung vẽ, bỏ mỗi ảnh thì card vẫn giữ
       scene.environment = cu.env; scene.environmentIntensity = cu.k; scene.background = cu.nen; scene.fog = cu.fog; renderer.toneMappingExposure = cu.phoi; renderer.toneMapping = cu.tm;
     },
   };

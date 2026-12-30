@@ -1,6 +1,6 @@
 # Sân 5: Nhà thi đấu ngày đại hội, đêm chung kết
 from san4 import *; from san4 import chu_nhat,ke_vach,man,ong,ban_gap,ghe_gap,huy_hieu
-TT=dict(ten='Đại hội',phoi=.35,phoi_web=1.7,nen=[.004,.005,.008],suong=None,ban_kinh_bong=27,bong_san=.26)
+TT=dict(ten='Đại hội',phoi=.35,phoi_web=1.3,nen=[.004,.005,.008],suong=None,ban_kinh_bong=33,bong_san=.26)
 MAY=[((-8.6,-8.2,1.75),(4.6,3.2,2.6),62),((-13.8,-12.8,4.9),(3.2,2.4,.9),50),((-3.6,-2.0,1.6),(13,.8,4.0),62)]
 X0,Y0=13.4,10.6; HS=1.35; DS,HR=.86,.42; NR=10; ZT=13.6
 DIG={'0':'abcdef','1':'bc','2':'abged','3':'abgcd','4':'fgbc','5':'afgcd',':':'','M':''}
@@ -15,14 +15,14 @@ def so(k,c,u,h,t,mt):
 def khan_gia(name,seed,G,n=8,buoc=.55):
     """một dãy ghế có người ngồi; mặt nhìn về -y"""
     rr=np.random.default_rng(seed); k=Khoi(name); ao=mat('ao_khan_gia',color=(1.,1.,1.),rough=.9); toc=mat('toc',color=(.010,.009,.009),rough=.6); da=mat('da_nguoi',color=(.42,.26,.18),rough=.6); gh=mat('ghe_khan_dai',color=(.05,.07,.13),rough=.5)
-    pal=[(.03,.04,.07),(.25,.25,.26),(.10,.02,.025),(.02,.05,.10),(.015,.015,.017),(.30,.27,.20),(.05,.08,.06),(.45,.45,.47),(.13,.10,.07)]
+    pal=[(.03,.04,.07),(.12,.12,.13),(.10,.02,.025),(.02,.05,.10),(.015,.015,.017),(.14,.12,.09),(.05,.08,.06),(.20,.20,.22),(.13,.10,.07)]
     for i in range(n):
         x=(i-(n-1)/2)*buoc; k.box((x,.08,.40),(.47,.42,.05),gh,ch=.01); k.box((x,.30,.62),(.47,.05,.42),gh,ch=.01)
         if rr.random()<.07: continue
         c=np.array(pal[rr.integers(len(pal))])*rr.uniform(.7,1.2); s=rr.uniform(.90,1.06); y=rr.normal(.10,.03); q=np.array([x+rr.normal(0,.02),y,.42]); dx=rr.normal(0,.03)
         m=10; a=np.arange(m+1)*2*np.pi/m; pr=[(.17,.0,.13),(.165,.18,.12),(.205,.40,.115),(.19,.50,.10),(.09,.575,.07),(.05,.61,.05)]; P=np.array([[(q[0]+r*s*math.cos(t)+dx*z,q[1]+e*s*math.sin(t)-.08*z*0,q[2]+z*s) for t in a] for r,z,e in pr]); k.grid(P[:, ::-1],ao,np.zeros((len(pr),m+1,2)),c)
         for e in(-1,1): k.tube([q+[e*.19*s,0,.44*s],q+[e*.235*s,-.06,.20*s],q+[e*.13*s,-.25,.10*s]],[.052,.045,.036],ao,6,c,True,True); k.tube([q+[e*.09,-.02,.05],q+[e*.10,-.42,.06],q+[e*.10,-.44,-.36]],[.075,.065,.045],ao,6,c*.55,True,True)
-        h=q+[dx*.8,-.02,.735*s]; t=np.linspace(0,np.pi,7); k.lathe([(.092*math.sin(v),-.118*math.cos(v)) for v in t],h,da,10,rr.uniform(.75,1.15)); k.lathe([(.104*math.sin(v),-.128*math.cos(v)) for v in np.linspace(1.35,np.pi,5)],h+[0,.022,.005],toc,10,rr.uniform(.8,2.5))
+        h=q+[dx*.8,-.02,.735*s]; t=np.linspace(0,np.pi,7); k.lathe([(.092*math.sin(v),-.118*math.cos(v)) for v in t],h,da,10,rr.uniform(.75,1.15)); k.lathe([(.104*math.sin(v),-.128*math.cos(v)) for v in np.linspace(1.05,np.pi,6)],h+[0,.034,.010],toc,10,rr.uniform(.8,2.5))
     o=k.done(60); return o
 def build():
     reset(); G=vln(); rr=np.random.default_rng(55); Z=np.array([0,0,1.]); G['muc']=mat('muc','muc',alpha=True,rough=.7,vc=False)
@@ -43,14 +43,14 @@ def build():
         for a in np.arange(-Y0,Y0+.1,1.514): k.beam((s*(X0-.02),a,HS),(s*(X0-.02),a,HS+.62),.03,.03,xam)
         man(k,(-s*X0 if 1 else 0,s*(Y0-.10),.12),(s,0,0),2*X0,1.30,cham,.62,.035,3+s); man(k,(s*(X0-.10),s*Y0,.12),(0,-s,0),2*Y0,1.30,cham,.62,.035,7+s)
         k.box((0,s*(Y0-.16),1.40),(2*X0,.03,.07),vang,ch=.002); k.box((s*(X0-.16),0,1.40),(.03,2*Y0,.07),vang,ch=.002)
-    k.done(); T=[khan_gia('khan_gia%d'%i,i,G) for i in range(6)]
+    k.done(); T=[khan_gia('khan_gia%d'%i,i,G) for i in range(4)]
     for o in T: o.location=(0,0,-200)
     for r in range(NR):
         x,y,z=X0+(r+.42)*DS,Y0+(r+.42)*DS,HS+r*HR
         for s in(-1,1):
             for L,f in((x,lambda a:((a,s*y,z),0 if s>0 else math.pi)),(y-.9,lambda a:((s*x,a,z),-math.pi/2 if s>0 else math.pi/2))):
                 n=max(1,int((2*L)/5.35)); 
-                for i in range(n): p,rz=f((i-(n-1)/2)*5.35); inst(T[rr.integers(6)],p,rz)
+                for i in range(n): p,rz=f((i-(n-1)/2)*5.35); inst(T[rr.integers(4)],p,rz)
     # bậc lên giữa các dãy, biển lối ra
     k=Khoi('nha'); XW,YW=X0+NR*DS+1.6,Y0+NR*DS+1.6; zt=HS+NR*HR
     for s in(-1,1): k.quad((-XW,s*YW,0),(2*XW,0,0),Z*ZT,toi); k.quad((s*XW,-YW,0),(0,2*YW,0),Z*ZT,toi); k.quad((-XW,s*(YW-1.6),zt-HR),(2*XW,0,0),(0,s*1.6,0),bt); k.quad((s*(XW-1.6),-YW,zt-HR),(0,2*YW,0),(s*1.6,0,0),bt)
@@ -111,8 +111,8 @@ def build():
 DEN=(3.2,-3.6,13.)
 def sang():
     nen((.10,.14,.28),.05); den('SUN',DEN,(0,0,0),7.5,(1,.965,.90),ang=.03)
-    for s in(-1,1): den('AREA',(0,s*7.6,9.2),(0,s*17,3.6),420,(.55,.66,1.),20,.6); den('AREA',(s*8.4,0,9.2),(s*20,0,3.6),360,(.55,.66,1.),16,.6)
-    den('AREA',(0,0,9.),(0,0,0),420,(1,.95,.88),13,13); den('SPOT',(6.8,0,9.4),(X0-.3,0,1.2),900,(1.,.88,.66),.3,spot=.75)
+    for s in(-1,1): den('AREA',(0,s*7.6,9.2),(0,s*17,3.6),120,(.55,.66,1.),20,.6); den('AREA',(s*8.4,0,9.2),(s*20,0,3.6),105,(.55,.66,1.),16,.6)
+    den('AREA',(0,0,9.),(0,0,0),420,(1,.95,.88),13,13); [den('AREA',(x_,s*(Y0+6.2),12.6),(x_,s*(Y0+7.5),9.),40,(1.,.92,.8),1.2,1.2) for x_ in(-12.,-6.,0.,6.,12.) for s in(-1,1)]; den('SPOT',(6.8,0,9.4),(X0-.3,0,1.2),900,(1.,.88,.66),.3,spot=.75)
     for y in(-1.,1.): den('POINT',(X0+5.6,y*3,8.6),e=26,col=(1.,.7,.5),size=.5)
 def chi_anh():
     bpy.ops.mesh.primitive_cube_add(size=1,location=(0,0,7)); o=bpy.context.object; o['nguoi']=1; o.scale=(40,34,13); m=bpy.data.materials.new('khoi'); m.use_nodes=True; nt=m.node_tree; nt.nodes.remove(nt.nodes['Principled BSDF']); v=nt.nodes.new('ShaderNodeVolumeScatter'); v.inputs['Density'].default_value=.0028; v.inputs['Anisotropy'].default_value=.3; nt.links.new(v.outputs[0],nt.nodes['Material Output'].inputs['Volume']); o.data.materials.append(m)
