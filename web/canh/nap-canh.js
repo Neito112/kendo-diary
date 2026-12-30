@@ -136,7 +136,7 @@ export async function napCanh(scene, renderer, goc, ten, { bong = 2048, tai } = 
     go() {
       scene.remove(root); if (hat) { scene.remove(hat); hat.geometry.dispose(); hat.material.dispose(); } if (sun) { scene.remove(sun, sun.target); sun.dispose(); }
       const anh = new Set();
-      root.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); for (const k of ["map", "normalMap", "roughnessMap"]) if (o.material[k]) anh.add(o.material[k]); o.material.dispose(); } });
+      root.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); for (const k of ["map", "normalMap", "roughnessMap", "metalnessMap", "emissiveMap"]) if (o.material[k]) anh.add(o.material[k]); o.material.dispose(); } });
       anh.forEach((t) => t.dispose()); phanChieu.dispose(); // bỏ cả khung vẽ, bỏ mỗi ảnh thì card vẫn giữ
       scene.environment = cu.env; scene.environmentIntensity = cu.k; scene.background = cu.nen; scene.fog = cu.fog; renderer.toneMappingExposure = cu.phoi; renderer.toneMapping = cu.tm;
     },
