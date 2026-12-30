@@ -123,6 +123,8 @@ def lacau(name='la_cau'):
             for j in range(9): f=j/8; b=a+s*.25*f*f; px,py=x+math.cos(b)*l*f,S/2+math.sin(b)*l*f; e=w*math.sin(math.pi*min(1,.15+.85*f))+1; P.append((px-math.sin(b)*e,py+math.cos(b)*e)); Q.append((px+math.sin(b)*e,py-math.cos(b)*e))
             d.polygon(P+Q[::-1],fill=(*map(int,c),255))
     d.line([(0,S/2),(S-150,S/2)],fill=(130,140,70,255),width=16); luu(name,im.resize((1024,1024),Image.LANCZOS))
+def lua(name='lua'):
+    S=512; y,x=np.mgrid[0:S,0:S]/S; v=1-y; n1=noise(S,26); n2=noise(S,11); u=(x-.5)*2+(.16*n1+.07*n2)*v**1.1; w=.62*np.clip(np.sin(np.pi*np.clip(v*.93+.10,0,1)),0,1)**.8*(1-v*.35); q=np.clip(1-np.abs(u)/np.maximum(w,.02),0,1); f=q*np.clip((1.02-v)*3,0,1)*np.clip(v*14,0,1); f=np.clip(f*(1+.22*n2*v)*1.5,0,1); c=np.stack([np.ones_like(f),.16+.80*f**1.25,.02+.62*f**3.2],-1); Image.fromarray(np.dstack([(np.clip(c,0,1)*255).astype('uint8'),(np.clip(f*1.7,0,1)*255).astype('uint8')])).save(O+name+'_c.png')
 def larung():
     S=1024; im=Image.new('RGBA',(S,S),(0,0,0,0)); d=ImageDraw.Draw(im); pal=[(168,44,22),(196,80,24),(140,30,18),(178,120,40)]
     for i in range(4):
@@ -143,8 +145,8 @@ def tenthe():
     Image.fromarray(np.dstack([np.full((S,S,3),14,'uint8'),np.array(im)])).save(O+'muc_c.png')
 if __name__=='__main__':
     import sys
-    if len(sys.argv)>1: [dict(chu_led=lambda:[chu('chu_do','赤',512,512,440,col=(255,255,255)),chu('chu_bach','白',512,512,440),chu('chu_kendo_trang','剣道',512,1096,430,col=(240,236,225))],la_dao=lambda:dao('la_dao',[(255,226,232),(250,206,218),(255,240,242),(244,190,206)]),la_co=bui_co,la_da=lada,la_cau=lacau,la_tre_canh=latre,la_thong_tuyet=lambda:tung('la_thong_tuyet',[(24,40,30),(246,250,255)]),duong_xi=duongxi)[q]() for q in sys.argv[1:]]; sys.exit()
-    tung('la_thong_tuyet',[(24,40,30),(246,250,255)]); dao('la_dao',[(255,226,232),(250,206,218),(255,240,242),(244,190,206)]); bui_co(); latre(); lada(); lacau(); tung('la_tung',[(26,44,22),(92,118,52)]); duongxi(); phong('la_phong_do',[(176,38,20),(204,70,22),(150,26,18),(214,104,34)]); phong('la_phong_xanh',[(88,118,40),(112,140,52),(70,98,34)]); larung(); tenthe(); chu('chu_kendo','剣道',512,1096,430); chu('chu_do','赤',512,512,440,col=(255,255,255)); chu('chu_bach','白',512,512,440); chu('chu_kendo_trang','剣道',512,1096,430,col=(240,236,225))
+    if len(sys.argv)>1: [dict(chu_led=lambda:[chu('chu_do','赤',512,512,440,col=(255,255,255)),chu('chu_bach','白',512,512,440),chu('chu_kendo_trang','剣道',512,1096,430,col=(240,236,225))],la_dao=lambda:dao('la_dao',[(255,226,232),(250,206,218),(255,240,242),(244,190,206)]),la_co=bui_co,lua=lua,la_da=lada,la_cau=lacau,la_tre_canh=latre,la_thong_tuyet=lambda:tung('la_thong_tuyet',[(24,40,30),(246,250,255)]),duong_xi=duongxi)[q]() for q in sys.argv[1:]]; sys.exit()
+    tung('la_thong_tuyet',[(24,40,30),(246,250,255)]); dao('la_dao',[(255,226,232),(250,206,218),(255,240,242),(244,190,206)]); bui_co(); latre(); lada(); lacau(); lua(); tung('la_tung',[(26,44,22),(92,118,52)]); duongxi(); phong('la_phong_do',[(176,38,20),(204,70,22),(150,26,18),(214,104,34)]); phong('la_phong_xanh',[(88,118,40),(112,140,52),(70,98,34)]); larung(); tenthe(); chu('chu_kendo','剣道',512,1096,430); chu('chu_do','赤',512,512,440,col=(255,255,255)); chu('chu_bach','白',512,512,440); chu('chu_kendo_trang','剣道',512,1096,430,col=(240,236,225))
     W=Image.new('RGB',(2000,800),(120,130,140))
     for i,n in enumerate(['la_tung','duong_xi','la_phong_do','la_phong_xanh','la_rung','muc','chu_kendo']): q=Image.open(O+n+'_c.png').convert('RGBA'); q.thumbnail((480,390)); W.paste(q,(i%4*500+10,i//4*400+5),q)
     W.save('bang_la.jpg')

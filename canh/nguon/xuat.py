@@ -92,7 +92,7 @@ def gon(m):
         k['f']=[1,1,1]; new[m.name]=k; return k
     tex=m['tex']; col=np.array(list(m['ma'])); al=bool(m['tr']); f=col*1.35; g=max(1.,round(f.max()*1.12,2)) if tex else 1.; f=f/g
     if tex:
-        e='.png' if os.path.exists(T+tex+'_c.png') else '.jpg'; n=nt.nodes.new('ShaderNodeTexImage'); n.image=img(anh(tex+'_c'+e,2048 if tex in('go_san','go_moc') else 512 if tex in('muc','rom','vai','giay','la_rung') else 1024,g),False); L.new(n.outputs[0],b.inputs['Base Color'])
+        e='.png' if os.path.exists(T+tex+'_c.png') else '.jpg'; n=nt.nodes.new('ShaderNodeTexImage'); n.image=img(anh(tex+'_c'+e,2048 if tex in('go_san','go_moc') or tex.startswith('troi_') else 512 if tex in('muc','rom','vai','giay','la_rung') else 1024,g),False); L.new(n.outputs[0],b.inputs['Base Color'])
         if al: L.new(n.outputs[1],b.inputs['Alpha'])
         if os.path.exists(T+tex+'_n.png') and tex not in('vai','giay'): n=nt.nodes.new('ShaderNodeTexImage'); n.image=img(anh(tex+'_n.png',1024),True); q=nt.nodes.new('ShaderNodeNormalMap'); L.new(n.outputs[0],q.inputs[1]); L.new(q.outputs[0],b.inputs['Normal'])
         if m['nh']<0 and os.path.exists(T+tex+'_r.jpg'): n=nt.nodes.new('ShaderNodeTexImage'); n.image=img(anh(tex+'_r.jpg',1024),True); s=nt.nodes.new('ShaderNodeSeparateColor'); L.new(n.outputs[0],s.inputs[0]); L.new(s.outputs[1],b.inputs['Roughness'])

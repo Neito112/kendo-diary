@@ -29,6 +29,25 @@ function dungAnhSangNuong(mat, lmax) {
 // Màu phát sáng theo tên vật liệu; còn lại là giấy đèn dầu.
 const MAU_DEN = [[/^den_den_tran/, 0xfff4e0, 2.5], [/^den_led_do/, 0xff2a14, 2], [/^den_led_trang/, 0xf4f8ff, 1.6], [/^den_led_vang/, 0xffb020, 1.8], [/^den_led_luc/, 0x20ff70, 0.9], [/^den_kinh_mo/, 0xdfeeff, 0.5], [/^den_(than|lua)/, 0xff5a14, 3]];
 
+// Ngọn lửa: thẻ ảnh có sẵn, đung đưa và liếm lên theo đồng hồ.
+function vatLieuLua(map) {
+  const m = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+    uniforms: { map: { value: map }, t: { value: 0 } },
+    vertexShader: "varying vec2 vU; varying vec3 vP; void main() { vU = uv; vec4 p = modelMatrix * vec4( position, 1.0 ); vP = p.xyz; gl_Position = projectionMatrix * viewMatrix * p; }",
+    fragmentShader: `uniform sampler2D map; uniform float t; varying vec2 vU; varying vec3 vP;
+      void main() { float k = floor( vP.x * 0.2 + 7.0 ) * 1.7 + floor( vP.z * 0.2 + 7.0 ) * 2.9, cao = 1.0 - vU.y; vec2 u = vU;
+        u.x += cao * cao * ( 0.10 * sin( t * 7.0 + k + cao * 5.0 ) + 0.05 * sin( t * 13.0 + k * 2.0 + cao * 11.0 ) );
+        u.y = 1.0 - cao * ( 1.06 + 0.10 * sin( t * 9.0 + k ) + 0.06 * sin( t * 17.0 + k * 3.0 ) );
+        vec4 c = u.y < 0.0 || u.x < 0.0 || u.x > 1.0 ? vec4( 0.0 ) : texture2D( map, u );
+        gl_FragColor = vec4( c.rgb * c.a * 0.75, 1.0 );
+        #include <colorspace_fragment>
+      }`,
+  });
+  m.name = "lua_chay"; m.map = map;
+  return m;
+}
+
 // Tuyết hoặc cánh hoa rơi: hộp [x0,y0,z0,x1,y1,z1], tự chạy theo đồng hồ, không cần gọi mỗi khung hình.
 function hatRoi({ hop, so = 800, mau = [1, 1, 1], co = 0.03, roi = 0.7, gio = 0.35 }) {
   const [x0, y0, z0, x1, y1, z1] = hop, P = new Float32Array(so * 3), g = new THREE.BufferGeometry();
@@ -66,6 +85,10 @@ export async function napCanh(scene, renderer, goc, ten, { bong = 2048, tai } = 
     const m = o.material, giay = /^(giay|den)_/.test(m.name);
     o.receiveShadow = !giay; o.castShadow = !m.name.startsWith("den_") &&  // giấy cản nắng, chỉ đèn là không
        !/^(vach|go_san|go_deck|soi|reu|khe_san|ke_mau|troi_|tuyet|co_|la_thong|toi_xa)/.test(m.name);
+    if (m.name.startsWith("den_lua")) {
+      o.material = m.userData.lua ??= vatLieuLua(m.map); o.castShadow = false;
+      o.onBeforeRender = () => { o.material.uniforms.t.value = performance.now() / 1000; }; return;
+    }
     if (m.name.startsWith("troi_")) {  // vòm trời: chỉ là ảnh, không nhận đèn, không mờ theo sương
       o.material = m.userData.troi ??= new THREE.MeshBasicMaterial({ map: m.map, fog: false, side: THREE.DoubleSide, name: m.name });
       o.material.color.setScalar(info.sang_troi ?? 1); o.castShadow = o.receiveShadow = false; o.frustumCulled = false; return;
@@ -82,7 +105,7 @@ export async function napCanh(scene, renderer, goc, ten, { bong = 2048, tai } = 
     if (info.bong_san != null && /^(go_san|go_deck)/.test(m.name)) { m.roughness = info.bong_san; m.roughnessMap = null; }
     if (m.name.startsWith("ke_mau")) { m.polygonOffset = true; m.polygonOffsetFactor = -1; }
     if (/^(muc|chu_)/.test(m.name)) { m.polygonOffset = true; m.polygonOffsetFactor = -4; m.polygonOffsetUnits = -4; }
-    if (m.name.startsWith("vach_")) { m.emissive.set(0xffffff); m.emissiveIntensity = 0.16; m.polygonOffset = true; m.polygonOffsetFactor = -2; }
+    if (m.name.startsWith("vach_")) { m.emissive.setRGB(...(info.mau_vach ?? [1, 1, 1])); m.emissiveIntensity = 0.16; m.polygonOffset = true; m.polygonOffsetFactor = -2; }
     if (o.geometry.attributes.color_1) dungAnhSangNuong(m, info.sang_max);
   });
   scene.add(root);

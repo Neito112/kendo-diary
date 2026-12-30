@@ -1,6 +1,6 @@
 # Sân 7: Sàn gỗ giữa rừng trúc, sương sớm
 from ngoaitroi import *
-TT=dict(ten='Rừng trúc',phoi=.05,phoi_web=1.5,nen=[.66,.76,.66],suong=dict(mau=[.66,.76,.66],day=.026),ban_kinh_bong=11,nhan_sang=.6,la_sang=[.75,.95,.62],mau_phu=dict(la_tre_canh=[.80,.95,.62]),hat_roi=dict(hop=[-13,0,-13,13,9,13],so=70,mau=[.62,.70,.30],co=.07,roi=.35,gio=.25))
+TT=dict(ten='Rừng trúc',phoi=.05,phoi_web=1.3,nen=[.66,.76,.66],suong=dict(mau=[.66,.76,.66],day=.02),ban_kinh_bong=21,nhan_sang=.6,la_sang=[.75,.95,.62],mau_phu=dict(la_tre_canh=[.50,.62,.36]),hat_roi=dict(hop=[-13,0,-13,13,9,13],so=70,mau=[.62,.70,.30],co=.07,roi=.35,gio=.25))
 MAY=[((-5.4,-8.8,1.8),(4.6,3.6,1.9),58),((6.4,-5.6,1.65),(-7.6,2.6,1.7),56),((-3.4,-1.8,1.6),(10,.7,1.8),56)]
 S=6.75; Z0=-.42
 def cao(X,Y):

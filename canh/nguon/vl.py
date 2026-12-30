@@ -135,13 +135,17 @@ def ngoi_hai(_):  # ngói mũi hài đỏ nâu xếp vảy, ô 1.2 m
         v=y*K; row=np.floor(v).astype(int)+k; f=v-row; u=x*K+(row%2)*.5; i=np.floor(u).astype(int)%K; q=u%1-.5; L=1.55-.55*np.abs(q*2)**2.2; ins=(f>=0)&(f<L)&(np.abs(q)<.485); z=np.where(ins,-(f*-.012)*1.+.010*(1-(q*2)**2)*np.clip((L-f)*3,0,1),-9); t=z>top; top=np.where(t,z,top); C=np.where(t[...,None],lin('#8a4630')[None,None]*(T[row%K,i]*(1-.45*np.clip(1-(L-f)/.10,0,1)))[...,None],C)
     top=np.maximum(top,-.01); C=mix(C,lin('#565b3a')[None,None],M); C=C*(1+.06*noise(n,1.4))[...,None]; out('ngoi_hai',C,top*1.1,.80+0*top,1.2)
 def troi_chieu(_): _troi('troi_chieu','#3a62a4','#ffae66','#ffbe8a',-.12,seed=9,duoi=((-14,-7,4.2),'#ffb066'))
+def troi_dem(_):
+    _troi('troi_dem','#0b1530','#2b4068','#4a6088',-.30,seed=21,duoi=((-8,12,9),'#31466e')); p=O+'troi_dem_c.jpg'; a=np.asarray(Image.open(p)).astype(float); H,W=a.shape[:2]; r=np.random.default_rng(4); m=a.mean(2)
+    for _i in range(1500): x,y=r.integers(2,W-2),int(H*r.random()**.8*.86); k=r.random()**4*230+30; a[y,x]+=k*np.clip(1.6-m[y,x]/60,0,1)
+    d=np.array([-8,12,9.]); d/=np.linalg.norm(d); el=np.arcsin(d[2]); az=np.arctan2(d[1],d[0])%(2*np.pi); cx,cy=az/(2*np.pi)*W,(1-el/(np.pi/2))*H; yy,xx=np.mgrid[0:H,0:W]; q=np.hypot((xx-cx)*np.cos(el)*2*np.pi/W,(yy-cy)*np.pi/2/H); g=noise(512,14); g=np.tile(g,(H//512+1,W//512+1))[:H,:W]; a+=(np.clip((.024-q)/.0025,0,1)*(232+10*g))[...,None]*np.array([1.,.98,.92])+(60*np.exp(-q/.055))[...,None]*np.array([.7,.85,1.]); Image.fromarray(np.clip(a,0,255).astype('uint8')).save(p,quality=93)
 def btong(_):  # bê tông xám, lỗ khí nhỏ, vệt loang
     n=1024; a=fbm(n,90,5); b=noise(n,1.3); h=np.clip(noise(n,1.6)-2.7,0,1); c=mix(lin('#8f8f8c')[None,None]*(1+.07*a+.04*b)[...,None],lin('#4c4b49')[None,None],h); out('btong',c,a*.0006+b*.00012-h*.002,.86+.03*a,2.)
 def vua_min(_):  # tường sơn mịn, trắng ngà
     n=1024; a=fbm(n,120,4); b=noise(n,1.6); out('vua_min',lin('#e4e0d6')[None,None]*(1+.012*a+.010*b)[...,None],b*.00012,.88+.01*b,2.)
 def tuyet(_):  # tuyết: trắng ngả xanh ở chỗ lõm, hạt lấp lánh, ô 2 m
     n=2048; a=fbm(n,90,6,.6); b=noise(n,5); g=noise(n,.9); c=mix(lin('#e9eef5')[None,None],lin('#c3d0e2')[None,None],np.clip(.22-.09*a-.05*b,0,1))*(1+.018*g)[...,None]; out('tuyet',c,a*.0045+b*.0009+g*.00012,.62-.10*np.clip(g-1.6,0,1)*3+.03*a,2.)
-ALL=dict(gach=gach,ngoi_hai=ngoi_hai,troi_chieu=troi_chieu,da_ghep=da_ghep,ngoi=ngoi,co=co,troi_xuan=troi_xuan,btong=btong,vua_min=vua_min,tuyet=tuyet,go_san=0,go_moc=0,go_toi=0,go_xam=0,vua=vua,giay=giay,chieu=chieu,da=da,soi=soi,reu=reu,dat=dat,vo=vo,mai=mai,dong=dong,vai=vai,rom=rom,sashiko=sashiko)
+ALL=dict(troi_dem=troi_dem,gach=gach,ngoi_hai=ngoi_hai,troi_chieu=troi_chieu,da_ghep=da_ghep,ngoi=ngoi,co=co,troi_xuan=troi_xuan,btong=btong,vua_min=vua_min,tuyet=tuyet,go_san=0,go_moc=0,go_toi=0,go_xam=0,vua=vua,giay=giay,chieu=chieu,da=da,soi=soi,reu=reu,dat=dat,vo=vo,mai=mai,dong=dong,vai=vai,rom=rom,sashiko=sashiko)
 if __name__=='__main__':
     q=sys.argv[1:] or list(ALL); go(q)
     for k in q:
