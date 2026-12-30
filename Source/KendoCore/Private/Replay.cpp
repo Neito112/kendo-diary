@@ -149,6 +149,94 @@ int Recorder::Pick(int* out, int max) const {
   return n;
 }
 
+namespace {
+unsigned int Fnv1a(const unsigned char* p, int n) {
+  unsigned int h = 2166136261u;
+  for (int i = 0; i < n; ++i) { h ^= p[i]; h *= 16777619u; }
+  return h;
+}
+void Put32(unsigned char* p, unsigned int v) {
+  p[0] = static_cast<unsigned char>(v);
+  p[1] = static_cast<unsigned char>(v >> 8);
+  p[2] = static_cast<unsigned char>(v >> 16);
+  p[3] = static_cast<unsigned char>(v >> 24);
+}
+unsigned int Get32(const unsigned char* p) {
+  return static_cast<unsigned int>(p[0]) | static_cast<unsigned int>(p[1]) << 8 |
+         static_cast<unsigned int>(p[2]) << 16 | static_cast<unsigned int>(p[3]) << 24;
+}
+template <typename T>
+void PutRaw(unsigned char*& p, const T& v) {
+  const unsigned char* b = reinterpret_cast<const unsigned char*>(&v);
+  for (unsigned int i = 0; i < sizeof(T); ++i) *p++ = b[i];
+}
+template <typename T>
+void GetRaw(const unsigned char*& p, T& v) {
+  unsigned char* b = reinterpret_cast<unsigned char*>(&v);
+  for (unsigned int i = 0; i < sizeof(T); ++i) b[i] = *p++;
+}
+}  // namespace
+
+int Recorder::Save(int moment, unsigned char* out, int cap) const {
+  static_assert(__is_trivially_copyable(Match), "Match phải chép nguyên byte được");
+  static_assert(__is_trivially_copyable(Moment), "Moment phải chép nguyên byte được");
+  if (out == nullptr || moment < 0 || moment >= count_) return 0;
+  const Moment& x = moments_[moment];
+  const int base = base_[moment].tick;
+  if (base < 0 || base > x.from || x.from > x.hit || x.hit > x.to || x.to >= kMaxTicks) return 0;
+  const int end = x.to < tick_ ? x.to : tick_;
+  const int keys = end > base ? end - base : 0;
+  const int body = 12 + static_cast<int>(sizeof(Moment)) + static_cast<int>(sizeof(Match)) +
+                   keys * 2 * static_cast<int>(sizeof(Keys));
+  const int total = 12 + body;
+  if (cap < total) return 0;
+  unsigned char* p = out;
+  *p++ = 'K'; *p++ = 'D'; *p++ = 'M'; *p++ = '1';
+  Put32(p, static_cast<unsigned int>(body)); p += 4;
+  unsigned char* sumAt = p; p += 4;
+  Put32(p, static_cast<unsigned int>(sizeof(Match))); p += 4;
+  Put32(p, static_cast<unsigned int>(sizeof(Moment))); p += 4;
+  Put32(p, static_cast<unsigned int>(base)); p += 4;
+  PutRaw(p, x);
+  PutRaw(p, base_[moment].m);
+  for (int t = base; t < end; ++t) { PutRaw(p, log_[t][0]); PutRaw(p, log_[t][1]); }
+  Put32(sumAt, Fnv1a(out + 12, body));
+  return total;
+}
+
+bool Recorder::Load(const unsigned char* in, int n) {
+  if (in == nullptr || n < 12) return false;
+  if (in[0] != 'K' || in[1] != 'D' || in[2] != 'M' || in[3] != '1') return false;
+  const unsigned int body = Get32(in + 4);
+  if (body != static_cast<unsigned int>(n - 12)) return false;
+  if (Get32(in + 8) != Fnv1a(in + 12, n - 12)) return false;
+  const int fixed = 12 + static_cast<int>(sizeof(Moment)) + static_cast<int>(sizeof(Match));
+  if (n - 12 < fixed) return false;
+  if (Get32(in + 12) != sizeof(Match) || Get32(in + 16) != sizeof(Moment)) return false;
+  const int base = static_cast<int>(Get32(in + 20));
+  Moment x;
+  const unsigned char* p = in + 24;
+  GetRaw(p, x);
+  if (base < 0 || base > x.from || x.from > x.hit || x.hit > x.to || x.to >= kMaxTicks) return false;
+  if (x.who < 0 || x.who > 1) return false;
+  const int keyBytes = n - 12 - fixed;
+  const int perTick = 2 * static_cast<int>(sizeof(Keys));
+  if (keyBytes % perTick != 0) return false;
+  const int keys = keyBytes / perTick;
+  if (base + keys > kMaxTicks || base + keys > x.to) return false;
+  Match m;
+  GetRaw(p, m);
+  // Mọi kiểm tra đã qua mới đụng dữ liệu đang có.
+  Start();
+  moments_[0] = x;
+  base_[0].tick = base;
+  base_[0].m = m;
+  for (int t = 0; t < keys; ++t) { GetRaw(p, log_[base + t][0]); GetRaw(p, log_[base + t][1]); }
+  tick_ = base + keys;
+  count_ = 1;
+  return true;
+}
+
 void Player::Open(const Recorder& r, int moment, float lead) {
   rec_ = &r;
   moment_at_ = moment;
