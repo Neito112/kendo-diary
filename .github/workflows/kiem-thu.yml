@@ -23,13 +23,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { phan: soi-san1, clip: soi, canh: san1 }
-          - { phan: soi-san2, clip: soi, canh: san2 }
           - { phan: soi-san3, clip: soi, canh: san3 }
+          - { phan: soi-san6, clip: soi, canh: san6 }
+          - { phan: soi-san9, clip: soi, canh: san9 }
+          - { phan: soi-san1, clip: soi, canh: san1 }
           - { phan: soi-san4, clip: soi, canh: san4 }
-          - { phan: soi-san5, clip: soi, canh: san5 }
-          - { phan: soi-san7, clip: soi, canh: san7 }
-          - { phan: soi-san8, clip: soi, canh: san8 }
+          - { phan: san4, clip: san, canh: san4 }
+          - { phan: san9, clip: san, canh: san9 }
           # Quay lại một động tác thì thêm dòng như dưới, số là thứ tự trong danh sách từng động tác.
           # Sân thật: một trận trọn vẹn rồi đổi sân qua lại, chặn tệp hình, và clip.
     runs-on: ubuntu-latest
@@ -52,7 +52,7 @@ jobs:
           CANH: ${{ matrix.canh || 'dojo' }}
           HAT: "46"
           KIEU: ${{ matrix.kieu || 'that' }}
-      - if: matrix.clip != '' && !startsWith(matrix.clip, 'san') && matrix.clip != 'hinh' && matrix.clip != 'soi'
+      - if: matrix.clip != '' && !startsWith(matrix.clip, 'san') && matrix.clip != 'hinh' && matrix.clip != 'soi' && matrix.clip != 'soi'
         run: ffmpeg -v error -framerate 30 -i web/anh/clip/%04d.jpg -c:v libx264 -crf 21 -pix_fmt yuv420p web/anh/${{ matrix.phan }}.mp4 && rm -r web/anh/clip
       - uses: actions/upload-artifact@v4
         if: always()

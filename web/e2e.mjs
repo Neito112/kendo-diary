@@ -155,6 +155,10 @@ if (process.env.CLIP) {
     for (let i = 0; i < 4; i++) { for (const c of [other, "dojo", CANH]) assert.equal(await page.evaluate((x) => window.kendo.courts.use(x), c), c); marks.push(await mem()); }
     console.log("bộ nhớ hình sau mỗi vòng đổi sân", JSON.stringify(marks));
     assert.deepEqual(marks[3], marks[1], "đổi sân qua lại không được để rác");
+    const both = []; // đổi kiểu hình qua lại, có đổi sân ở giữa, cũng không được để rác
+    for (let i = 0; i < 4; i++) { for (const [l, c] of [["anime", other], ["anime", CANH], ["that", "dojo"], ["anime", CANH], ["that", CANH]]) await page.evaluate(async (l, c) => { const k = window.kendo; await k.setLook(l); await k.courts.use(c); k.advance(0, true); }, l, c); both.push(await mem()); }
+    console.log("bộ nhớ hình khi đổi kiểu", JSON.stringify(both));
+    assert.deepEqual(both[3], both[1], "đổi kiểu hình qua lại không được để rác");
     const last = await page.evaluate(() => { const c = window.kendo.courts; return Promise.all([c.use("san1"), c.use("dojo"), c.use("san2")]).then(() => c.id); });
     assert.equal(last, "san2", "đổi dồn dập thì lấy sân cuối");
     await finish();

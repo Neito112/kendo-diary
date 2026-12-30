@@ -4,7 +4,7 @@ Claude soạn. Đọc xong tệp này là làm được, không cần tài liệ
 
 **Neito đã duyệt hình** hai sân đầu và bốn phòng ("đẹp rồi", 29/12). Ảnh duyệt nằm ở `canh/anh-duyet/`. Đừng hạ chất đó.
 
-**Chia việc từ 30/12.** Muse làm A2, A3, A4, A6 ở mục 3. Claude làm A1, A5 (đưa cảnh vào trận, màn chờ khi nạp) và dựng bảy sân còn lại `san3` tới `san9`. Muse không dựng sân, không sửa tệp trong `canh/`.
+**Chia việc từ 30/12.** Muse làm A2, A3, A4 ở mục 3. Claude làm A1, A5, A6 (đưa cảnh vào trận, màn chờ khi nạp, mức hình và kiểu hình); bảy sân `san3` tới `san9` đã dựng xong, tệp nằm trong `canh/`. Muse không dựng sân, không sửa tệp trong `canh/`.
 
 ## 1. Đang có gì
 
@@ -50,7 +50,7 @@ Mỗi mục một commit. A2 cần A1 có trước trong nhánh; chưa có thì 
 | A2 | Màn chọn sân 31 đổi được `san1`, `san2`, nhớ sân đã chọn. Đọc danh sách từ một mảng để thêm `san3` tới `san9` chỉ tốn một dòng mỗi sân; sân chưa có tệp `.glb` thì ẩn. `san6`, `san8`, `san9` có nhãn "chỉ đấu tự do", không bốc vào đấu hạng | Đổi qua lại 10 lần, `renderer.info.memory` không tăng dần |
 | A3 | Sảnh dùng `sanh`, giữ nguyên chữ và phím của màn 03, 04 | Các lối vào ở mục 4 đi tới đúng phòng |
 | A4 | Phòng tập, phòng học, phòng thay đồ dùng ba cảnh còn lại | Góc máy đầu của mỗi phòng lấy từ `info.may[0]` |
-| A6 | Mức hình thấp: bóng 1024, tỉ lệ điểm ảnh 1 | Có nút trong Cài đặt, đổi không cần tải lại trang |
+| A6 | Claude làm: mức hình tự hợp với máy và kiểu Anime, `quality.js` và `anime.js` | Muse chỉ hiện hai ô chọn |
 
 `web/build.mjs` không cần chép `canh/`: trang `/choi/` đọc thẳng `../canh/`. Nếu đổi cách phục vụ thì đổi đường dẫn, đừng chép tệp thành hai bản.
 
@@ -96,49 +96,48 @@ Rồi tự chơi qua từng phòng, trả lời từng câu trong báo cáo, câ
 
 Nhánh và mã commit, các dòng `DAT`/`HONG` dán nguyên, ảnh mỗi phòng đã nối, trả lời năm câu ở mục 7, số khung hình và tên card đồ hoạ đã đo, chỗ chưa chắc.
 
-## 10. Claude dựng bảy sân còn lại
+## 10. Chín sân và cách dựng thêm
 
-Tên và mô tả là đề xuất của Claude, Neito chưa chọn từng sân. Làm **một sân mỗi lượt**, gửi ảnh cho Neito xem.
+Cả chín sân đã dựng. Neito đã chấm hai sân đầu và bốn phòng ("đẹp rồi", 29/12); bảy sân sau đã gửi ảnh, chưa có lời chấm. Tên và mô tả là đề xuất của Claude.
 
-Số đo chung, theo luật FIK bản 7/2021: sân vuông 10 m tính cả vạch, vạch trắng 8 cm, dấu giữa 35 cm, vạch đứng 50 cm cách tâm 1,4 m, chừa ngoài ít nhất 1,5 m. Gọi `k.vach(0)` là đúng hết, đừng tự kẻ. Không để vật gì trong 13 x 13 m, cao 2,7 m quanh sân, vì máy quay bay ở đó.
+| Tệp | Sân | Nền | Giờ, trời | Đấu hạng |
+|---|---|---|---|---|
+| `san1` | Võ đường gỗ cổ | sàn gỗ | chiều nắng | có |
+| `san2` | Rừng tuyết tùng | sàn gỗ trước đền | sáng sớm, sương | có |
+| `san3` | Võ đường làng mùa đông | sàn gỗ cũ | trước bình minh, tuyết rơi | có |
+| `san4` | Nhà thể chất trường học | sàn gỗ sáng, vạch các môn | trưa | có |
+| `san5` | Đại hội | sàn gỗ ghép | đêm, đèn rọi | có |
+| `san6` | Bãi cỏ thành cổ | cỏ | trưa xuân, cánh hoa bay | không |
+| `san7` | Rừng trúc | sàn gỗ kê thấp | sương sớm | có |
+| `san8` | Sân đình làng Việt | gạch đỏ | hoàng hôn | không |
+| `san9` | Sân tuyết đêm đuốc | tuyết nện, vạch đỏ cho dễ thấy | đêm trăng, tuyết rơi | không |
 
-| Tệp | Sân | Nền | Giờ, trời | Phải có | Số đo riêng |
-|---|---|---|---|---|---|
-| `san3` | Võ đường làng mùa đông | sàn gỗ cũ | trước bình minh, tuyết ngoài cửa | cửa trượt hé thấy tuyết, đèn giấy, lò than hibachi, xà thấp | lòng nhà 13,7 x 13,7, xà ở 3,2, mái rơm để hở |
-| `san4` | Nhà thể chất trường học | sàn gỗ sáng, thêm vạch màu của môn khác | trưa, sáng đều | sân khấu có màn, cửa kính cao, thang gỗ áp tường, cờ trường tự vẽ | 24 x 18, trần 8, vạch màu nhạt hơn vạch trắng |
-| `san5` | Đại hội | sàn gỗ ghép | đêm, đèn rọi giữa | khán đài bốn phía, khán giả là khối tối mờ, bàn trọng tài, bảng điểm | 40 x 34, trần 14, khán đài từ 9 m trở ra |
-| `san6` | Bãi cỏ thành cổ | cỏ ngắn, vạch bằng dây trắng | trưa xuân | anh đào nở, tường đá ghép nghiêng, hào nước, màn vải maku | tường cao 6 tới 9, cách tâm 18 trở ra |
-| `san7` | Rừng trúc | sàn gỗ kê thấp | sương sớm | trúc dày, hàng rào tre, lối đá, đèn đá | trúc đường kính 8 tới 12 cm, cao 12 tới 16 |
-| `san8` | Sân đình làng Việt | gạch đỏ Bát Tràng | hoàng hôn | mái đình cong ngói mũi hài, cây đa, chum nước, cổng làng | gạch 30 x 30 cm, mái đầu đao cong lên |
-| `san9` | Sân tuyết đêm đuốc | tuyết nện phẳng | đêm, tuyết rơi | bốn giỏ lửa kagaribi, tùng phủ tuyết, hàng rào gỗ | giỏ lửa cao 1,6, đặt ở góc (±7,6; ±7,6) |
+Nguyên tắc của luật FIK là sàn gỗ, nên `san6`, `san8`, `san9` chỉ cho đấu tự do.
 
-`san6`, `san8`, `san9` không phải sàn gỗ nên trái với nguyên tắc của luật. Chỉ mở cho đấu tự do, **không cho vào đấu hạng**.
+Số đo chung, theo luật FIK bản 7/2021: sân vuông 10 m tính cả vạch, vạch 8 cm, dấu giữa 35 cm, vạch đứng 50 cm cách tâm 1,4 m, chừa ngoài ít nhất 1,5 m. Gọi `k.vach(0)` là đúng hết. Không để vật gì trong 13 x 13 m, cao 2,7 m quanh sân, vì máy quay bay ở đó.
 
-`san6` cần chất liệu cỏ, `san8` cần gạch và ngói, `san9` cần tuyết, `san5` cần bê tông: thêm hàm vào `canh/nguon/vl.py` theo mẫu `reu`, `da`. Cỡ ô đã ghi sẵn trong `SIZE` của `dung.py`.
+### Dựng hoặc sửa một sân
 
-Phần đã có sẵn, dùng lại, đừng viết mới: sàn ván, cửa giấy, chấn song, đấu củng, trần ô, chiếu, bảng thẻ tên, bàn thờ, trống, ghế, đèn giấy, tranh chữ, giá shinai, giáp bày (`bophan.py`); tuyết tùng, cây phong, dương xỉ, đá, đèn đá, cổng torii, đền, nền đất (`ngoaitroi.py`); phòng chữ nhật có cột và cửa (`phong()` trong `phongoc.py`).
-
-### Cách dựng một sân
 Cần Python 3.13, `bpy` 5.3, `scipy`, `pillow`. Máy của Neito chưa có thì **hỏi Neito trước khi cài**.
 
 ```
 cd canh/nguon
-python3 vl.py && python3 la.py            # sinh chất liệu, một lần, hơn một phút
-cp san_mau.py san3.py                     # sửa nội dung
-NHE=1 KN=0.2 python3 xuat.py san3         # bản thử, nhiễu một chút
-NHE=1 python3 xuat.py san3                # bản nộp
-node goi.mjs xuat/san3.glb ../san3.glb    # thêm chữ "cay" ở cuối nếu cảnh có nhiều cây
+python3 vl.py && python3 la.py            # sinh chất liệu, một lần
+python3 chup.py san3 0123 lo              # bốn ảnh thử trong r/; bỏ "lo" để ra ảnh nét, thêm n để bỏ người
+NHE=1 KN=0.3 python3 xuat.py san3         # bản thử cho trình duyệt; bỏ KN để ra bản nộp
+node goi.mjs xuat/san3.glb ../san3.glb    # thêm chữ "cay" ở cuối nếu cảnh có vật lặp nhiều
 cp xuat/san3.hdr xuat/san3.json ..
+cd ../../web && node canh/kiem-canh.mjs san3
 ```
-`goi.mjs` cần ba gói `@gltf-transform/core`, `extensions`, `functions`. Cài ở thư mục ngoài kho, không thêm vào `web/package.json`. PowerShell: đặt `$env:NHE="1"` trước lệnh.
 
-Trong Blender z hướng lên: điểm (x, y, z) của game là (x, -z, y) của Blender. Mặt sân luôn ở z = 0, đất quanh sàn gỗ thấp hơn. `sang()` chỉ được có một đèn `SUN`; đèn khác thì tuỳ ý vì sẽ được nướng.
+Mỗi sân là một tệp `san<số>.py` có `build()`, `sang()`, `MAY` (góc máy) và `TT` (thông số cho tệp json). Trong Blender z hướng lên: điểm (x, y, z) của game là (x, -z, y). `sang()` chỉ được có một đèn `SUN`; đèn khác tuỳ ý vì sẽ được nướng.
+
+Khóa trong `TT` mà `nap-canh.js` hiểu: `phoi_web` độ phơi, `suong` sương, `ban_kinh_bong` nửa cạnh vùng có bóng (chỗ ngoài vùng này sáng rực, nên phải phủ hết cảnh kín), `hat_roi` tuyết hoặc cánh hoa rơi, `giay` và `mau_giay` độ sáng, màu cửa giấy, `bong_san` độ nhám sàn, `mau_vach` màu vạch, `sang_troi` độ sáng vòm trời, `mau_phu` nhân màu cho một vật liệu.
 
 ### Bẫy đã dính
-1. Hai mặt cách nhau dưới 1,5 mm sẽ nhấp nháy. `goi.mjs` để vị trí 16 bit, đừng hạ.
-2. Lưới có mặt quay ngược thì nướng ra đen. Mặt đơn dùng `k.quad`, nó tự quay vào giữa cảnh.
-3. Vật liệu trùng số bị gộp thì mất tên, mà `nap-canh.js` nhận ra giấy, đèn, vạch, chữ bằng tên. Đừng gộp vật liệu.
-4. Lá cây không nướng được, `xuat.py` cho lá ánh sáng trời đều. Lá mới phải có tên bắt đầu bằng `la_`.
-5. Nắng quá gắt ngoài trời thì hạ `nhan_sang` trong `TT`, đừng chỉnh từng vật liệu.
-6. Hoa văn lặp thấy ngay ở sàn. Sàn gỗ phải dùng `k.san`, nó cắt vân riêng cho từng tấm.
 
+1. Hai mặt cách nhau dưới 1,5 mm sẽ nhấp nháy.
+2. Lưới có mặt quay ngược thì nướng ra đen. Mặt đơn dùng `k.quad`, nó tự quay vào giữa cảnh.
+3. `nap-canh.js` nhận ra giấy, đèn, vạch, chữ, lửa, trời bằng tên vật liệu. Đừng gộp hay đổi tên vật liệu.
+4. Lá cây không nướng được, `xuat.py` cho lá ánh sáng đều theo `la_sang`. Tên phải bắt đầu bằng `la_`.
+5. Khe ván sàn không phải lưới thật mà do shader vẽ từ alpha của màu đỉnh, vì khe thật rỗ hạt khi nhìn xa. Sàn phải dùng `k.san`.
