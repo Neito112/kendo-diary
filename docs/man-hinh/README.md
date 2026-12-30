@@ -24,9 +24,9 @@ Màn 08 tới 12 đã có trong bản chơi thử.
 - Tên đòn theo docs/dong-tac-kendo.md: men-kaeshi-dou, kote-suriage-men, dou-uchiotoshi-men.
 
 ## HUD trận (màn 08 tới 11) so với bản đang chạy
-- 08 thủ thế: chấm ippon 19 px và đồng hồ 40 px ở giữa mép trên, y = 26. Phím WASD bên trái, chỉ phím đang bấm. Bản /choi/ đã gần đúng, chỉ cần khớp màu và chữ.
-- 09 giữ chuột trái: vòng seme bán kính 65 ở giữa màn; stamina là cung đồng bán kính 72 ôm vòng, vơi theo chiều kim đồng hồ; chuột ở phải dưới, một vệt chỉ hướng đã chọn.
-- 10 đỡ hoàn hảo: Q kết thúc ở x = 910, E bắt đầu ở x = 1010, y = 850, vạch đồng rộng 300 ở y = 984 ngắn dần theo thời gian còn lại. Mọi thứ khác ẩn.
+- 08 thủ thế: chấm ippon 19 px và đồng hồ 40 px ở giữa mép trên, y = 26. Bốn phím WASD nằm cố định bên trái, luôn mờ, phím đang bấm chỉ sáng nhẹ (Neito, 30/12).
+- 09 giữ chuột trái: vòng seme bán kính 65 ở giữa màn; stamina là cung đồng bán kính 72 ôm vòng, vơi theo chiều kim đồng hồ; hướng đã chọn hiện bằng một vạch và tên đòn cạnh vòng. Không vẽ hình chuột (Neito, 30/12: "bỏ hẳn nó đi").
+- 10 đỡ hoàn hảo: Q kết thúc ở x = 910, E bắt đầu ở x = 1010, y = 850, vạch đồng rộng 300 ở y = 984 ngắn dần theo thời gian còn lại. Bốn phím WASD vẫn mờ tại chỗ.
 - 11 ippon: tên đòn và năm chấm điều kiện, tự tắt khi về vạch.
 
 ## Chưa chốt, đừng tự quyết
@@ -63,11 +63,11 @@ Màn 08 tới 12 đã có trong bản chơi thử.
 - Đề xuất: Mỗi người là một thẻ tên gỗ như trên tường võ đường, kéo đổi chỗ được. Thấy trước ai gặp ai. Chỗ trống do máy lấp.
 
 ### 08. HUD trận, đứng thủ thế (giai đoạn 2, đẹp ở 4)
-- Neito yêu cầu: Thường chỉ có ippon và đồng hồ sát mép. Phím di chuyển hiện bên trái, bấm tới đâu hiện tới đó.
+- Neito yêu cầu: Thường chỉ có ippon và đồng hồ sát mép. Phím di chuyển nằm bên trái, mờ cố định (đổi ngày 30/12, ảnh 08 còn vẽ kiểu cũ).
 - Đề xuất: Đỏ và trắng là chấm tròn theo màu dây buộc lưng. Bản chơi thử đã chạy đúng kiểu này, màn này để thống nhất với các phòng khác.
 
 ### 09. HUD trận, giữ seme và kéo đòn (giai đoạn 2, đẹp ở 4)
-- Neito yêu cầu: Giữ chuột trái mới hiện vòng seme và cung stamina. Kéo ra khỏi vòng mới đánh, chỉ hiện hướng đã chọn. Chuột hiện bên phải.
+- Neito yêu cầu: Giữ chuột trái mới hiện vòng seme và cung stamina. Kéo ra khỏi vòng mới đánh, chỉ hiện hướng đã chọn. Không còn hình chuột (đổi ngày 30/12, ảnh 09 còn vẽ kiểu cũ).
 - Đề xuất: Stamina là cung vàng ôm quanh vòng, vơi theo chiều kim đồng hồ, để mắt không phải rời mũi kiếm.
 
 ### 10. HUD trận, đỡ hoàn hảo rồi phản đòn (giai đoạn 2, đẹp ở 4)
@@ -91,7 +91,7 @@ Màn 08 tới 12 đã có trong bản chơi thử.
 - Đề xuất: Kĩ thuật trong Nhật ký đứng đầu danh sách. Chỉnh được nhịp, số lượt và tự quay chậm khi đánh hỏng.
 
 ### 15. Phòng tập, đang tập (giai đoạn 5)
-- Neito yêu cầu: Tập kĩ thuật trên cọc rơm, phím bên trái, chuột bên phải, HUD mỏng.
+- Neito yêu cầu: Tập kĩ thuật trên cọc rơm, phím mờ cố định bên trái, không vẽ chuột, HUD mỏng.
 - Đề xuất: Năm lượt gần nhất hiện ở mép phải bằng năm chấm, mỗi chấm một điều kiện ippon. Mỗi lượt chỉ sửa một lỗi, bằng một câu.
 
 ### 16. Nhật ký của tôi (giai đoạn 5)

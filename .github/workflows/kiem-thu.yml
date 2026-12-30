@@ -111,9 +111,22 @@ jobs:
       - if: startsWith(github.ref_name, 'thu/cham')
         run: TU_SOI=1 npm run cham:man
         working-directory: web
-      - run: npm run cham:man | tee anh/cham/man.txt
+      - run: cmake -S tests -B build && cmake --build build --target tran_goc core_tests && (./build/tran_goc; ./build/core_tests | tail -1; cmake --build build --target tran_ten && ./build/tran_ten || true) | tee web/anh/cham/tran-loi.txt
+        if: always()
+        shell: bash
+      - run: npm run cham:tran | tee anh/cham/tran.txt
         working-directory: web
         if: always()
+        shell: bash
+        timeout-minutes: 15
+      - run: npm run e2e 2>&1 | tail -20 | tee anh/cham/e2e.txt
+        working-directory: web
+        if: ${{ !cancelled() && (endsWith(github.ref_name, '/tran') || endsWith(github.ref_name, 'cham-tran')) }}
+        shell: bash
+        timeout-minutes: 15
+      - run: npm run cham:man | tee anh/cham/man.txt
+        working-directory: web
+        if: ${{ !cancelled() && !endsWith(github.ref_name, '/tran') && !endsWith(github.ref_name, 'cham-tran') }}
         shell: bash
         timeout-minutes: 40
       - uses: actions/upload-artifact@v4

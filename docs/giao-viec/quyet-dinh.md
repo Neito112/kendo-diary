@@ -44,9 +44,13 @@ HUD chỉ hiện theo trạng thái, không hiện mọi thứ cùng lúc. Trên
 | 29/12 | "ở sảnh thì nhân vật có nhiều hành động và biểu cảm ngẫu nhiên nhé. kịch bản đa dạng vào, càng khó đoán và hài thì càng tốt" | Có người viết kịch bản riêng. Sảnh chừa chỗ nối |
 | 29/12 | "tạo ra các gói ăn mừng chiến thắng nhé" | Nối qua `celebration.play` |
 | 29/12 | "Vẫn sai dáng", "dáng người sai" | Nhân vật và bogu chưa đạt. Đừng gắn vào trận |
+| 30/12 | "góc nhìn hiện tại hơi khó để nhìn sang tay phải đối thủ, nghiên cứu tinh chỉnh góc nhìn. và tạo cả chế độ góc nhìn thứ 1" | `docs/giao-viec/tran.md`, mục 1 và 2 |
+| 30/12 | "tên các đòn đánh đang bị sai" | `docs/giao-viec/tran.md`, mục 3 |
+| 30/12 | "k hiện phín chuột khi dùng nữa. phím hiện mờ cố định. sao vẫn giữ bản cũ thế. bỏ hẳn nó đi." | `docs/giao-viec/tran.md`, mục 4. Thay cho hai dòng ngày 29/12 về hình phím và chuột |
 
 ## Đã bác, đừng làm lại
 
+- Hình con chuột và vệt kéo trong trận. Phím tự hiện rồi tự tắt. Neito bảo bỏ hẳn ngày 30/12.
 - Người hộp, ít đa giác, kiểu hoạt hình, đồ nhìn trẻ con. Biểu tượng đồ chơi, nút bấm kiểu điện thoại.
 - Hiện mọi nút cùng lúc.
 - Bogu ước lượng không đối chiếu ảnh thật. Tư thế kendo tự nghĩ.

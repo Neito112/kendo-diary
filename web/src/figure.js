@@ -164,7 +164,7 @@ export class Figure {
     this.ribbon = new THREE.Mesh(rib, new THREE.MeshStandardMaterial({ color: ribbon, roughness: 0.8, side: THREE.DoubleSide }));
     this.ribbon.castShadow = true;
     this.group.add(this.ribbon);
-    this.sword = shinai();
+    this.sword = shinai(); this.grip = [this.sword.children[1], this.sword.children[2]]; this.armsHidden = false;
     this.group.add(this.sword);
     this.v = Array.from({ length: JOINTS }, () => new THREE.Vector3());
     // Vệt kiếm mờ để mắt theo được đường chém
@@ -197,7 +197,7 @@ export class Figure {
     });
   }
 
-  update(pose, offset, cutting, firstPerson) {
+  update(pose, offset, cutting, firstPerson, eye) {
     const v = this.v;
     for (let k = 0; k < JOINTS; k++) v[k].fromArray(pose, (offset * JOINTS + k) * 3);
     const q = new THREE.Quaternion(), d = new THREE.Vector3(), m4 = new THREE.Matrix4();
@@ -221,6 +221,19 @@ export class Figure {
     basis(this.head, UP, v[J.Fwd]);
     this.head.visible = !firstPerson;
     this.limbs[8].m.visible = !firstPerson;
+    // Góc thứ nhất: tay giơ sát mắt thì ẩn trọn hai tay và chuôi, tsuba và thân kiếm vẫn vẽ.
+    if (firstPerson && eye) {
+      const segDist = (a, b) => { const ab = new THREE.Vector3().subVectors(b, a), t = Math.min(1, Math.max(0, new THREE.Vector3().subVectors(eye, a).dot(ab) / ab.lengthSq())); return eye.distanceTo(new THREE.Vector3().copy(a).addScaledVector(ab, t)); };
+      const near = Math.min(segDist(v[J.ElL], v[J.HaL]), segDist(v[J.ElR], v[J.HaR]));
+      const high = Math.max(v[J.HaL].y, v[J.HaR].y) > eye.y - 0.05;
+      if (high || near < 0.32) this.armsHidden = true;
+      else if (near > 0.38) this.armsHidden = false;
+    } else this.armsHidden = false;
+    const arms = !this.armsHidden;
+    for (let i = 0; i < 4; i++) this.limbs[i].m.visible = arms;
+    for (let i = 0; i < 4; i++) this.balls[i].m.visible = arms;
+    for (const h of this.hands) h.visible = arms;
+    for (const g of this.grip) g.visible = arms;
     this.ribbon.position.copy(v[J.Pelvis]).addScaledVector(v[J.Fwd], -0.128).addScaledVector(UP, 0.10);
     basis(this.ribbon, UP, v[J.Fwd]);
     const dir = new THREE.Vector3().subVectors(v[J.Tip], v[J.Butt]).normalize();

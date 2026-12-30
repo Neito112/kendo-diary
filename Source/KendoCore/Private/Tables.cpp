@@ -44,10 +44,10 @@ static const CounterDef kCounters[] = {
     {Line::KoteHidari, true, "Hidari-kote-kaeshi-kote", Line::KoteMigi, Move::Right, 0.40f, false},
     {Line::DouMigi, false, "Dou-uchiotoshi-men", Line::Men, Move::Left, 0.35f, true},
     {Line::DouMigi, true, "Dou-kaeshi-men", Line::Men, Move::Right, 0.35f, true},
-    {Line::DouHidari, false, "Hidari-dou-kaeshi-men", Line::Men, Move::Left, 0.35f, false},
-    {Line::DouHidari, true, "Hidari-dou-uchiotoshi-men", Line::Men, Move::Right, 0.35f, false},
-    {Line::Tsuki, false, "Tsuki-suriage-men trái", Line::Men, Move::Left, 0.15f, true},
-    {Line::Tsuki, true, "Tsuki-suriage-men phải", Line::Men, Move::Right, 0.15f, true},
+    {Line::DouHidari, false, "Gyaku-dou-kaeshi-men", Line::Men, Move::Left, 0.35f, false},
+    {Line::DouHidari, true, "Gyaku-dou-uchiotoshi-men", Line::Men, Move::Right, 0.35f, false},
+    {Line::Tsuki, false, "Tsuki-suriage-men", Line::Men, Move::Left, 0.15f, true},
+    {Line::Tsuki, true, "Tsuki-suriage-men", Line::Men, Move::Right, 0.15f, true},
 };
 static constexpr int kCounterCount = static_cast<int>(sizeof(kCounters) / sizeof(kCounters[0]));
 
@@ -62,17 +62,7 @@ const char* CounterName(int index) {
   return index >= 0 && index < kCounterCount ? kCounters[index].name : "";
 }
 
-const char* LineName(Line line, bool swapDou) {
-  switch (line) {
-    case Line::Men: return "Men";
-    case Line::KoteMigi: return "Kote";
-    case Line::KoteHidari: return "Kote (bên kia)";
-    case Line::DouMigi: return swapDou ? "Dou phải" : "Dou trái";
-    case Line::DouHidari: return swapDou ? "Dou trái" : "Dou phải";
-    case Line::Tsuki: return "Tsuki";
-    default: return "";
-  }
-}
+const char* LineName(Line line, bool) { return CallName(line); }  // tên lúc kéo trùng tên lúc chấm
 
 // Tên đòn khi trọng tài gọi. Dou là bên phải của người bị đánh, bên trái là hidari-dou, người tập quen gọi gyaku-dou.
 const char* CallName(Line line) {
@@ -81,10 +71,33 @@ const char* CallName(Line line) {
     case Line::KoteMigi: return "Kote";
     case Line::KoteHidari: return "Hidari-kote";
     case Line::DouMigi: return "Dou";
-    case Line::DouHidari: return "Hidari-dou";
+    case Line::DouHidari: return "Gyaku-dou";
     case Line::Tsuki: return "Tsuki";
     default: return "";
   }
+}
+
+// Một nơi giữ tên đòn. Nguồn: MEXT, Nippon Budokan, luật FIK (docs/giao-viec/tran.md mục 3).
+const char* StrokeName(Line line, int technique, int special, int side, Line against) {
+  if (technique > 0) return CounterName(technique - 1);
+  if (special == 3) {
+    if (against == Line::Men && line == Line::DouMigi) return "Men-nuki-dou";
+    if (against == Line::Men && line == Line::Men) return "Men-nuki-men";
+    if (against == Line::Men && line == Line::KoteMigi) return "Men-nuki-kote";
+    if (against == Line::KoteMigi && line == Line::Men) return "Kote-nuki-men";
+  }
+  if (special == 1) {
+    if (line == Line::Men) return "Debana-men";
+    if (line == Line::KoteMigi) return "Debana-kote";
+  }
+  if (special == 4) {
+    if (line == Line::Men) return "Hiki-men";
+    if (line == Line::KoteMigi) return "Hiki-kote";
+    if (line == Line::DouMigi) return "Hiki-dou";
+  }
+  if (line == Line::Men && side == 1) return "Migi-men";
+  if (line == Line::Men && side == 2) return "Hidari-men";
+  return CallName(line);
 }
 
 const char* RankName(int rank) {
