@@ -186,3 +186,20 @@ def gia_shinai(k,o,u,G,n=9,w=1.5,ty=('thuong','dobari','koto','hun_khoi','carbon
     k.beam(o+nn*.24+Z*.86,o+u*w+nn*.24+Z*.86,.03,.05,m)
     for i in range(n):
         a=w*(i+.6)/(n+.2); t=ty[R.integers(0,len(ty))] if n>5 else ty[i]; b=o+u*a+nn*.20+Z*.505; e=o+u*a+nn*.135+Z*1.67; d=nz(e-b); q=Vector(-d).to_track_quat('Z','Y') if 0 else Vector(d).to_track_quat('Z','Y'); x=dat('shinai_'+t,b); x.rotation_euler=q.to_euler()
+def khuc_go(k,a,b,r,mt,cong=.12,seed=0,n=9,lech=None):
+    """khúc gỗ tròn đẽo tay, hơi cong lên"""
+    q=np.random.default_rng(seed); a=np.asarray(a,float);b=np.asarray(b,float); t=np.linspace(0,1,n); d=nz(b-a); s_=nz(np.cross(d,(0,0,1))) if abs(d[2])<.95 else np.array([1.,0,0]); f=q.uniform(0,6); C=a+(b-a)*t[:,None]; C[:,2]+=cong*4*t*(1-t); C+=s_*(.05*np.sin(t*5+f))[:,None]*(4*t*(1-t))[:,None]
+    k.tube(C,r*(1.08-.16*t+.03*np.sin(t*9+f)),mt,20,None,True,True,lambda a_,i:1+.035*np.sin(3*a_+f+i*.3)+.02*np.sin(7*a_+i*.5))
+def chochin(k,c,G,r=.125,h=.36):
+    """đèn lồng giấy tròn có nan; c là điểm treo trên cùng"""
+    c=np.asarray(c,float); m=G['den']; z=np.linspace(0,1,23); rr=r*(np.sin(np.pi*(.16+.68*z))**.75)*(1+.028*np.cos(z*22*np.pi)); k.lathe([(q,-.05-h+h*v) for q,v in zip(rr,z)],c,G['giay_den'],28)
+    for v in(-.05,-.05-h): k.lathe([(r*.60,v-.022),(r*.64,v-.022),(r*.64,v+.022),(r*.60,v+.022)],c,m,24)
+    k.cyl(c+[0,0,-.03],c+[0,0,.22],.004,.004,m,6)
+def hibachi(k,c,G,r=.27):
+    """lò than sứ, tro, than hồng, ấm gang trên kiềng"""
+    c=np.asarray(c,float); su=mat('su_cham',color=(.030,.055,.13),rough=.22); k.lathe([(0,0),(r*.72,0),(r*.80,.02),(r*1.0,.14),(r*1.04,.26),(r*.98,.34),(r*.90,.35),(r*.86,.33),(r*.86,.27)],c,su,40); k.lathe([(r*.87,.275),(r*.5,.285),(0,.30)],c,mat('tro',color=(.42,.40,.37),rough=1.),24)
+    q=np.random.default_rng(4); than=mat('than_hong',color=(1.,.16,.02),emit=9.,rough=.9)
+    for i in range(9): a=q.uniform(0,6.28); d=q.uniform(0,.085); p=c+[d*math.cos(a),d*math.sin(a),.30+.012*i%.03]; e=nz([q.normal(),q.normal(),.2])*.045; k.cyl(p-e,p+e,.018,.017,than if i%3 else G['den'],7,1.)
+    for i in range(3): a=i*2.094; k.beam(c+[.12*math.cos(a),.12*math.sin(a),.28],c+[.10*math.cos(a),.10*math.sin(a),.42],.010,.014,G['sat'])
+    k.lathe([(0,.415),(.07,.415),(.115,.45),(.125,.50),(.105,.555),(.06,.585),(.055,.60),(.02,.605),(.018,.625),(.026,.64),(0,.65)],c,G['sat'],30); k.tube([c+[.10,0,.50],c+[.15,0,.53],c+[.185,0,.575]],[.022,.016,.012],G['sat'],10,1.)
+    a=np.linspace(0,np.pi,17); k.tube([c+[0,.105*math.cos(t),.56+.15*math.sin(t)] for t in a],.007,G['sat'],8,1.)

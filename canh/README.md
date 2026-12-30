@@ -2,7 +2,9 @@
 
 Claude soạn. Đọc xong tệp này là làm được, không cần tài liệu nào ngoài kho. Mọi đường dẫn tính từ gốc kho `kendo-diary`, nhánh `canh/san-va-phong`.
 
-**Neito đã duyệt hình** hai sân đầu và bốn phòng ("đẹp rồi", 29/12). Ảnh duyệt nằm ở `canh/anh-duyet/`. Đó là chuẩn cho bảy sân còn lại: ngang chất đó mới nộp. Neito chưa xem bản chạy trong trình duyệt, và từng bác một bản cũ vì "như Minecraft".
+**Neito đã duyệt hình** hai sân đầu và bốn phòng ("đẹp rồi", 29/12). Ảnh duyệt nằm ở `canh/anh-duyet/`. Đừng hạ chất đó.
+
+**Chia việc từ 30/12.** Muse làm A2, A3, A4, A6 ở mục 3. Claude làm A1, A5 (đưa cảnh vào trận, màn chờ khi nạp) và dựng bảy sân còn lại `san3` tới `san9`. Muse không dựng sân, không sửa tệp trong `canh/`.
 
 ## 1. Đang có gì
 
@@ -39,17 +41,15 @@ canh.go(); // dọn sạch trước khi sang cảnh khác
 - `napCanh` đổi tone mapping sang AgX và đổi độ phơi sáng. Đừng đặt lại ACES sau đó.
 - Bật `renderer.shadowMap.enabled = true` trước khi gọi.
 
-## 3. Việc A: đưa sáu cảnh vào bản chơi
+## 3. Việc của Muse
 
-Làm trước. Mỗi mục một commit.
+Mỗi mục một commit. A2 cần A1 có trước trong nhánh; chưa có thì làm A3, A4 trước.
 
 | Mục | Làm gì | Đạt khi |
 |---|---|---|
-| A1 | Thay `buildDojo` trong trận bằng `napCanh`, mặc định `san1` | Trận chạy đủ ba phút trên `san1`, hai vạch xuất phát nằm dưới chân hai người, máy quay không xuyên cột |
-| A2 | Màn chọn sân 31 đổi được `san1`, `san2`, nhớ sân đã chọn | Đổi qua lại 10 lần, `renderer.info.memory` không tăng dần |
+| A2 | Màn chọn sân 31 đổi được `san1`, `san2`, nhớ sân đã chọn. Đọc danh sách từ một mảng để thêm `san3` tới `san9` chỉ tốn một dòng mỗi sân; sân chưa có tệp `.glb` thì ẩn. `san6`, `san8`, `san9` có nhãn "chỉ đấu tự do", không bốc vào đấu hạng | Đổi qua lại 10 lần, `renderer.info.memory` không tăng dần |
 | A3 | Sảnh dùng `sanh`, giữ nguyên chữ và phím của màn 03, 04 | Các lối vào ở mục 4 đi tới đúng phòng |
 | A4 | Phòng tập, phòng học, phòng thay đồ dùng ba cảnh còn lại | Góc máy đầu của mỗi phòng lấy từ `info.may[0]` |
-| A5 | Màn chờ khi nạp; cảnh tải hỏng thì về dojo cũ | Chặn mạng tệp `.glb` thì game vẫn chơi được, không màn đen |
 | A6 | Mức hình thấp: bóng 1024, tỉ lệ điểm ảnh 1 | Có nút trong Cài đặt, đổi không cần tải lại trang |
 
 `web/build.mjs` không cần chép `canh/`: trang `/choi/` đọc thẳng `../canh/`. Nếu đổi cách phục vụ thì đổi đường dẫn, đừng chép tệp thành hai bản.
@@ -63,15 +63,48 @@ Làm trước. Mỗi mục một commit.
 
 Chặn đi: hình chữ nhật lùi 0,5 m so với tường, thêm hộp quanh từng món trên. Trong trận giữ nguyên giới hạn của lõi.
 
-## 5. Việc B: bảy sân còn lại
+## 5. Bảy sân còn lại
 
-Tên và mô tả là đề xuất của Claude, Neito chưa chọn từng sân. Làm **một sân mỗi lượt**, gửi ảnh cho Neito xem rồi mới sang sân sau.
+Claude dựng, từng sân một, đẩy vào `canh/` trên nhánh `canh/san-va-phong`. Muse kéo nhánh về là có thêm sân, không phải làm gì với chúng ngoài một dòng trong danh sách ở A2.
+
+## 6. Đo khung hình
+
+Sau khi cảnh vào được trận, đo trên máy của Neito: `san2` nặng nhất, dưới 60 khung hình thì báo số và tên card đồ hoạ, đừng tự cắt cảnh. Giới hạn của Claude cho mỗi cảnh: `.glb` tối đa 12 MB, 1,1 triệu tam giác, 60 lưới.
+
+## 7. Kiểm từng việc
+
+```
+cd web && npm ci
+node canh/xem.mjs sanh            # ảnh ở web/anh/canh
+```
+Rồi tự chơi qua từng phòng, trả lời từng câu trong báo cáo, câu nào chưa đạt thì sửa trước khi nộp:
+
+1. Nhân vật có đúng cỡ so với cửa, ghế, đèn không?
+2. Máy quay có xuyên tường, cột hay đồ đạc không?
+3. Nhân vật có đi xuyên món nào ở mục 4 không?
+4. Phòng có sáng gấp đôi hay tối đi so với ảnh trong `canh/anh-duyet/` không?
+5. Vào ra mỗi phòng 10 lần, bộ nhớ có tăng dần không?
+
+## 8. Không được
+
+- Đẩy lên `main`, sửa `ban-cu/`, `vat-pham/`, `canh/`, `web/canh/`, lõi trận.
+- Tải cảnh, ảnh quét, chất liệu có sẵn. Neito cấm đồ quét và đồ mua.
+- Hạ chất các cảnh đã duyệt để đạt giới hạn.
+- Vẽ chữ Nhật bừa. Không chắc nghĩa thì để trống.
+
+## 9. Báo cáo
+
+Nhánh và mã commit, các dòng `DAT`/`HONG` dán nguyên, ảnh mỗi phòng đã nối, trả lời năm câu ở mục 7, số khung hình và tên card đồ hoạ đã đo, chỗ chưa chắc.
+
+## 10. Claude dựng bảy sân còn lại
+
+Tên và mô tả là đề xuất của Claude, Neito chưa chọn từng sân. Làm **một sân mỗi lượt**, gửi ảnh cho Neito xem.
 
 Số đo chung, theo luật FIK bản 7/2021: sân vuông 10 m tính cả vạch, vạch trắng 8 cm, dấu giữa 35 cm, vạch đứng 50 cm cách tâm 1,4 m, chừa ngoài ít nhất 1,5 m. Gọi `k.vach(0)` là đúng hết, đừng tự kẻ. Không để vật gì trong 13 x 13 m, cao 2,7 m quanh sân, vì máy quay bay ở đó.
 
 | Tệp | Sân | Nền | Giờ, trời | Phải có | Số đo riêng |
 |---|---|---|---|---|---|
-| `san3` | Võ đường làng mùa đông | sàn gỗ cũ | trước bình minh, tuyết ngoài cửa | cửa trượt hé thấy tuyết, đèn giấy, lò than hibachi, xà thấp | lòng nhà 13,5 x 13,5, trần 3,6 |
+| `san3` | Võ đường làng mùa đông | sàn gỗ cũ | trước bình minh, tuyết ngoài cửa | cửa trượt hé thấy tuyết, đèn giấy, lò than hibachi, xà thấp | lòng nhà 13,7 x 13,7, xà ở 3,2, mái rơm để hở |
 | `san4` | Nhà thể chất trường học | sàn gỗ sáng, thêm vạch màu của môn khác | trưa, sáng đều | sân khấu có màn, cửa kính cao, thang gỗ áp tường, cờ trường tự vẽ | 24 x 18, trần 8, vạch màu nhạt hơn vạch trắng |
 | `san5` | Đại hội | sàn gỗ ghép | đêm, đèn rọi giữa | khán đài bốn phía, khán giả là khối tối mờ, bàn trọng tài, bảng điểm | 40 x 34, trần 14, khán đài từ 9 m trở ra |
 | `san6` | Bãi cỏ thành cổ | cỏ ngắn, vạch bằng dây trắng | trưa xuân | anh đào nở, tường đá ghép nghiêng, hào nước, màn vải maku | tường cao 6 tới 9, cách tâm 18 trở ra |
@@ -109,33 +142,3 @@ Trong Blender z hướng lên: điểm (x, y, z) của game là (x, -z, y) của
 5. Nắng quá gắt ngoài trời thì hạ `nhan_sang` trong `TT`, đừng chỉnh từng vật liệu.
 6. Hoa văn lặp thấy ngay ở sàn. Sàn gỗ phải dùng `k.san`, nó cắt vân riêng cho từng tấm.
 
-## 6. Giới hạn cho trình duyệt
-
-Mỗi cảnh: `.glb` tối đa 12 MB, trong đó ảnh tối đa 6 MB; `.hdr` tối đa 0,6 MB; tối đa 1,1 triệu tam giác và 60 lưới. Đây là mức Claude đặt, chưa đo trên máy thật. Sau A1, đo khung hình trên máy của Neito: `san2` nặng nhất, dưới 60 khung hình thì báo số, đừng tự cắt cảnh.
-
-## 7. Kiểm từng việc
-
-```
-cd web && npm ci
-node canh/kiem-canh.mjs san3      # phải ra "DAT tất cả"
-node canh/xem.mjs san3            # ảnh ở web/anh/canh
-```
-Rồi tự soi ảnh, trả lời từng câu trong báo cáo, câu nào chưa đạt thì sửa trước khi nộp:
-
-1. Cột xám 1,7 m cạnh cửa, ghế, đèn có đúng cỡ người không?
-2. Có món nào lơ lửng, xuyên nhau, hay hở khe thấy trời không?
-3. Vân gỗ, gạch, lá có lặp thành ô nhìn thấy không?
-4. Vạch sân, dấu giữa có rõ từ góc máy trận không?
-5. Đặt cạnh ảnh trong `canh/anh-duyet/`, có kém chất hơn không? Kém ở đâu?
-6. Nhìn thoáng một giây có gọi đúng tên sân không?
-
-## 8. Không được
-
-- Đẩy lên `main`, sửa `ban-cu/`, `vat-pham/`, lõi trận, `web/canh/kiem-canh.mjs`.
-- Tải cảnh, ảnh quét, chất liệu có sẵn. Neito cấm đồ quét và đồ mua. Phông chữ duy nhất là Yuji Syuku, giấy phép OFL kèm trong `canh/nguon/font/`.
-- Hạ chất các cảnh đã duyệt để đạt giới hạn.
-- Vẽ chữ Nhật bừa. Không chắc nghĩa thì để trống.
-
-## 9. Báo cáo
-
-Nhánh và mã commit, các dòng `DAT`/`HONG` dán nguyên, ảnh ba góc mỗi sân, trả lời sáu câu ở mục 7, số khung hình và tên card đồ hoạ đã đo, chỗ chưa chắc.

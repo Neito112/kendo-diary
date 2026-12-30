@@ -108,13 +108,13 @@ for n,o in rep.items():
     mi=np.zeros(len(me.polygons),int); me.polygons.foreach_get('material_index',mi); lt=np.zeros(len(me.polygons),int); me.polygons.foreach_get('loop_total',lt); lm=np.repeat(mi,lt)
     la=[bool(m.get('tr')) and m.name.startswith(('la_','duong_xi')) for m in me.materials]
     if any(la):   # lá: nướng không tin được, dùng sáng trời đều, thấp dần khi xuống gần gốc
-        lv=np.zeros(nl,int); me.loops.foreach_get('vertex_index',lv); vs=np.unique(lv[np.array(la)[lm]]); zc=np.zeros(len(me.vertices)*3); me.vertices.foreach_get('co',zc); zc=zc.reshape(-1,3)[:,2]; h=np.clip((zc[vs]-zc.min())/max(np.ptp(zc),.1),0,1); A[n][vs]=np.array([.80,.95,1.05])*(.55+.75*h)[:,None]
+        lv=np.zeros(nl,int); me.loops.foreach_get('vertex_index',lv); vs=np.unique(lv[np.array(la)[lm]]); zc=np.zeros(len(me.vertices)*3); me.vertices.foreach_get('co',zc); zc=zc.reshape(-1,3)[:,2]; h=np.clip((zc[vs]-zc.min())/max(np.ptp(zc),.1),0,1); A[n][vs]=np.array(P.get('la_sang',[.80,.95,1.05]))*(.55+.75*h)[:,None]
     ms=[gon(m) for m in me.materials]; F=np.array([list(m['f']) for m in ms] or [[1,1,1]]); C[:,:3]*=F[np.clip(lm,0,len(F)-1)]
     for i,m in enumerate(ms): me.materials[i]=m
     for q in list(me.color_attributes): me.color_attributes.remove(q)
     c=me.color_attributes.new('Mau','FLOAT_COLOR','CORNER'); c.data.foreach_set('color',np.clip(C,0,1).ravel())
     E=np.clip(A[n]/LMAX,0,1)**.5; vi=np.zeros(nl,int); me.loops.foreach_get('vertex_index',vi); c=me.color_attributes.new('Sang','FLOAT_COLOR','CORNER'); c.data.foreach_set('color',np.concatenate([E,np.ones((len(E),1))],1)[vi].astype('f').ravel()); me.color_attributes.active_color=me.color_attributes['Mau']; me.color_attributes.render_color_index=0
-ns=P.pop('nhan_sang',1.); P['sang_max']=round(LMAX*ns,3)
+ns=P.pop('nhan_sang',1.); P.pop('la_sang',0); P['sang_max']=round(LMAX*ns,3)
 if 'mat_troi' in P: P['mat_troi']['manh']=round(P['mat_troi']['manh']*ns,2)
 bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in obs]
 bpy.ops.export_scene.gltf(filepath=out+t+'.glb',use_selection=True,export_format='GLB',export_image_format='WEBP',export_image_quality=82,export_vertex_color='ACTIVE',export_all_vertex_colors=True,export_active_vertex_color_when_no_material=True,export_tangents=False,export_animations=False,export_yup=True,export_meshopt_compression_enable=True,export_gpu_instances=True)

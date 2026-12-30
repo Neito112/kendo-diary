@@ -109,7 +109,11 @@ def sashiko(_):  # vải áo tập dệt hạt gạo, ô 4 cm
     n=1024; y,x=np.mgrid[0:n,0:n]/n; r=np.floor(y*20); px=(x*10+(r%2)*.5)%1-.5; py=(y*20)%1-.5; g=np.clip(1-(px/.40)**2-(py/.46)**2,0,1)**.5
     w=np.where((np.floor(x*112)+np.floor(y*112))%2==0,np.abs(np.sin(2*np.pi*56*x)),np.abs(np.sin(2*np.pi*56*y))); m=(.55+.75*g)*(.85+.25*w)*(1+.09*noise(n,30)+.05*noise(n,1.2))
     out('sashiko',np.array((.012,.017,.044))[None,None]*m[...,None],g*.00055+w*.00004*(1-g),.9-.04*g,.04)
-ALL=dict(go_san=0,go_moc=0,go_toi=0,go_xam=0,vua=vua,giay=giay,chieu=chieu,da=da,soi=soi,reu=reu,dat=dat,vo=vo,mai=mai,dong=dong,vai=vai,rom=rom,sashiko=sashiko)
+def vua_min(_):  # tường sơn mịn, trắng ngà
+    n=1024; a=fbm(n,120,4); b=noise(n,1.6); out('vua_min',lin('#e4e0d6')[None,None]*(1+.012*a+.010*b)[...,None],b*.00012,.88+.01*b,2.)
+def tuyet(_):  # tuyết: trắng ngả xanh ở chỗ lõm, hạt lấp lánh, ô 2 m
+    n=2048; a=fbm(n,90,6,.6); b=noise(n,5); g=noise(n,.9); c=mix(lin('#e9eef5')[None,None],lin('#c3d0e2')[None,None],np.clip(.22-.09*a-.05*b,0,1))*(1+.018*g)[...,None]; out('tuyet',c,a*.0045+b*.0009+g*.00012,.62-.10*np.clip(g-1.6,0,1)*3+.03*a,2.)
+ALL=dict(vua_min=vua_min,tuyet=tuyet,go_san=0,go_moc=0,go_toi=0,go_xam=0,vua=vua,giay=giay,chieu=chieu,da=da,soi=soi,reu=reu,dat=dat,vo=vo,mai=mai,dong=dong,vai=vai,rom=rom,sashiko=sashiko)
 if __name__=='__main__':
     q=sys.argv[1:] or list(ALL); go(q)
     for k in q:

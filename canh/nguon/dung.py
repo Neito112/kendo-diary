@@ -5,7 +5,7 @@ from mathutils import Vector, Matrix
 HERE=os.path.dirname(os.path.abspath(__file__)); T=HERE+'/tex/'
 R=np.random.default_rng(5)
 NHE=bool(os.environ.get('NHE'))  # bản nhẹ cho trình duyệt: ít cạnh hơn, cùng hình dáng
-SIZE=dict(vua=2.,giay=.6,chieu=.45,da=1.6,soi=1.2,reu=1.6,dat=2.,mai=1.,dong=1.,vai=.1,rom=.3,sashiko=.04,gach=1.2,ngoi=1.,co=1.6,tuyet=2.,btong=2.,cat=2.)
+SIZE=dict(vua_min=2.,vua=2.,giay=.6,chieu=.45,da=1.6,soi=1.2,reu=1.6,dat=2.,mai=1.,dong=1.,vai=.1,rom=.3,sashiko=.04,gach=1.2,ngoi=1.,co=1.6,tuyet=2.,btong=2.,cat=2.)
 WOOD=('go_san','go_moc','go_toi','go_xam')
 def reset():
     bpy.ops.wm.read_factory_settings(use_empty=True); M.clear()

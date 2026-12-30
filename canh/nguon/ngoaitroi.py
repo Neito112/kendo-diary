@@ -145,3 +145,24 @@ def dien(k,c,rz,G,W=7.2,D=4.6,sang=True):
 def dat_nen(G,f,mt,S=60,n=90 if NHE else 150,flat=8.,name='dat',seed=2,hole=None,cam=None,sz=None):
     """mặt đất: f(x,y)->cao, lưới dày ở giữa thưa ở xa"""
     t=np.linspace(-1,1,n); g=np.sign(t)*(np.abs(t)**1.9)*S; X,Y=np.meshgrid(g,g,indexing='ij'); Zz=f(X,Y); s=SIZE.get(mt['tex'],1.); P=np.stack([X,Y,Zz],-1); k=Khoi(name); c=1+.18*np.sin(X*.31+1)*np.sin(Y*.27)+.10*np.sin(X*.9)*np.sin(Y*.8+2); k.grid(P,mt,np.stack([X/s,Y/s],-1),c if cam is None else c[...,None]*cam(X,Y)); return k.done(180)
+# ---- tuyết
+def vltuyet(G):
+    G['tuyet']=mat('tuyet','tuyet',color=(.98,1.,1.03)); G['thong_tuyet']=mat('la_thong_tuyet','la_thong_tuyet',alpha=True,rough=.75,trans=.25); return G
+def mu_tuyet(k,a,b,w,h,mt,seed=0,step=.22):
+    """dải tuyết phủ trên thanh từ a tới b (mặt trên), rộng w, dày h"""
+    q=np.random.default_rng(seed); a=np.asarray(a,float);b=np.asarray(b,float); L=np.linalg.norm(b-a); t=(b-a)/L; r=nz(np.cross(t,(0,0,1))); n=max(3,int(L/step)); f=q.uniform(0,6,3); X=np.linspace(0,L,n+1); A=np.linspace(-.12,np.pi+.12,9); P=[]
+    for x in X:
+        e=min(1,(min(x,L-x)/(h*.9))**.5+.05); hh=h*e*(1+.22*math.sin(x*2.1+f[0])+.13*math.sin(x*5.3+f[1])); ww=w/2*(1.08+.10*math.sin(x*3.7+f[2])); P.append([a+t*x+r*ww*np.sign(math.cos(g))*abs(math.cos(g))**.7+np.array([0,0,hh*math.sin(g)]) for g in A])
+    P=np.array(P); k.grid(P,mt,np.array([[(x/2,g*w/4) for g in A] for x in X]),1.)
+def dong_tuyet(k,c,r,h,mt,n=20,seed=0):
+    """đụn tuyết tròn trên đỉnh vật"""
+    q=np.random.default_rng(seed); f=q.uniform(0,6,2); a=np.arange(n+1)*2*np.pi/n; m=7; P=np.array([[ (c[0]+r*s_*(1+.05*math.sin(3*t+f[0]))*math.cos(t),c[1]+r*s_*(1+.05*math.sin(3*t+f[0]))*math.sin(t),c[2]+h*(1-s_**2.6)) for t in a] for s_ in np.linspace(0,1,m)]); k.grid(P,mt,P[...,:2]/2,1.)
+def thong_tuyet(name,G,H=7.,seed=0,r0=.13,z_la=.7,nc=60,R0=1.9):
+    """cây thông phủ tuyết, cành thấp"""
+    rr=np.random.default_rng(seed); k=Khoi(name); z=np.linspace(-.3,H,12); k.tube(np.stack([.06*np.sin(z*.7+seed),.05*np.sin(z*.9),z],-1),np.interp(z,[-.3,0,H],[r0*1.4,r0,.015]),G['vo'],12,.9,False,False)
+    for i in range(nc):
+        u=(i+.5)/nc; h=z_la+(H-z_la)*u**.9; a=i*2.399+rr.normal(0,.25); L=R0*(1-u)**.8*rr.uniform(.75,1.15)+.25; d=np.array([math.cos(a),math.sin(a),.12-.30*(1-u)]); p=np.array([0,0,h])
+        s_=L*1.12; the(k,p,d,(rr.normal(0,.15),rr.normal(0,.15),1),s_*.95,s_,G['thong_tuyet'],rr.uniform(.8,1.1),.22)
+        if L>.8: 
+            for e in(-1,1): b=a+e*.55; the(k,p+d*L*.32,(math.cos(b),math.sin(b),-.10),(0,0,1),s_*.62,s_*.72,G['thong_tuyet'],rr.uniform(.75,1.1),.25)
+    return k.done(60)

@@ -20,6 +20,29 @@ function dungAnhSangNuong(mat, lmax) {
   mat.customProgramCacheKey = () => "sang-nuong";
 }
 
+// Tuyết hoặc cánh hoa rơi: hộp [x0,y0,z0,x1,y1,z1], tự chạy theo đồng hồ, không cần gọi mỗi khung hình.
+function hatRoi({ hop, so = 800, mau = [1, 1, 1], co = 0.03, roi = 0.7, gio = 0.35 }) {
+  const [x0, y0, z0, x1, y1, z1] = hop, P = new Float32Array(so * 3), g = new THREE.BufferGeometry();
+  for (let i = 0; i < so; i++) { P[i * 3] = Math.random(); P[i * 3 + 1] = Math.random(); P[i * 3 + 2] = Math.random(); }
+  g.setAttribute("position", new THREE.BufferAttribute(P, 3));
+  const m = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false,
+    uniforms: { t: { value: 0 }, a: { value: new THREE.Vector3(x0, y0, z0) }, b: { value: new THREE.Vector3(x1 - x0, y1 - y0, z1 - z0) }, mau: { value: new THREE.Color(...mau) }, co: { value: co }, cao: { value: 720 }, roi: { value: roi }, gio: { value: gio } },
+    vertexShader: `uniform float t, co, cao, roi, gio; uniform vec3 a, b; varying float mo;
+      void main() { float k = fract( position.x * 91.7 + position.z * 37.3 ); vec3 p = position;
+        p.y = fract( p.y - t * roi * ( 0.7 + 0.6 * k ) / b.y ); mo = smoothstep( 0.0, 0.08, p.y ) * smoothstep( 1.0, 0.9, p.y );
+        p.x = fract( p.x + t * gio / b.x + 0.35 / b.x * sin( t * ( 0.6 + k ) + k * 40.0 ) ); p.z = fract( p.z + 0.3 / b.z * cos( t * ( 0.5 + k ) + k * 70.0 ) );
+        vec4 q = viewMatrix * vec4( a + p * b, 1.0 ); gl_Position = projectionMatrix * q; gl_PointSize = clamp( co * ( 0.6 + 0.8 * k ) * projectionMatrix[1][1] * cao * 0.5 / max( -q.z, 0.1 ), 1.0, 40.0 ); }`,
+    fragmentShader: `uniform vec3 mau; varying float mo; void main() { float d = length( gl_PointCoord - 0.5 ) * 2.0; gl_FragColor = vec4( mau, mo * ( 1.0 - smoothstep( 0.35, 1.0, d ) ) * 0.9 );
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+      }`,
+  });
+  const o = new THREE.Points(g, m); o.name = "hat_roi"; o.frustumCulled = false;
+  o.onBeforeRender = (rd) => { m.uniforms.t.value = performance.now() / 1000; m.uniforms.cao.value = rd.domElement.height; };
+  return o;
+}
+
 export async function napCanh(scene, renderer, goc, ten, { bong = 2048 } = {}) {
   const [info, gltf, hdr] = await Promise.all([
     fetch(`${goc}/${ten}.json`).then((r) => { if (!r.ok) throw new Error(`Không tải được cảnh ${ten}`); return r.json(); }),
@@ -32,19 +55,21 @@ export async function napCanh(scene, renderer, goc, ten, { bong = 2048 } = {}) {
     if (!o.isMesh) return;
     const m = o.material, giay = /^(giay|den)_/.test(m.name);
     o.receiveShadow = !giay; o.castShadow = !m.name.startsWith("den_") &&  // giấy cản nắng, chỉ đèn là không
-       !/^(vach|go_san|go_deck|soi|reu|khe_san)/.test(m.name);
+       !/^(vach|go_san|go_deck|soi|reu|khe_san|tuyet|co_|la_thong|toi_xa)/.test(m.name);
     if (da.has(m)) return;
     da.add(m);
     const mau = info.mau_phu?.[m.name.replace(/_g$/, "")]; if (mau) m.color.setRGB(...mau);
     for (const t of [m.map, m.normalMap, m.roughnessMap]) if (t) t.anisotropy = an;
     if (m.transparent || m.alphaTest) { m.transparent = false; m.depthWrite = true; m.alphaTest = 0.45; m.side = THREE.DoubleSide; }
     if (m.name.startsWith("den_")) { m.emissive.set(0xffb060); m.emissiveIntensity = 1.6; m.emissiveMap = m.map; }
-    else if (m.name.startsWith("giay_")) { m.emissive.set(0xfff0d8); m.emissiveIntensity = info.giay ?? 2.2; m.emissiveMap = m.map; }
+    else if (m.name.startsWith("giay_")) { m.emissive.setRGB(...(info.mau_giay ?? [1, 0.871, 0.687])); m.emissiveIntensity = info.giay ?? 2.2; m.emissiveMap = m.map; }
+    if (info.bong_san != null && /^(go_san|go_deck)/.test(m.name)) { m.roughness = info.bong_san; m.roughnessMap = null; }
     if (/^(muc|chu_)/.test(m.name)) { m.polygonOffset = true; m.polygonOffsetFactor = -4; m.polygonOffsetUnits = -4; }
     if (m.name.startsWith("vach_")) { m.emissive.set(0xffffff); m.emissiveIntensity = 0.16; m.polygonOffset = true; m.polygonOffsetFactor = -2; }
     if (o.geometry.attributes.color_1) dungAnhSangNuong(m, info.sang_max);
   });
   scene.add(root);
+  const hat = info.hat_roi ? hatRoi(info.hat_roi) : null; if (hat) scene.add(hat);
 
   const pm = new THREE.PMREMGenerator(renderer);
   hdr.mapping = THREE.EquirectangularReflectionMapping;
@@ -69,7 +94,7 @@ export async function napCanh(scene, renderer, goc, ten, { bong = 2048 } = {}) {
   return {
     root, sun, info,
     go() {
-      scene.remove(root); if (sun) { scene.remove(sun, sun.target); sun.dispose(); }
+      scene.remove(root); if (hat) { scene.remove(hat); hat.geometry.dispose(); hat.material.dispose(); } if (sun) { scene.remove(sun, sun.target); sun.dispose(); }
       const anh = new Set();
       root.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); for (const k of ["map", "normalMap", "roughnessMap"]) if (o.material[k]) anh.add(o.material[k]); o.material.dispose(); } });
       anh.forEach((t) => t.dispose()); env.dispose();

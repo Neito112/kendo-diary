@@ -26,7 +26,7 @@ def tung(name,cols):
     zz=np.array([q[0] for q in L]); lo,hi=np.percentile(zz,[3,97])
     for z,t,p,w in L:
         k=np.clip((z-lo)/(hi-lo),0,1); c=np.array(cols[0])*(1-k)+np.array(cols[1])*k; c=c*r.uniform(.85,1.15); 
-        if t=='c': c=np.array([74,56,38])
+        if t=='c': c=np.array([74,56,38]) if k<.6 or 'tuyet' not in name else np.array([222,230,240])
         d.line(p,fill=(*map(int,np.clip(c,0,255)),255),width=int(w),joint='curve')
     luu(name,im.resize((1024,1024),Image.LANCZOS))
 def duongxi():
@@ -79,8 +79,8 @@ def tenthe():
     Image.fromarray(np.dstack([np.full((S,S,3),14,'uint8'),np.array(im)])).save(O+'muc_c.png')
 if __name__=='__main__':
     import sys
-    if len(sys.argv)>1: duongxi(); sys.exit()
-    tung('la_tung',[(26,44,22),(92,118,52)]); duongxi(); phong('la_phong_do',[(176,38,20),(204,70,22),(150,26,18),(214,104,34)]); phong('la_phong_xanh',[(88,118,40),(112,140,52),(70,98,34)]); larung(); tenthe(); chu('chu_kendo','剣道',512,1096,430)
+    if len(sys.argv)>1: [dict(la_thong_tuyet=lambda:tung('la_thong_tuyet',[(24,40,30),(246,250,255)]),duong_xi=duongxi)[q]() for q in sys.argv[1:]]; sys.exit()
+    tung('la_thong_tuyet',[(24,40,30),(246,250,255)]); tung('la_tung',[(26,44,22),(92,118,52)]); duongxi(); phong('la_phong_do',[(176,38,20),(204,70,22),(150,26,18),(214,104,34)]); phong('la_phong_xanh',[(88,118,40),(112,140,52),(70,98,34)]); larung(); tenthe(); chu('chu_kendo','剣道',512,1096,430)
     W=Image.new('RGB',(2000,800),(120,130,140))
     for i,n in enumerate(['la_tung','duong_xi','la_phong_do','la_phong_xanh','la_rung','muc','chu_kendo']): q=Image.open(O+n+'_c.png').convert('RGBA'); q.thumbnail((480,390)); W.paste(q,(i%4*500+10,i//4*400+5),q)
     W.save('bang_la.jpg')
