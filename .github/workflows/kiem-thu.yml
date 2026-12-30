@@ -32,12 +32,13 @@ jobs:
           # Quay lại một động tác thì thêm dòng như dưới, số là thứ tự trong danh sách từng động tác.
           - { phan: dong-tac-02, clip: "dongtac:2-2" }
           - { phan: dong-tac-07, clip: "dongtac:7-7" }
+          - { phan: dong-tac-15, clip: "dongtac:15-16" }
           # Sân thật: một trận trọn vẹn rồi đổi sân qua lại, chặn tệp hình, và clip.
           - { phan: san1, clip: san, canh: san1 }
           - { phan: san2, clip: san, canh: san2 }
           - { phan: san-hong, clip: san-hong, canh: san1 }
           - { phan: clip-san1, clip: "dau:9", canh: san1 }
-          - { phan: clip-san2, clip: "xem:9", canh: san2 }
+          - { phan: clip-san2, clip: "xem:6", canh: san2 }
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

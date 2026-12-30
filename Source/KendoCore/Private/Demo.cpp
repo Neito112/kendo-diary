@@ -18,6 +18,8 @@ static const DemoItem kItems[] = {
     {"Dou-uchiotoshi-men", "Gạt đòn dou xuống phía phải trước, hơi lùi chếch trái rồi đánh men.", 2.50f, 2.6f, Line::DouMigi, Move::Fwd, 0, 0},
     {"Dou-kaeshi-men", "Đỡ dou bằng mặt trái shinai, lật kiếm đánh men.", 2.50f, 2.6f, Line::DouMigi, Move::Fwd, 1, 0},
     {"Tsuki-suriage-men", "Vuốt kiếm đối thủ sang trái, bước chếch phải lên trước rồi đánh men.", 2.30f, 2.4f, Line::Tsuki, Move::Fwd, 1, 0},
+    {"Migi-men", "Bước chếch trái, giơ thẳng qua đầu, lật cổ tay trên đầu rồi chém chéo xuống men phải của đối thủ. Tay trái vẫn ở giữa thân.", 2.05f, 2.2f, Line::Men, Move::Left, -1, 0},
+    {"Hidari-men", "Bước chếch phải, lật cổ tay trên đầu rồi chém chéo xuống men trái của đối thủ.", 2.05f, 2.2f, Line::Men, Move::Right, -1, 0},
 };
 
 int DemoCount() { return static_cast<int>(sizeof(kItems) / sizeof(kItems[0])); }
@@ -54,7 +56,7 @@ void Demo::Think(const Match& m, Input& red, Input& white) {
   } else {
     const int who = d.counter < 0 ? 0 : 1;
     const V2 dir = DragFromLine(d.line, m.tune.swapDou > 0.5f);
-    const unsigned int foot = d.move == Move::Fwd ? kW : (d.move == Move::Back ? kS : 0u);
+    const unsigned int foot = d.move == Move::Fwd ? kW : (d.move == Move::Back ? kS : (d.move == Move::Left ? kA : (d.move == Move::Right ? kD : 0u)));
     if (t > 0.25f && t < 0.62f) down[who] |= kLmb;
     if (t > 0.42f && t < 0.95f) down[who] |= foot;
     if (t > 0.45f && t < 0.50f) {

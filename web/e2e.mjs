@@ -183,7 +183,7 @@ await shot("01-man-hinh-chinh");
 
 // Xem từng động tác
 await page.evaluate(() => window.kendo.start("dongtac"));
-assert.equal(await page.$$eval("#move-list button", (b) => b.length), 15, "đủ mười lăm động tác");
+assert.equal(await page.$$eval("#move-list button", (b) => b.length), 17, "đủ mười bảy động tác");
 await go(1); await shot("20-dong-tac-chudan");
 for (const [i, name, t] of [[2, "men-gio", 1.0], [2, "men-cham", 1.205], [2, "men-qua", 1.5], [3, "kote-cham", 1.105], [4, "dou-cham", 1.225], [6, "tsuki-cham", 1.11], [9, "men-kaeshi-dou", 1.68]]) {
   await page.evaluate((k) => window.kendo.moves.play(k, false), i); await go(t); await shot("21-" + name);
