@@ -1,6 +1,6 @@
 # Phần kịch bản sảnh và gói ăn mừng: việc cho Muse
 
-Viết 29/12/2026 cho người chỉ thấy repo `Neito112/kendo-diary` và đoạn chữ này. Tệp nằm ở nhánh `kich-ban/sanh-va-an-mung`, thư mục `kich-ban/`.
+Viết 29/12/2026, sửa 30/12/2026, cho người chỉ thấy repo `Neito112/kendo-diary` và đoạn chữ này. Tệp nằm ở nhánh `kich-ban/sanh-va-an-mung`, thư mục `kich-ban/`.
 
 ## 1. Neito muốn gì
 
@@ -10,7 +10,11 @@ Nguyên văn, 29/12/2026:
 
 > tạo ra các gói ăn mừng chiến thắng nhé
 
-Neito CHƯA chấm kịch bản, clip hay gói nào. Những điều dưới đây là đề xuất của bên lập kế hoạch, chưa phải lời Neito: số lượng 54 và 9, tên và tính các vai, mở gói bằng cách chơi chứ không bán.
+Ngày 30/12 Neito xem hai clip (ba cảnh `ngui-kote`, `dem-gian`, `trum-muoi` và gói `khong-co-gi`) và trả lời:
+
+> Đúng kiểu này
+
+Vậy GIỌNG HÀI của hai clip đó là chuẩn cho mọi phần còn lại. Bản nhỏ của clip ở `kich-ban/mau-duyet/`. Lời đó chỉ chấm giọng hài: từng kịch bản và từng gói chưa làm thì Neito chưa chấm, hình người và phòng trong clip là bản tạm. Những điều dưới đây vẫn là đề xuất của bên lập kế hoạch, chưa phải lời Neito: số lượng 54 và 9, tên và tính các vai, mở gói bằng cách chơi chứ không bán.
 
 Giọng hài: game trông thật như dòng soul, nên cái hài nằm ở nhịp, nét mặt và tình huống. Ai cũng diễn nghiêm túc hết mức. Không múa, không mặt hoạt hình, không trêu người thật, tôn giáo hay vùng miền, không chép điệu nhảy hay dáng ăn mừng của phim, game, người nổi tiếng.
 
@@ -26,9 +30,16 @@ Giọng hài: game trông thật như dòng soul, nên cái hài nằm ở nhị
 | `kiem-thu.mjs`, `vet-mau.txt` | Kiểm dữ liệu và bộ chọn, so 1890 lượt với bản C++ |
 | `kiem-dien.mjs` | Kiểm máy diễn bằng số. Cần `npm ci` trong `web/` |
 | `ma-c++/` | Cùng bộ chọn viết bằng C++17 cho Unreal sau này. ĐỪNG chép vào `Source/KendoCore`: `web/build.mjs` biên dịch mọi tệp ở đó sang WebAssembly không có thư viện chuẩn, mà mã này dùng `std::string` và `std::vector` |
-| `nguon/` | Mã Blender đã dựng các động tác, để tra cứu. Cần tệp nhân vật không có trong repo nên không chạy được ngay |
+| `may-dung.mjs` | Máy dựng động tác bằng mã: dòng thời gian, giải xương, đi bộ, ngồi. Đây là chỗ Muse làm động tác mới |
+| `canh/<mã>.mjs`, `canh/MAU.md` | Sáu động tác đã duyệt viết bằng mã, và cách viết cảnh mới |
+| `cham-dien.mjs` | Máy chấm: cổ tay, khuỷu, tay xuyên thân, trượt chân, hở sàn, nhịp nín, độ dài |
+| `kiem-dung.mjs` | Kiểm máy dựng ra đúng sáu động tác đã duyệt |
+| `mac-do.mjs`, `xem.html` | Mặc đồ cho người diễn; trang xem từng cảnh. Trang này CHƯA ai mở trong trình duyệt |
+| `mau-duyet/` | Clip và ảnh ghép của bản Neito đã duyệt |
+| `rig/` | Phân tích bộ xương, hai bản vá tay gãy, máy đo tay. Đọc `rig/PHAN-TICH.md` trước khi làm động tác |
+| `nguon/` | Mã Blender cũ, chỉ để tra cứu. Không cần nữa |
 
-Đã có động tác: ba kịch bản (`ngui-kote` kết B, `dem-gian` kết A, `trum-muoi` kết A) và ba động tác của gói `khong-co-gi`. Còn lại mới có chữ.
+Đã có động tác (cả bản nướng trong `dong-tac/` lẫn bản mã trong `canh/`): ba kịch bản (`ngui-kote` kết B, `dem-gian` kết A, `trum-muoi` kết A) và ba động tác của gói `khong-co-gi`. Còn lại mới có chữ.
 
 ## 3. Dạng dữ liệu một kịch bản
 
@@ -70,9 +81,9 @@ if (dangDien && nguoiChoiBamPhim) { chon.cat(now); traVeDangDung(); }
 
 ## 5. Diễn và cắt ngang
 
-1. `const nam = await taiNguoi({ THREE, GLTFLoader, goc: "../kich-ban/dong-tac/", nguoi: "nam" })`, tương tự `nu`. `scene.add(nam.goc)`. Mét, trục y hướng lên, mặt nhìn về +z. Cảnh hai người dùng chung một gốc tọa độ: đặt `nam.goc` và `nu.goc` trùng nhau ở chỗ diễn.
+1. `const nam = await taiNguoi({ THREE, GLTFLoader, goc: "../kich-ban/dong-tac/", nguoi: "nam" })`, tương tự `nu`. `scene.add(nam.goc)`. Mét, trục y hướng lên, mặt nhìn về +z. Cảnh viết bằng mã thì thay bằng `const v = dungCanh({ THREE, d: nam, vai: canh.nguoi.nam({ THREE }), dai: canh.dai })`. Cảnh hai người dùng chung một gốc tọa độ: đặt `nam.goc` và `nu.goc` trùng nhau ở chỗ diễn.
 2. `const v = await nam.mo("ngui-kote")`, mỗi khung gọi `v.toi(giay)` cho từng người, cùng một `giay`. Trả về `shinai` (đuôi chuôi, mũi, hướng ngược lưỡi, mỗi thứ ba số) và `doRoi` (món, vị trí ba số và quaternion bốn số áp lên lưới của món ở dáng nghỉ), đều trong hệ của `g.scene`, tức con đầu tiên của `nam.goc`.
-3. Áo quần lấy từ `vat-pham/mo-hinh/nam-do.glb` (nhánh nhân vật). Tên xương giống nhau: gắn `SkinnedMesh` của từng món vào xương cùng tên trong `nam.xuong` bằng `new THREE.Skeleton(...)`. `J.do` ghi các món cảnh đó mặc. PHẢI mặc ít nhất `keikogi` và `hakama`: tệp diễn đã bỏ phần da dưới áo, để trần sẽ thấy lỗ.
+3. Áo quần lấy từ `vat-pham/mo-hinh/nam-do.glb` (nhánh nhân vật). Tên xương giống nhau: `macDo` trong `mac-do.mjs` gắn từng món vào xương cùng tên. `J.do` ghi các món cảnh đó mặc. PHẢI mặc ít nhất `keikogi` và `hakama`: tệp diễn đã bỏ phần da dưới áo, để trần sẽ thấy lỗ.
 4. Tóc nữ thấp ở trán, luôn cho Chị Hạnh quấn `tenugui`.
 5. Con muỗi và thanh máu trùm chưa có tệp. Muỗi: bay quanh mặt tới giây 5,6, đậu lên sống mũi tới 7,45, bay lại, bị kẹp ở 10,42. Thanh trùm tên "Muỗi, Kẻ Không Ai Thấy", hiện ở 0,9, vẫn đầy sau cú vả, cạn từ 10,42, rồi chữ lớn "Muỗi đã hạ", dưới là "nhưng không phải bạn hạ".
 6. Chữ thoại của `dem-gian`: Bạn 0,8 "Một." 1,9 "Hai." 5,2 "Chín mươi chín." 6,3 "Một trăm!"; Chị Hạnh 10,3 "Một."; Bạn 13,45 "…Một."
@@ -97,9 +108,25 @@ Máy quay của gói `khong-co-gi`, mét, gốc ở chân người diễn, ngư�
 2. Gói `khong-co-gi` vào `celebration.play`. Kiểm: thắng một trận, tua lại xong thì diễn, rồi tới màn xem lại từng đòn; F bỏ qua ở bất cứ lúc nào; đấu tiếp trận sau không còn người thừa trong cảnh.
 3. Chế độ thử `?canh=<mã>&ket=<0,1,2>` ở trang sảnh: diễn đúng cảnh đó, bỏ qua bộ chọn. Kiểm: ba cảnh đã có diễn được, mã lạ thì báo một dòng rồi chạy bình thường.
 4. Bộ chọn chạy thật ở sảnh. Kiểm: để yên 10 phút với bộ đếm in ra bảng lệnh, không cảnh nào lặp trong 7 cảnh gần nhất; bấm W giữa cảnh thì đi được ngay; tải lại trang thì trí nhớ còn. Với mới ba kịch bản, luật 7 cảnh sẽ làm sảnh im sau ba cảnh: đó là đúng, đừng nới luật, thêm động tác thì tự hết.
-5. Các kịch bản còn lại, từng cái một, ghi clip cho Neito xem. "Đợt 1" chỉ cần một người đứng và đồ đã có. "Đợt 2" cần thêm vai, tư thế ngồi hoặc đồ chưa có.
+5. Các kịch bản còn lại, theo cách ở mục 7b. "Đợt 1" chỉ cần một người đứng và đồ đã có. "Đợt 2" cần thêm vai, tư thế ngồi hoặc đồ chưa có.
 
-Chưa chốt, đừng tự quyết: ai dựng động tác cho 51 kịch bản và 8 gói còn lại (tệp mới sẽ cùng dạng, chỉ cần thả vào `dong-tac/`); giọng nói và tiếng hô; bán hay mở khóa gói; mặt và tên của các vai mới.
+### 7b. Làm một động tác mới
+
+1. Đọc nhịp và kết trong mục 8, xem lại clip mẫu gần nhất trong `mau-duyet/`, mở tệp `canh/` của nó.
+2. Viết `canh/<mã>.mjs` theo `canh/MAU.md`. Cho lên màn hình bằng `dungCanh`, cùng dạng trả về với `d.mo()`.
+3. `node kich-ban/cham-dien.mjs <mã> --so` phải in `DAT`. Chỉ dùng `boQua` khi cố ý, có lý do. Hai cảnh mẫu đang có `boQua` cho lỗi thật (Chị Hạnh trượt vào, tay phải rời chuôi lúc hạ kiếm): đừng chép lỗi đó, có đi lại thì dùng `diBo`.
+4. Mở `xem.html?ma=<mã>`, quay clip, đặt cạnh clip mẫu và tự trả lời đủ năm câu: có lúc đứng hình ngay trước chỗ buồn cười không; mắt có đi trước đầu không; có ai làm quá, nhảy múa hay cười đùa với máy quay không; tắt chữ đi có còn hiểu không; người đứng cạnh có giữ mặt nghiêm không. Sai một câu thì sửa trước khi gửi.
+5. Gửi từng đợt năm cảnh: clip, dòng `DAT`, và điều gì chưa chắc. Bên lập kế hoạch chấm, Neito xem sau cùng.
+
+Thứ tự nên làm: `can-bang-kiem`, `go-chuong`, `nhac-chan`, `vo-sam-seme`, `thua-1`, rồi phần còn lại của đợt 1, rồi các gói ăn mừng, rồi đợt 2.
+
+Còn thiếu, phải tự làm khi tới lượt:
+
+- **Vai:** chỉ có một nam và một nữ. Thầy, Bảo, Chú Tư, Khoa, Vy tạm dùng hai người này với cỡ khác (`goc.scale` 0,94 tới 1,04), màu đồ khác, tenugui khác. Mặt riêng thì chờ Neito.
+- **Đồ rời:** chai nước, chuông, muỗi và các món ghi ở dòng "Đồ" của từng kịch bản. Dựng bằng hình khối đơn giản đúng cỡ thật, hoặc đồ CC0 có ghi nguồn.
+- **Ngồi:** có sẵn dáng `SEIZA`, xương đúng nhưng hakama hỏng khi gập, xem `rig/PHAN-TICH.md` mục 5. Các cảnh ngồi để sau cùng.
+
+Chưa chốt, đừng tự quyết: giọng nói và tiếng hô; bán hay mở khóa gói; mặt và tên của các vai mới.
 
 ## 8. Kho kịch bản
 
@@ -119,7 +146,7 @@ Hay gặp · 9 giây · nghỉ 25 phút · đứng giữa sảnh · vai: nhân v
 - Kết B: Chìa sang cho người đứng cạnh. Người đó nghiêng ra xa dần, mặt không đổi.
 - Kết C: Cất kote vào túi, buộc nút, buộc thêm nút nữa.
 - Diễn: sốc, ghê, rồi mãn nguyện; lưng ngửa ra. Đồ: kote rời. Tiếng: hít mũi, im bặt.
-- Kiểm: `duoc()` trả về đúng với `{ dungYen: 12 }`, sai với `dungYen: 11`. Xem đủ ba kết bằng `?canh=ngui-kote&ket=0`, `1`, `2`. Bấm W ở giây thứ 4: người đi được ngay trong khung kế tiếp, và giấu kote ra sau lưng, đứng nghiêm. Diễn trọn xong thì cờ `mui` bật.
+- Kiểm: `duoc()` trả về đúng với `{ dungYen: 12 }`, sai với `dungYen: 11`. `cham-dien.mjs ngui-kote` in `DAT`. Xem đủ ba kết bằng `?canh=ngui-kote&ket=0`, `1`, `2`. Bấm W ở giây thứ 4: người đi được ngay trong khung kế tiếp, và giấu kote ra sau lưng, đứng nghiêm. Diễn trọn xong thì cờ `mui` bật.
 
 #### `dem-gian` Đếm suburi (đã có động tác, kết A)
 
@@ -133,7 +160,7 @@ Hay gặp · 14 giây · nghỉ 30 phút · góc tập · vai: nhân vật của
 - Kết B: Từ ngoài sân vọng vào: "Ai vừa đếm đó?"
 - Kết C: Tự thấy có lỗi, làm thêm đúng một cái cho tròn.
 - Diễn: gian, tự hào, đông cứng. Đồ: shinai. Tiếng: gió kiếm, tiếng đếm nhỏ dần.
-- Kiểm: `duoc()` trả về đúng với `{ dungYen: 15 }`, sai với `dungYen: 14`. Xem đủ ba kết bằng `?canh=dem-gian&ket=0`, `1`, `2`. Bấm W ở giây thứ 6: người đi được ngay trong khung kế tiếp, và đang giơ thì chém luôn xuống, về chudan.
+- Kiểm: `duoc()` trả về đúng với `{ dungYen: 15 }`, sai với `dungYen: 14`. `cham-dien.mjs dem-gian` in `DAT`. Xem đủ ba kết bằng `?canh=dem-gian&ket=0`, `1`, `2`. Bấm W ở giây thứ 6: người đi được ngay trong khung kế tiếp, và đang giơ thì chém luôn xuống, về chudan.
 
 #### `trum-muoi` Trùm muỗi (đã có động tác, kết A)
 
@@ -147,7 +174,7 @@ Thỉnh thoảng · 14 giây · nghỉ 45 phút · đứng giữa sảnh · vai:
 - Kết B: Muỗi đậu lên tsuba. Đành ngồi nhìn nhau.
 - Kết C: Hiện chữ: MUỖI THẮNG. Nhân vật cúi chào muỗi.
 - Diễn: tập trung, mắt lé, tủi thân. Đồ: shinai, con muỗi, thanh máu trùm. Tiếng: vo ve, nhạc trùm đứt quãng, chát.
-- Kiểm: `duoc()` trả về đúng với `{ dungYen: 20 }`, sai với `dungYen: 19`. Xem đủ ba kết bằng `?canh=trum-muoi&ket=0`, `1`, `2`. Bấm W ở giây thứ 6: người đi được ngay trong khung kế tiếp, và muỗi bay mất, thanh trùm tắt theo.
+- Kiểm: `duoc()` trả về đúng với `{ dungYen: 20 }`, sai với `dungYen: 19`. `cham-dien.mjs trum-muoi` in `DAT`. Xem đủ ba kết bằng `?canh=trum-muoi&ket=0`, `1`, `2`. Bấm W ở giây thứ 6: người đi được ngay trong khung kế tiếp, và muỗi bay mất, thanh trùm tắt theo.
 
 #### `khan-tuot` Tenugui tuột (đợt 2)
 
@@ -160,7 +187,7 @@ Hay gặp · 11 giây · nghỉ 20 phút · ghế dài · vai: nhân vật của
 - Kết B: Mò mẫm bước đi, chào nhầm cái cột.
 - Kết C: Lật khăn lên một bên như tóc mái, đi tiếp.
 - Diễn: tự tin rồi trống rỗng. Đồ: tenugui. Tiếng: vải sột soạt.
-- Kiểm: `duoc()` trả về đúng với `{ dungYen: 10 }`, sai với `dungYen: 9`. Xem đủ ba kết bằng `?canh=khan-tuot&ket=0`, `1`, `2`. Bấm W ở giây thứ 4: người đi được ngay trong khung kế tiếp, và khăn rơi hẳn, chụp lấy, đứng nghiêm.
+- Kiểm: `duoc()` trả về đúng với `{ dungYen: 10 }`, sai với `dungYen: 9`. `cham-dien.mjs khan-tuot` in `DAT`. Xem đủ ba kết bằng `?canh=khan-tuot&ket=0`, `1`, `2`. Bấm W ở giây thứ 4: người đi được ngay trong khung kế tiếp, và khăn rơi hẳn, chụp lấy, đứng nghiêm.
 
 #### `hakama-dam` Giẫm hakama (đợt 1)
 
@@ -172,7 +199,7 @@ Hay gặp · 6 giây · nghỉ 20 phút · lối đi · vai: nhân vật của b
 - Kết B: Từ từ nhấc chân ra, nhìn xuống sàn như lỗi của sàn.
 - Kết C: Đi lùi ra khỏi khung hình.
 - Diễn: oai, hoảng nửa giây, oai lại. Đồ: không. Tiếng: vải căng, chân dậm.
-- Kiểm: `duoc()` trả về đúng với `{}`. Xem đủ ba kết bằng `?canh=hakama-dam&ket=0`, `1`, `2`. Bấm W ở giây thứ 2: người đi được ngay trong khung kế tiếp, và bấm phím là bước vấp thành bước đi luôn.
+- Kiểm: `duoc()` trả về đúng với `{}`. `cham-dien.mjs hakama-dam` in `DAT`. Xem đủ ba kết bằng `?canh=hakama-dam&ket=0`, `1`, `2`. Bấm W ở giây thứ 2: người đi được ngay trong khung kế tiếp, và bấm phím là bước vấp thành bước đi luôn.
 
 #### `soi-guong` Nói chuyện với gương (đợt 2)
 
@@ -185,7 +212,7 @@ Hay gặp · 12 giây · nghỉ 25 phút · trước gương · vai: nhân vật
 - Kết B: Cúi chào gương. Gương chào chậm hơn một nhịp. Đứng lặng.
 - Kết C: Thử mặt dữ lần cuối, hắt hơi.
 - Diễn: dữ, làm duyên, muốn độn thổ. Đồ: gương. Tiếng: không có gì, càng im càng tốt.
-- Kiểm: `duoc()` trả về đúng với `{ dungYen: 10 }`, sai với `dungYen: 9`. Xem đủ ba kết bằng `?canh=soi-guong&ket=0`, `1`, `2`. Bấm W ở giây thứ 5: người đi được ngay trong khung kế tiếp, và giả vờ lau gương.
+- Kiểm: `duoc()` trả về đúng với `{ dungYen: 10 }`, sai với `dungYen: 9`. `cham-dien.mjs soi-guong` in `DAT`. Xem đủ ba kết bằng `?canh=soi-guong&ket=0`, `1`, `2`. Bấm W ở giây thứ 5: người đi được ngay trong khung kế tiếp, và giả vờ lau gương.
 
 #### `te-chan` Tê chân (đợt 2)
 
@@ -198,7 +225,7 @@ Hay gặp · 13 giây · nghỉ 30 phút · hàng ngồi · vai: nhân vật c�
 - Kết B: Ngồi xuống lại. "Ngồi thêm chút cho tĩnh tâm."
 - Kết C: Bảo chạy tới chọc đúng bắp chân. Hét không ra tiếng.
 - Diễn: thanh thản ở trên, đau khổ ở mắt. Đồ: không. Tiếng: dây đàn căng dần.
-- Kiểm: `duoc()` trả về đúng với `{ dungYen: 25 }`, sai với `dungYen: 24`. Xem đủ ba kết bằng `?canh=te-chan&ket=0`, `1`, `2`. Bấm W ở giây thứ 5: người đi được ngay trong khung kế tiếp, và đi được ngay, nhưng ba bước đầu cà nhắc.
+- Kiểm: `duoc()` trả về đúng với `{ dungYen: 25 }`, sai với `dungYen: 24`. `cham-dien.mjs te-chan` in `DAT`. Xem đủ ba kết bằng `?canh=te-chan&ket=0`, `1`, `2`. Bấm W ở giây thứ 5: người đi được ngay trong khung kế tiếp, và đi được ngay, nhưng ba bước đầu cà nhắc.
 
 #### `ngu-mokuso` Mokuso hơi sâu (đợt 2)
 
@@ -211,7 +238,7 @@ Hay gặp · 14 giây · nghỉ 30 phút · hàng ngồi · vai: nhân vật c�
 - Kết B: Tựa hẳn lên vai người bên cạnh. Người đó cũng đang ngủ.
 - Kết C: Bật dậy ngồi thẳng, gật gù: "Ngộ ra rồi."
 - Diễn: bình yên quá mức. Đồ: không. Tiếng: ngáy nhẹ một tiếng.
-- Kiểm: `duoc()` trả về đúng với `{ dungYen: 30 }`, sai với `dungYen: 29`. Xem đủ ba kết bằng `?canh=ngu-mokuso&ket=0`, `1`, `2`. Bấm W ở giây thứ 6: người đi được ngay trong khung kế tiếp, và mở mắt trong một khung hình, coi như chưa ngủ.
+- Kiểm: `duoc()` trả về đúng với `{ dungYen: 30 }`, sai với `dungYen: 29`. `cham-dien.mjs ngu-mokuso` in `DAT`. Xem đủ ba kết bằng `?canh=ngu-mokuso&ket=0`, `1`, `2`. Bấm W ở giây thứ 6: người đi được ngay trong khung kế tiếp, và mở mắt trong một khung hình, coi như chưa ngủ.
 
 #### `can-bang-kiem` Kiếm trên ngón tay (đợt 1)
 
@@ -224,7 +251,7 @@ Thỉnh thoảng · 11 giây · nghỉ 25 phút · giữa sảnh · vai: nhân v
 - Kết B: Chạy ngược lại từ phía bên kia, kiếm vẫn đứng.
 - Kết C: Thầy đưa trả cây kiếm. Hai người không nói gì.
 - Diễn: tập trung kiểu xiếc. Đồ: shinai. Tiếng: chân trần chạy lạch bạch.
-- Kiểm: `duoc()` trả về đúng với `{ dungYen: 15 }`, sai với `dungYen: 14`. Xem đủ ba kết bằng `?canh=can-bang-kiem&ket=0`, `1`, `2`. Bấm W ở giây thứ 4: người đi được ngay trong khung kế tiếp, và chụp kiếm lại, vào chudan.
+- Kiểm: `duoc()` trả về đúng với `{ dungYen: 15 }`, sai với `dungYen: 14`. `cham-dien.mjs can-bang-kiem` in `DAT`. Xem đủ ba kết bằng `?canh=can-bang-kiem&ket=0`, `1`, `2`. Bấm W ở giây thứ 4: người đi được ngay trong khung kế tiếp, và chụp kiếm lại, vào chudan.
 
 #### `go-chuong` Hô thử (đợt 1)
 
@@ -236,7 +263,7 @@ Hay gặp · 8 giây · nghỉ 25 phút · giữa sảnh · vai: nhân vật c�
 - Kết B: Cả hàng NPC quay đầu cùng lúc, rồi cùng quay lại.
 - Kết C: Con thạch sùng trên tường đáp lại một tiếng, hay hơn.
 - Diễn: hùng hổ rồi sững. Đồ: không. Tiếng: tiếng hô vỡ giọng, vọng xa.
-- Kiểm: `duoc()` trả về đúng với `{}`. Xem đủ ba kết bằng `?canh=go-chuong&ket=0`, `1`, `2`. Bấm W ở giây thứ 3: người đi được ngay trong khung kế tiếp, và nuốt tiếng hô vào trong.
+- Kiểm: `duoc()` trả về đúng với `{}`. `cham-dien.mjs go-chuong` in `DAT`. Xem đủ ba kết bằng `?canh=go-chuong&ket=0`, `1`, `2`. Bấm W ở giây thứ 3: người đi được ngay trong khung kế tiếp, và nuốt tiếng hô vào trong.
 
 #### `phui-san` Hạt bụi (đợt 2)
 
@@ -249,7 +276,7 @@ Hay gặp · 10 giây · nghỉ 20 phút · mép sân · vai: nhân vật của 
 - Kết B: Lấy giẻ lau nguyên cả sân vì một hạt.
 - Kết C: Cúi chào hạt bụi, nhường.
 - Diễn: kỹ tính, bực, chịu thua. Đồ: giẻ lau. Tiếng: một tiếng thổi.
-- Kiểm: `duoc()` trả về đúng với `{}`. Xem đủ ba kết bằng `?canh=phui-san&ket=0`, `1`, `2`. Bấm W ở giây thứ 4: người đi được ngay trong khung kế tiếp, và hạt bụi còn đó cho lần sau.
+- Kiểm: `duoc()` trả về đúng với `{}`. `cham-dien.mjs phui-san` in `DAT`. Xem đủ ba kết bằng `?canh=phui-san&ket=0`, `1`, `2`. Bấm W ở giây thứ 4: người đi được ngay trong khung kế tiếp, và hạt bụi còn đó cho lần sau.
 
 #### `dem-tien-shinai` Kiểm tra tre (đợt 1)
 
@@ -262,7 +289,7 @@ Hay gặp · 11 giây · nghỉ 25 phút · giá kiếm · vai: nhân vật củ
 - Kết B: Xin băng cá nhân, quấn hết nửa bàn tay.
 - Kết C: Đưa kiếm cho Bảo: "Kiểm tra hộ anh." Hai giây sau: "Á."
 - Diễn: chuyên gia rồi mếu. Đồ: shinai. Tiếng: tre cọ tay.
-- Kiểm: `duoc()` trả về đúng với `{}`. Xem đủ ba kết bằng `?canh=dem-tien-shinai&ket=0`, `1`, `2`. Bấm W ở giây thứ 4: người đi được ngay trong khung kế tiếp, và giấu ngón tay, cầm kiếm lại.
+- Kiểm: `duoc()` trả về đúng với `{}`. `cham-dien.mjs dem-tien-shinai` in `DAT`. Xem đủ ba kết bằng `?canh=dem-tien-shinai&ket=0`, `1`, `2`. Bấm W ở giây thứ 4: người đi được ngay trong khung kế tiếp, và giấu ngón tay, cầm kiếm lại.
 
 #### `day-men` Dây men (đợt 1)
 
@@ -275,7 +302,7 @@ Hay gặp · 13 giây · nghỉ 25 phút · ghế dài · vai: nhân vật của
 - Kết B: Người phía sau thò tay buộc hộ trong một giây rồi đi.
 - Kết C: Đội luôn, nghiêng đầu để hai dây trông bằng nhau.
 - Diễn: qua khe men chỉ thấy mắt đảo; người đọc bằng vai và cổ. Đồ: men. Tiếng: dây rít.
-- Kiểm: `duoc()` trả về đúng với `{ dungYen: 12 }`, sai với `dungYen: 11`. Xem đủ ba kết bằng `?canh=day-men&ket=0`, `1`, `2`. Bấm W ở giây thứ 5: người đi được ngay trong khung kế tiếp, và đứng nghiêm, dây vẫn lệch.
+- Kiểm: `duoc()` trả về đúng với `{ dungYen: 12 }`, sai với `dungYen: 11`. `cham-dien.mjs day-men` in `DAT`. Xem đủ ba kết bằng `?canh=day-men&ket=0`, `1`, `2`. Bấm W ở giây thứ 5: người đi được ngay trong khung kế tiếp, và đứng nghiêm, dây vẫn lệch.
 
 #### `tap-ngau` Tập cho ngầu (đợt 1)
 
@@ -288,7 +315,7 @@ Thỉnh thoảng · 10 giây · nghỉ 30 phút · giữa sảnh · vai: nhân v
 - Kết B: Giữ dáng lâu quá, chuột rút cổ.
 - Kết C: Chị Hạnh bật quạt máy giúp, số 3.
 - Diễn: lạnh lùng gượng gạo. Đồ: shinai, quạt. Tiếng: một nốt shakuhachi, tắt giữa chừng.
-- Kiểm: `duoc()` trả về đúng với `{ dungYen: 18 }`, sai với `dungYen: 17`. Xem đủ ba kết bằng `?canh=tap-ngau&ket=0`, `1`, `2`. Bấm W ở giây thứ 4: người đi được ngay trong khung kế tiếp, và bỏ dáng, gãi đầu.
+- Kiểm: `duoc()` trả về đúng với `{ dungYen: 18 }`, sai với `dungYen: 17`. `cham-dien.mjs tap-ngau` in `DAT`. Xem đủ ba kết bằng `?canh=tap-ngau&ket=0`, `1`, `2`. Bấm W ở giây thứ 4: người đi được ngay trong khung kế tiếp, và bỏ dáng, gãi đầu.
 
 #### `nhac-chan` Ngón chân (đợt 1)
 
@@ -301,7 +328,7 @@ Hay gặp · 9 giây · nghỉ 20 phút · giữa sảnh · vai: nhân vật c�
 - Kết B: Cúi chào cái ghế.
 - Kết C: Fumikomi bằng chân kia cho quên.
 - Diễn: mím môi, cánh mũi phập phồng. Đồ: ghế dài. Tiếng: cộp, rồi im tuyệt đối.
-- Kiểm: `duoc()` trả về đúng với `{}`. Xem đủ ba kết bằng `?canh=nhac-chan&ket=0`, `1`, `2`. Bấm W ở giây thứ 4: người đi được ngay trong khung kế tiếp, và đi được ngay, tập tễnh.
+- Kiểm: `duoc()` trả về đúng với `{}`. `cham-dien.mjs nhac-chan` in `DAT`. Xem đủ ba kết bằng `?canh=nhac-chan&ket=0`, `1`, `2`. Bấm W ở giây thứ 4: người đi được ngay trong khung kế tiếp, và đi được ngay, tập tễnh.
 
 #### `nuoc-chai` Chai nước (đợt 2)
 
@@ -313,7 +340,7 @@ Hay gặp · 8 giây · nghỉ 20 phút · ghế dài · vai: nhân vật của 
 - Kết B: Lấy ống hút ra, thao tác của người đã từng trải.
 - Kết C: Đổ thẳng qua men. Gật đầu hài lòng.
 - Diễn: đọc bằng cổ và vai. Đồ: men, chai nước. Tiếng: cạch.
-- Kiểm: `duoc()` trả về đúng với `{}`. Xem đủ ba kết bằng `?canh=nuoc-chai&ket=0`, `1`, `2`. Bấm W ở giây thứ 3: người đi được ngay trong khung kế tiếp, và đặt chai xuống.
+- Kiểm: `duoc()` trả về đúng với `{}`. `cham-dien.mjs nuoc-chai` in `DAT`. Xem đủ ba kết bằng `?canh=nuoc-chai&ket=0`, `1`, `2`. Bấm W ở giây thứ 3: người đi được ngay trong khung kế tiếp, và đặt chai xuống.
 
 #### `kiem-noi` Micro shinai (đợt 1)
 
@@ -326,7 +353,7 @@ Thỉnh thoảng · 10 giây · nghỉ 35 phút · giữa sảnh · vai: nhân v
 - Kết B: Mở mắt ra, đang quỳ trước cô lao công.
 - Kết C: Cúi chào bốn phía, có mời cả cọc rơm lên chào.
 - Diễn: say sưa. Đồ: shinai. Tiếng: chỉ có tiếng thở và gõ chuôi, không có lời hát.
-- Kiểm: `duoc()` trả về đúng với `{ dungYen: 25 }`, sai với `dungYen: 24`. Xem đủ ba kết bằng `?canh=kiem-noi&ket=0`, `1`, `2`. Bấm W ở giây thứ 4: người đi được ngay trong khung kế tiếp, và kiếm quay một vòng về lại hông.
+- Kiểm: `duoc()` trả về đúng với `{ dungYen: 25 }`, sai với `dungYen: 24`. `cham-dien.mjs kiem-noi` in `DAT`. Xem đủ ba kết bằng `?canh=kiem-noi&ket=0`, `1`, `2`. Bấm W ở giây thứ 4: người đi được ngay trong khung kế tiếp, và kiếm quay một vòng về lại hông.
 
 #### `lat-zekken` Zekken ngược (đợt 1)
 
@@ -339,7 +366,7 @@ Thỉnh thoảng · 9 giây · nghỉ 30 phút · trước bảng tên · vai: n
 - Kết B: Giả vờ là chữ nghệ thuật.
 - Kết C: Xoay lại. Giờ thì lộn trái.
 - Diễn: hãnh diện rồi đơ. Đồ: zekken. Tiếng: không.
-- Kiểm: `duoc()` trả về đúng với `{}`. Xem đủ ba kết bằng `?canh=lat-zekken&ket=0`, `1`, `2`. Bấm W ở giây thứ 4: người đi được ngay trong khung kế tiếp, và lấy hai tay che bụng.
+- Kiểm: `duoc()` trả về đúng với `{}`. `cham-dien.mjs lat-zekken` in `DAT`. Xem đủ ba kết bằng `?canh=lat-zekken&ket=0`, `1`, `2`. Bấm W ở giây thứ 4: người đi được ngay trong khung kế tiếp, và lấy hai tay che bụng.
 
 #### `khoi-dong` Khởi động quá đà (đợt 1)
 
@@ -352,7 +379,7 @@ Hay gặp · 10 giây · nghỉ 20 phút · giữa sảnh · vai: nhân vật c�
 - Kết B: Thấy khỏe hơn hẳn, xoay tiếp bên kia để "rắc" cho đều.
 - Kết C: Đi thẳng tới ghế, ngồi xuống, tập xong.
 - Diễn: nhiệt tình, nghi ngờ. Đồ: không. Tiếng: rắc.
-- Kiểm: `duoc()` trả về đúng với `{}`. Xem đủ ba kết bằng `?canh=khoi-dong&ket=0`, `1`, `2`. Bấm W ở giây thứ 4: người đi được ngay trong khung kế tiếp, và đứng nghiêm, cổ còn hơi vẹo.
+- Kiểm: `duoc()` trả về đúng với `{}`. `cham-dien.mjs khoi-dong` in `DAT`. Xem đủ ba kết bằng `?canh=khoi-dong&ket=0`, `1`, `2`. Bấm W ở giây thứ 4: người đi được ngay trong khung kế tiếp, và đứng nghiêm, cổ còn hơi vẹo.
 
 #### `vo-sam-seme` Seme cây cột (đợt 1)
 
@@ -365,7 +392,7 @@ Hay gặp · 11 giây · nghỉ 25 phút · cây cột · vai: nhân vật của
 - Kết B: Đánh nhẹ một cái, tự giơ cờ cho cột.
 - Kết C: Nói nhỏ với người đi qua: "Nó đọc được mình."
 - Diễn: nghiêm túc tuyệt đối. Đồ: shinai. Tiếng: sàn gỗ kêu nhẹ.
-- Kiểm: `duoc()` trả về đúng với `{ dungYen: 20 }`, sai với `dungYen: 19`. Xem đủ ba kết bằng `?canh=vo-sam-seme&ket=0`, `1`, `2`. Bấm W ở giây thứ 4: người đi được ngay trong khung kế tiếp, và tra kiếm, chào cột.
+- Kiểm: `duoc()` trả về đúng với `{ dungYen: 20 }`, sai với `dungYen: 19`. `cham-dien.mjs vo-sam-seme` in `DAT`. Xem đủ ba kết bằng `?canh=vo-sam-seme&ket=0`, `1`, `2`. Bấm W ở giây thứ 4: người đi được ngay trong khung kế tiếp, và tra kiếm, chào cột.
 
 ### Từ hai người
 
@@ -379,7 +406,7 @@ Hay gặp · 12 giây · nghỉ 25 phút · cửa sảnh · vai: nhân vật c�
 - Kết B: Cả hai xuống tới zarei, nằm chào.
 - Kết C: Chị Hạnh đi qua giữa, hai người đứng nghiêm.
 - Diễn: lễ phép tăng dần thành hoảng. Đồ: không. Tiếng: cốp.
-- Kiểm: `duoc()` trả về đúng với `{}`. Xem đủ ba kết bằng `?canh=nguoi-doi-dien-cui&ket=0`, `1`, `2`. Bấm W ở giây thứ 5: người đi được ngay trong khung kế tiếp, và bạn đứng thẳng, Bảo vẫn còn cúi.
+- Kiểm: `duoc()` trả về đúng với `{}`. `cham-dien.mjs nguoi-doi-dien-cui` in `DAT`. Xem đủ ba kết bằng `?canh=nguoi-doi-dien-cui&ket=0`, `1`, `2`. Bấm W ở giây thứ 5: người đi được ngay trong khung kế tiếp, và bạn đứng thẳng, Bảo vẫn còn cúi.
 
 #### `mui-lan` Cái kẹp mũi (đợt 2)
 
@@ -391,7 +418,7 @@ Hay gặp · 10 giây · nghỉ 20 phút · ghế dài · vai: Chị Hạnh, B�
 - Kết B: Cả hàng ngồi phía sau đều đã kẹp.
 - Kết C: Chị nhìn sang bạn. Nhìn rất lâu.
 - Diễn: bình thản. Đồ: kẹp phơi đồ. Tiếng: tách.
-- Kiểm: `duoc()` trả về đúng với `{}` khi cờ `mui` đã bật, sai khi chưa có cờ. Xem đủ ba kết bằng `?canh=mui-lan&ket=0`, `1`, `2`. Bấm W ở giây thứ 4: người đi được ngay trong khung kế tiếp, và mọi người gỡ kẹp cùng lúc, coi như không có gì.
+- Kiểm: `duoc()` trả về đúng với `{}` khi cờ `mui` đã bật, sai khi chưa có cờ. `cham-dien.mjs mui-lan` in `DAT`. Xem đủ ba kết bằng `?canh=mui-lan&ket=0`, `1`, `2`. Bấm W ở giây thứ 4: người đi được ngay trong khung kế tiếp, và mọi người gỡ kẹp cùng lúc, coi như không có gì.
 
 #### `gia-cua-khoa` Bảng giá sống (đợt 2)
 
@@ -403,7 +430,7 @@ Hay gặp · 13 giây · nghỉ 25 phút · giá đồ · vai: Khoa, Bảo · kh
 - Kết B: Bảo hỏi: "Còn em?" Khoa nghĩ lâu quá, Bảo bỏ đi.
 - Kết C: Bảo hỏi giá bộ của Khoa. Khoa nhìn trước nhìn sau: "Đừng nói vợ anh."
 - Diễn: chuyên gia, xẹp dần. Đồ: kote, men. Tiếng: không.
-- Kiểm: `duoc()` trả về đúng với `{}`. Xem đủ ba kết bằng `?canh=gia-cua-khoa&ket=0`, `1`, `2`. Bấm W ở giây thứ 5: người đi được ngay trong khung kế tiếp, và khoa liếc đồ bạn, gật nhẹ, không nói giá.
+- Kiểm: `duoc()` trả về đúng với `{}`. `cham-dien.mjs gia-cua-khoa` in `DAT`. Xem đủ ba kết bằng `?canh=gia-cua-khoa&ket=0`, `1`, `2`. Bấm W ở giây thứ 5: người đi được ngay trong khung kế tiếp, và khoa liếc đồ bạn, gật nhẹ, không nói giá.
 
 #### `tra-chu-tu` Ly trà của chú Tư (đợt 2)
 
@@ -415,7 +442,7 @@ Hay gặp · 12 giây · nghỉ 25 phút · bàn thấp · vai: Chú Tư, nhân 
 - Kết B: Bạn hô "Men!" không kiểm soát, chú gật: "Tỉnh chưa?"
 - Kết C: Chú rót ly hai. Bạn nhìn vào máy quay, cầu cứu.
 - Diễn: lịch sự cố gắng. Đồ: bình trà, ly. Tiếng: rót nước rất dài.
-- Kiểm: `duoc()` trả về đúng với `{}`. Xem đủ ba kết bằng `?canh=tra-chu-tu&ket=0`, `1`, `2`. Bấm W ở giây thứ 5: người đi được ngay trong khung kế tiếp, và bạn đặt ly xuống, chú rót đầy lại. Diễn trọn xong thì cờ `tra` bật.
+- Kiểm: `duoc()` trả về đúng với `{}`. `cham-dien.mjs tra-chu-tu` in `DAT`. Xem đủ ba kết bằng `?canh=tra-chu-tu&ket=0`, `1`, `2`. Bấm W ở giây thứ 5: người đi được ngay trong khung kế tiếp, và bạn đặt ly xuống, chú rót đầy lại. Diễn trọn xong thì cờ `tra` bật.
 
 #### `dep-1` Dép ai (đợt 2)
 
@@ -427,7 +454,7 @@ Hay gặp · 11 giây · nghỉ 15 phút · thềm cửa · vai: Chú Tư, Bảo
 - Kết B: Mang luôn, đi rất ngẩng cao đầu.
 - Kết C: Hỏi Bảo. Bảo rút chân vào trong hakama.
 - Diễn: điều tra viên. Đồ: dép tổ ong. Tiếng: dép kéo lẹp kẹp.
-- Kiểm: `duoc()` trả về đúng với `{}`. Xem đủ ba kết bằng `?canh=dep-1&ket=0`, `1`, `2`. Bấm W ở giây thứ 4: người đi được ngay trong khung kế tiếp, và chú nhìn chân bạn. Diễn trọn xong thì cờ `dep` bật.
+- Kiểm: `duoc()` trả về đúng với `{}`. `cham-dien.mjs dep-1` in `DAT`. Xem đủ ba kết bằng `?canh=dep-1&ket=0`, `1`, `2`. Bấm W ở giây thứ 4: người đi được ngay trong khung kế tiếp, và chú nhìn chân bạn. Diễn trọn xong thì cờ `dep` bật.
 
 #### `dep-2` Dép ai, phần hai (đợt 2)
 
@@ -439,7 +466,7 @@ Thỉnh thoảng · 12 giây · nghỉ 15 phút · thềm cửa · vai: Chú Tư
 - Kết B: Vy đọc xong, nhìn xuống chân mình, đi lùi ra.
 - Kết C: Gió thổi tờ giấy dính vào mặt chú.
 - Diễn: giận có giáo dục. Đồ: tờ giấy. Tiếng: không.
-- Kiểm: `duoc()` trả về đúng với `{}` khi cờ `dep` đã bật, sai khi chưa có cờ. Xem đủ ba kết bằng `?canh=dep-2&ket=0`, `1`, `2`. Bấm W ở giây thứ 5: người đi được ngay trong khung kế tiếp, và chú chỉ vào tờ giấy. Diễn trọn xong thì cờ `dep2` bật.
+- Kiểm: `duoc()` trả về đúng với `{}` khi cờ `dep` đã bật, sai khi chưa có cờ. `cham-dien.mjs dep-2` in `DAT`. Xem đủ ba kết bằng `?canh=dep-2&ket=0`, `1`, `2`. Bấm W ở giây thứ 5: người đi được ngay trong khung kế tiếp, và chú chỉ vào tờ giấy. Diễn trọn xong thì cờ `dep2` bật.
 
 #### `dep-3` Dép ai, hồi kết (đợt 2)
 
@@ -451,7 +478,7 @@ Hiếm · 13 giây · nghỉ 30 phút · thềm cửa · vai: Chú Tư, Thầy �
 - Kết B: Thầy: "Dép võ đường rộng rãi." Chú: "Dạ, rộng rãi."
 - Kết C: Chú gỡ tờ giấy xuống, nhai.
 - Diễn: nhận ra sự thật. Đồ: dép, tờ giấy. Tiếng: một tiếng mõ.
-- Kiểm: `duoc()` trả về đúng với `{}` khi cờ `dep2` đã bật, sai khi chưa có cờ. Xem đủ ba kết bằng `?canh=dep-3&ket=0`, `1`, `2`. Bấm W ở giây thứ 5: người đi được ngay trong khung kế tiếp, và hai người cùng nhìn bạn, im lặng.
+- Kiểm: `duoc()` trả về đúng với `{}` khi cờ `dep2` đã bật, sai khi chưa có cờ. `cham-dien.mjs dep-3` in `DAT`. Xem đủ ba kết bằng `?canh=dep-3&ket=0`, `1`, `2`. Bấm W ở giây thứ 5: người đi được ngay trong khung kế tiếp, và hai người cùng nhìn bạn, im lặng.
 
 #### `quat-may` Chiến tranh quạt máy (đợt 2)
 
@@ -463,7 +490,7 @@ Hay gặp · 13 giây · nghỉ 25 phút · cạnh quạt · vai: Bảo, Khoa, V
 - Kết B: Thầy tới, đứng yên trước quạt. Không ai nói gì nữa.
 - Kết C: Vy rút phích. "Tĩnh tâm tự nhiên mát."
 - Diễn: sung sướng theo nhịp quay. Đồ: quạt máy. Tiếng: quạt cọt kẹt.
-- Kiểm: `duoc()` trả về đúng với `{}`. Xem đủ ba kết bằng `?canh=quat-may&ket=0`, `1`, `2`. Bấm W ở giây thứ 5: người đi được ngay trong khung kế tiếp, và quạt quay về phía bạn, ba cái đầu quay theo.
+- Kiểm: `duoc()` trả về đúng với `{}`. `cham-dien.mjs quat-may` in `DAT`. Xem đủ ba kết bằng `?canh=quat-may&ket=0`, `1`, `2`. Bấm W ở giây thứ 5: người đi được ngay trong khung kế tiếp, và quạt quay về phía bạn, ba cái đầu quay theo.
 
 #### `dien-thoai-mokuso` Chuông lúc mokuso (đợt 2)
 
@@ -476,7 +503,7 @@ Hay gặp · 13 giây · nghỉ 30 phút · hàng ngồi · vai: Bảo, Thầy, 
 - Kết B: Bảo nghe máy, thì thầm: "Má, con đang mokuso."
 - Kết C: Tài xế gọi: "Anh ơi, em tới cổng rồi." Ba người cùng định đứng dậy.
 - Diễn: nhắm một mắt. Đồ: điện thoại. Tiếng: rung trên sàn gỗ.
-- Kiểm: `duoc()` trả về đúng với `{}`. Xem đủ ba kết bằng `?canh=dien-thoai-mokuso&ket=0`, `1`, `2`. Bấm W ở giây thứ 5: người đi được ngay trong khung kế tiếp, và mọi người nhắm lại ngay.
+- Kiểm: `duoc()` trả về đúng với `{}`. `cham-dien.mjs dien-thoai-mokuso` in `DAT`. Xem đủ ba kết bằng `?canh=dien-thoai-mokuso&ket=0`, `1`, `2`. Bấm W ở giây thứ 5: người đi được ngay trong khung kế tiếp, và mọi người nhắm lại ngay.
 
 #### `ho-diem` Trọng tài tay ngang (đợt 2)
 
@@ -488,7 +515,7 @@ Hay gặp · 11 giây · nghỉ 25 phút · mép sân · vai: Bảo, nhân vật
 - Kết B: Hai người vào sonkyo, chào, rồi mới đi qua nhau.
 - Kết C: Khoa phất cờ cho người thứ ba vừa lách qua giữa.
 - Diễn: lịch sự bế tắc. Đồ: hai cái quạt giấy làm cờ. Tiếng: chân lướt.
-- Kiểm: `duoc()` trả về đúng với `{}`. Xem đủ ba kết bằng `?canh=ho-diem&ket=0`, `1`, `2`. Bấm W ở giây thứ 4: người đi được ngay trong khung kế tiếp, và bạn bước thẳng, Bảo dạt ra.
+- Kiểm: `duoc()` trả về đúng với `{}`. `cham-dien.mjs ho-diem` in `DAT`. Xem đủ ba kết bằng `?canh=ho-diem&ket=0`, `1`, `2`. Bấm W ở giây thứ 4: người đi được ngay trong khung kế tiếp, và bạn bước thẳng, Bảo dạt ra.
 
 #### `vy-lau-san` Đua lau sàn (đợt 2)
 
@@ -501,7 +528,7 @@ Thỉnh thoảng · 12 giây · nghỉ 30 phút · dọc sảnh · vai: Vy, Bả
 - Kết B: Thầy đứng cuối đường chạy. Cả hai thắng gấp, dừng ngay ngón chân thầy.
 - Kết C: Chú Tư lau rất chậm ở làn ba, về nhất vì đi từ đầu.
 - Diễn: quyết thắng. Đồ: giẻ lau. Tiếng: chân trần dồn dập.
-- Kiểm: `duoc()` trả về đúng với `{}`. Xem đủ ba kết bằng `?canh=vy-lau-san&ket=0`, `1`, `2`. Bấm W ở giây thứ 5: người đi được ngay trong khung kế tiếp, và hai người dạt sang hai bên bạn.
+- Kiểm: `duoc()` trả về đúng với `{}`. `cham-dien.mjs vy-lau-san` in `DAT`. Xem đủ ba kết bằng `?canh=vy-lau-san&ket=0`, `1`, `2`. Bấm W ở giây thứ 5: người đi được ngay trong khung kế tiếp, và hai người dạt sang hai bên bạn.
 
 #### `chi-hanh-doc` Đọc đòn quá giỏi (đợt 2)
 
@@ -514,7 +541,7 @@ Thỉnh thoảng · 11 giây · nghỉ 25 phút · giữa sảnh · vai: Chị H
 - Kết B: Bảo bỏ cuộc quay đi. "Dây hakama tuột rồi."
 - Kết C: Bảo hù được thật. Chị không nhúc nhích. Ba giây sau mới: "A."
 - Diễn: bình thản và cụt hứng. Đồ: không. Tiếng: sàn kẽo kẹt.
-- Kiểm: `duoc()` trả về đúng với `{}`. Xem đủ ba kết bằng `?canh=chi-hanh-doc&ket=0`, `1`, `2`. Bấm W ở giây thứ 4: người đi được ngay trong khung kế tiếp, và chị nói số bước bạn vừa đi.
+- Kiểm: `duoc()` trả về đúng với `{}`. `cham-dien.mjs chi-hanh-doc` in `DAT`. Xem đủ ba kết bằng `?canh=chi-hanh-doc&ket=0`, `1`, `2`. Bấm W ở giây thứ 4: người đi được ngay trong khung kế tiếp, và chị nói số bước bạn vừa đi.
 
 #### `chup-anh` Chụp ảnh đội (đợt 2)
 
@@ -527,7 +554,7 @@ Thỉnh thoảng · 13 giây · nghỉ 40 phút · giữa sảnh · vai: Khoa, B
 - Kết B: Lần hai Khoa chạy, trượt, có mặt trong ảnh dưới dạng một vệt mờ.
 - Kết C: Chụp được, chỉ thầy đứng phía sau là cười.
 - Diễn: gồng, tan rã. Đồ: điện thoại. Tiếng: tiếng tách.
-- Kiểm: `duoc()` trả về đúng với `{}`. Xem đủ ba kết bằng `?canh=chup-anh&ket=0`, `1`, `2`. Bấm W ở giây thứ 5: người đi được ngay trong khung kế tiếp, và mọi người vẫy bạn vào hàng.
+- Kiểm: `duoc()` trả về đúng với `{}`. `cham-dien.mjs chup-anh` in `DAT`. Xem đủ ba kết bằng `?canh=chup-anh&ket=0`, `1`, `2`. Bấm W ở giây thứ 5: người đi được ngay trong khung kế tiếp, và mọi người vẫy bạn vào hàng.
 
 #### `muon-bang` Mượn chút (đợt 2)
 
@@ -539,7 +566,7 @@ Hay gặp · 11 giây · nghỉ 20 phút · ghế dài · vai: Bảo, nhân vậ
 - Kết B: Bảo trả lại: một chiếc kote. Chiếc kia "đang phơi".
 - Kết C: Bảo mượn luôn chỗ ngồi.
 - Diễn: rộng lượng cạn dần. Đồ: tenugui, dây, kote. Tiếng: không.
-- Kiểm: `duoc()` trả về đúng với `{}`. Xem đủ ba kết bằng `?canh=muon-bang&ket=0`, `1`, `2`. Bấm W ở giây thứ 4: người đi được ngay trong khung kế tiếp, và bảo ôm đồ đứng nghiêm.
+- Kiểm: `duoc()` trả về đúng với `{}`. `cham-dien.mjs muon-bang` in `DAT`. Xem đủ ba kết bằng `?canh=muon-bang&ket=0`, `1`, `2`. Bấm W ở giây thứ 4: người đi được ngay trong khung kế tiếp, và bảo ôm đồ đứng nghiêm.
 
 #### `sua-dong-tac` Chuỗi sửa lỗi (đợt 2)
 
@@ -551,7 +578,7 @@ Hay gặp · 14 giây · nghỉ 30 phút · góc tập · vai: Vy, Khoa, Chú T�
 - Kết B: Người mới quay lại, sửa tay cho thầy. Đúng thật.
 - Kết C: Sửa xong cả hàng cầm ngược hết.
 - Diễn: ai cũng là sư phụ. Đồ: shinai. Tiếng: không.
-- Kiểm: `duoc()` trả về đúng với `{}`. Xem đủ ba kết bằng `?canh=sua-dong-tac&ket=0`, `1`, `2`. Bấm W ở giây thứ 6: người đi được ngay trong khung kế tiếp, và cả hàng quay sang nhìn tay bạn.
+- Kiểm: `duoc()` trả về đúng với `{}`. `cham-dien.mjs sua-dong-tac` in `DAT`. Xem đủ ba kết bằng `?canh=sua-dong-tac&ket=0`, `1`, `2`. Bấm W ở giây thứ 6: người đi được ngay trong khung kế tiếp, và cả hàng quay sang nhìn tay bạn.
 
 ### Phản ứng theo người chơi
 
@@ -566,7 +593,7 @@ Hay gặp · 13 giây · nghỉ 10 phút · giữa sảnh · vai: nhân vật c�
 - Kết B: Thì thầm với NPC: "Chắc đi lấy nước." Cả hai gật.
 - Kết C: Tự bấm thử phím tưởng tượng, tự đi được, giật mình.
 - Diễn: chán, tò mò, chột dạ. Đồ: bánh mì. Tiếng: gõ kính.
-- Kiểm: `duoc()` trả về đúng với `{ dungYen: 60 }`, sai với `dungYen: 59`. Xem đủ ba kết bằng `?canh=bo-quen&ket=0`, `1`, `2`. Bấm W ở giây thứ 5: người đi được ngay trong khung kế tiếp, và bánh mì biến mất, nuốt vội.
+- Kiểm: `duoc()` trả về đúng với `{ dungYen: 60 }`, sai với `dungYen: 59`. `cham-dien.mjs bo-quen` in `DAT`. Xem đủ ba kết bằng `?canh=bo-quen&ket=0`, `1`, `2`. Bấm W ở giây thứ 5: người đi được ngay trong khung kế tiếp, và bánh mì biến mất, nuốt vội.
 
 #### `bo-quen-lau` Bạn đi thật rồi (đợt 2)
 
@@ -578,7 +605,7 @@ Thỉnh thoảng · 14 giây · nghỉ 20 phút · giữa sảnh · vai: nhân v
 - Kết B: Có người vào quét, quét luôn quanh chân nhân vật.
 - Kết C: Họ bắt đầu đóng vai bạn: "Để tao đánh men, à hụt."
 - Diễn: tan ca. Đồ: chổi, dép. Tiếng: tiếng thở dài tập thể.
-- Kiểm: `duoc()` trả về đúng với `{ dungYen: 180 }`, sai với `dungYen: 179`. Xem đủ ba kết bằng `?canh=bo-quen-lau&ket=0`, `1`, `2`. Bấm W ở giây thứ 6: người đi được ngay trong khung kế tiếp, và về vị trí trong nửa giây.
+- Kiểm: `duoc()` trả về đúng với `{ dungYen: 180 }`, sai với `dungYen: 179`. `cham-dien.mjs bo-quen-lau` in `DAT`. Xem đủ ba kết bằng `?canh=bo-quen-lau&ket=0`, `1`, `2`. Bấm W ở giây thứ 6: người đi được ngay trong khung kế tiếp, và về vị trí trong nửa giây.
 
 #### `thua-1` Thua về (đợt 1)
 
@@ -591,7 +618,7 @@ Hay gặp · 10 giây · nghỉ 10 phút · cửa sảnh · vai: nhân vật c�
 - Kết B: Chỉ vào chân mình, mắng nó.
 - Kết C: Chú Tư đưa ly trà. Không nói gì. Đỡ hẳn.
 - Diễn: tiếc, rồi tỉnh ra. Đồ: không. Tiếng: không.
-- Kiểm: `duoc()` trả về đúng với `{ tranVua: "thua" }`, sai với `tranVua: null`. Xem đủ ba kết bằng `?canh=thua-1&ket=0`, `1`, `2`. Bấm W ở giây thứ 4: người đi được ngay trong khung kế tiếp, và hít một hơi, về tư thế.
+- Kiểm: `duoc()` trả về đúng với `{ tranVua: "thua" }`, sai với `tranVua: null`. `cham-dien.mjs thua-1` in `DAT`. Xem đủ ba kết bằng `?canh=thua-1&ket=0`, `1`, `2`. Bấm W ở giây thứ 4: người đi được ngay trong khung kế tiếp, và hít một hơi, về tư thế.
 
 #### `thua-3` Thua ba trận (đợt 2)
 
@@ -603,7 +630,7 @@ Hay gặp · 13 giây · nghỉ 20 phút · cửa sảnh · vai: nhân vật c�
 - Kết B: Chú Tư rót trà. Mùi trà làm bạn quên hẳn trận đấu.
 - Kết C: Cọc rơm được đẩy tới trước mặt: đối thủ vừa sức.
 - Diễn: ngượng vì được thương. Đồ: ghế, ly trà. Tiếng: sảnh im bớt.
-- Kiểm: `duoc()` trả về đúng với `{ thuaLien: 3 }`, sai với `thuaLien: 2`. Xem đủ ba kết bằng `?canh=thua-3&ket=0`, `1`, `2`. Bấm W ở giây thứ 5: người đi được ngay trong khung kế tiếp, và mọi người giải tán như tình cờ.
+- Kiểm: `duoc()` trả về đúng với `{ thuaLien: 3 }`, sai với `thuaLien: 2`. `cham-dien.mjs thua-3` in `DAT`. Xem đủ ba kết bằng `?canh=thua-3&ket=0`, `1`, `2`. Bấm W ở giây thứ 5: người đi được ngay trong khung kế tiếp, và mọi người giải tán như tình cờ.
 
 #### `thua-5` Đánh thử cọc rơm (đợt 2)
 
@@ -616,7 +643,7 @@ Thỉnh thoảng · 13 giây · nghỉ 40 phút · góc tập · vai: nhân vậ
 - Kết B: Bảng tên võ đường: thẻ cọc rơm được treo cao hơn một hàng.
 - Kết C: Thắng! Chạy một vòng. Chào lại cọc rơm, lễ phép.
 - Diễn: mong manh. Đồ: cọc rơm. Tiếng: rơm xào xạc.
-- Kiểm: `duoc()` trả về đúng với `{ thuaLien: 5 }`, sai với `thuaLien: 4`. Xem đủ ba kết bằng `?canh=thua-5&ket=0`, `1`, `2`. Bấm W ở giây thứ 5: người đi được ngay trong khung kế tiếp, và chào cọc rơm rồi thôi.
+- Kiểm: `duoc()` trả về đúng với `{ thuaLien: 5 }`, sai với `thuaLien: 4`. `cham-dien.mjs thua-5` in `DAT`. Xem đủ ba kết bằng `?canh=thua-5&ket=0`, `1`, `2`. Bấm W ở giây thứ 5: người đi được ngay trong khung kế tiếp, và chào cọc rơm rồi thôi.
 
 #### `thang-1` Thắng về (đợt 1)
 
@@ -629,7 +656,7 @@ Hay gặp · 9 giây · nghỉ 10 phút · cửa sảnh · vai: nhân vật củ
 - Kết B: Bảo hỏi: "Anh mới tới hả?"
 - Kết C: Chị Hạnh, không ngẩng lên: "Men thứ hai đẹp." Cười cả buổi.
 - Diễn: giấu đầu hở đuôi. Đồ: không. Tiếng: bước chân cố ý hơi to.
-- Kiểm: `duoc()` trả về đúng với `{ tranVua: "thang" }`, sai với `tranVua: null`. Xem đủ ba kết bằng `?canh=thang-1&ket=0`, `1`, `2`. Bấm W ở giây thứ 4: người đi được ngay trong khung kế tiếp, và thôi không khoe nữa.
+- Kiểm: `duoc()` trả về đúng với `{ tranVua: "thang" }`, sai với `tranVua: null`. `cham-dien.mjs thang-1` in `DAT`. Xem đủ ba kết bằng `?canh=thang-1&ket=0`, `1`, `2`. Bấm W ở giây thứ 4: người đi được ngay trong khung kế tiếp, và thôi không khoe nữa.
 
 #### `thang-5` Chuỗi thắng (đợt 2)
 
@@ -641,7 +668,7 @@ Thỉnh thoảng · 12 giây · nghỉ 30 phút · cửa sảnh · vai: nhân v�
 - Kết B: Khoa định giá lại đồ bạn: "Tăng rồi."
 - Kết C: Thầy gọi tên bạn. "Lau sàn."
 - Diễn: thần thái rồi về với đất. Đồ: bút lông. Tiếng: bước chân vang.
-- Kiểm: `duoc()` trả về đúng với `{ thangLien: 5 }`, sai với `thangLien: 4`. Xem đủ ba kết bằng `?canh=thang-5&ket=0`, `1`, `2`. Bấm W ở giây thứ 5: người đi được ngay trong khung kế tiếp, và mọi người bình thường lại. Diễn trọn xong thì cờ `chuoi` bật.
+- Kiểm: `duoc()` trả về đúng với `{ thangLien: 5 }`, sai với `thangLien: 4`. `cham-dien.mjs thang-5` in `DAT`. Xem đủ ba kết bằng `?canh=thang-5&ket=0`, `1`, `2`. Bấm W ở giây thứ 5: người đi được ngay trong khung kế tiếp, và mọi người bình thường lại. Diễn trọn xong thì cờ `chuoi` bật.
 
 #### `dut-chuoi` Đứt chuỗi thắng (đợt 2)
 
@@ -653,7 +680,7 @@ Thỉnh thoảng · 10 giây · nghỉ 20 phút · cửa sảnh · vai: nhân v�
 - Kết B: Mặt sau: danh sách đi chợ.
 - Kết C: Bảo ăn luôn tấm giấy.
 - Diễn: nhanh trí. Đồ: tấm giấy. Tiếng: giấy sột.
-- Kiểm: `duoc()` trả về đúng với `{ tranVua: "thua" }` khi cờ `chuoi` đã bật, sai với `tranVua: null`, sai khi chưa có cờ. Xem đủ ba kết bằng `?canh=dut-chuoi&ket=0`, `1`, `2`. Bấm W ở giây thứ 4: người đi được ngay trong khung kế tiếp, và bảo giấu tấm giấy sau lưng.
+- Kiểm: `duoc()` trả về đúng với `{ tranVua: "thua" }` khi cờ `chuoi` đã bật, sai với `tranVua: null`, sai khi chưa có cờ. `cham-dien.mjs dut-chuoi` in `DAT`. Xem đủ ba kết bằng `?canh=dut-chuoi&ket=0`, `1`, `2`. Bấm W ở giây thứ 4: người đi được ngay trong khung kế tiếp, và bảo giấu tấm giấy sau lưng.
 
 #### `khuya` Nửa đêm (đợt 2)
 
@@ -665,7 +692,7 @@ Hay gặp · 13 giây · nghỉ 30 phút · giữa sảnh · vai: nhân vật c�
 - Kết B: Mộng du tập suburi, rất đúng kỹ thuật, hơn lúc thức.
 - Kết C: Chăn từ đâu rơi xuống vai. Chú Tư rón rén đi ra.
 - Diễn: díp mắt. Đồ: shinai, chăn, đồng hồ. Tiếng: dế kêu, thạch sùng.
-- Kiểm: `duoc()` trả về đúng với `{ gio: 23 }`, sai với `gio: 4`. Xem đủ ba kết bằng `?canh=khuya&ket=0`, `1`, `2`. Bấm W ở giây thứ 5: người đi được ngay trong khung kế tiếp, và mở mắt, tỉnh được đúng bốn giây.
+- Kiểm: `duoc()` trả về đúng với `{ gio: 23 }`, sai với `gio: 4`. `cham-dien.mjs khuya` in `DAT`. Xem đủ ba kết bằng `?canh=khuya&ket=0`, `1`, `2`. Bấm W ở giây thứ 5: người đi được ngay trong khung kế tiếp, và mở mắt, tỉnh được đúng bốn giây.
 
 #### `sang-som` Sáng tinh mơ (đợt 2)
 
@@ -677,7 +704,7 @@ Hay gặp · 11 giây · nghỉ 30 phút · thềm cửa · vai: nhân vật c�
 - Kết B: Chú dừng giữa động tác. Chú ngủ rồi.
 - Kết C: Chú: "Tuổi trẻ dậy sớm vậy là có chuyện buồn hả con?"
 - Diễn: ngái ngủ và rạng rỡ. Đồ: shinai, bình trà. Tiếng: gà gáy xa.
-- Kiểm: `duoc()` trả về đúng với `{ gio: 4 }`, sai với `gio: 7`. Xem đủ ba kết bằng `?canh=sang-som&ket=0`, `1`, `2`. Bấm W ở giây thứ 4: người đi được ngay trong khung kế tiếp, và chú vẫn tập một mình.
+- Kiểm: `duoc()` trả về đúng với `{ gio: 4 }`, sai với `gio: 7`. `cham-dien.mjs sang-som` in `DAT`. Xem đủ ba kết bằng `?canh=sang-som&ket=0`, `1`, `2`. Bấm W ở giây thứ 4: người đi được ngay trong khung kế tiếp, và chú vẫn tập một mình.
 
 #### `lau-khong-gap` Lâu quá không gặp (đợt 2)
 
@@ -689,7 +716,7 @@ Hay gặp · 13 giây · nghỉ 60 phút · cửa sảnh · vai: nhân vật c�
 - Kết B: Chị Hạnh đưa lại cây kiếm, đã bôi dầu sẵn. "Biết em sẽ quay lại."
 - Kết C: Con nhện dọn đồ dời nhà, quay lại chào.
 - Diễn: ngại, ấm lòng. Đồ: mạng nhện, shinai. Tiếng: cửa kéo kẽo kẹt.
-- Kiểm: `duoc()` trả về đúng với `{ vangNgay: 3 }`, sai với `vangNgay: 2`. Xem đủ ba kết bằng `?canh=lau-khong-gap&ket=0`, `1`, `2`. Bấm W ở giây thứ 5: người đi được ngay trong khung kế tiếp, và mọi người vẫy tay.
+- Kiểm: `duoc()` trả về đúng với `{ vangNgay: 3 }`, sai với `vangNgay: 2`. `cham-dien.mjs lau-khong-gap` in `DAT`. Xem đủ ba kết bằng `?canh=lau-khong-gap&ket=0`, `1`, `2`. Bấm W ở giây thứ 5: người đi được ngay trong khung kế tiếp, và mọi người vẫy tay.
 
 #### `do-moi` Đồ mới (đợt 2)
 
@@ -701,7 +728,7 @@ Hay gặp · 11 giây · nghỉ 15 phút · phòng thay đồ ra sảnh · vai: 
 - Kết B: Màu chàm dính hết ra tay. Lỡ quệt lên mặt.
 - Kết C: Áo mới kêu sột soạt, mokuso ai cũng nghe.
 - Diễn: trưng bày. Đồ: tem giá. Tiếng: vải mới sột soạt.
-- Kiểm: `duoc()` trả về đúng với `{ doMoi: true }`, sai với `doMoi: false`. Xem đủ ba kết bằng `?canh=do-moi&ket=0`, `1`, `2`. Bấm W ở giây thứ 4: người đi được ngay trong khung kế tiếp, và đi lại bình thường, tem vẫn còn.
+- Kiểm: `duoc()` trả về đúng với `{ doMoi: true }`, sai với `doMoi: false`. `cham-dien.mjs do-moi` in `DAT`. Xem đủ ba kết bằng `?canh=do-moi&ket=0`, `1`, `2`. Bấm W ở giây thứ 4: người đi được ngay trong khung kế tiếp, và đi lại bình thường, tem vẫn còn.
 
 #### `len-cap` Thẻ tên lên hàng (đợt 2)
 
@@ -713,7 +740,7 @@ Hay gặp · 13 giây · nghỉ 60 phút · trước bảng tên · vai: nhân v
 - Kết B: Vy: "Chúc mừng! Giờ anh dạy em nhé." Mặt bạn tái đi.
 - Kết C: Thẻ hơi nghiêng. Cả đêm không ai ngủ được cho tới khi có người chỉnh lại.
 - Diễn: rưng rưng, hoảng nhẹ. Đồ: thẻ gỗ. Tiếng: gỗ gõ gỗ.
-- Kiểm: `duoc()` trả về đúng với `{ lenCap: true }`, sai với `lenCap: false`. Xem đủ ba kết bằng `?canh=len-cap&ket=0`, `1`, `2`. Bấm W ở giây thứ 5: người đi được ngay trong khung kế tiếp, và chỉnh thẻ lại ngay ngắn.
+- Kiểm: `duoc()` trả về đúng với `{ lenCap: true }`, sai với `lenCap: false`. `cham-dien.mjs len-cap` in `DAT`. Xem đủ ba kết bằng `?canh=len-cap&ket=0`, `1`, `2`. Bấm W ở giây thứ 5: người đi được ngay trong khung kế tiếp, và chỉnh thẻ lại ngay ngắn.
 
 ### Hiếm
 
@@ -728,7 +755,7 @@ Hiếm · 14 giây · nghỉ 90 phút · sân ở sảnh · vai: Bảo, Chị H�
 - Kết B: Bảo ăn mừng tiếp nhưng chậm dần, chuyển thành bài khởi động.
 - Kết C: Chị Hạnh: "Đẹp lắm. Tiếc thật." Chụp một tấm.
 - Diễn: đỉnh cao và vực thẳm. Đồ: cờ trọng tài. Tiếng: trống, rồi tắt.
-- Kiểm: `duoc()` trả về đúng với `{}`. Xem đủ ba kết bằng `?canh=an-mung-som&ket=0`, `1`, `2`. Bấm W ở giây thứ 6: người đi được ngay trong khung kế tiếp, và trận tập tan, ai về chỗ nấy.
+- Kiểm: `duoc()` trả về đúng với `{}`. `cham-dien.mjs an-mung-som` in `DAT`. Xem đủ ba kết bằng `?canh=an-mung-som&ket=0`, `1`, `2`. Bấm W ở giây thứ 6: người đi được ngay trong khung kế tiếp, và trận tập tan, ai về chỗ nấy.
 
 #### `thay-cuoi` Thầy cười (đợt 2)
 
@@ -740,7 +767,7 @@ Rất hiếm · 12 giây · nghỉ 240 phút · giữa sảnh · vai: Thầy, nh
 - Kết B: Bảo khóc.
 - Kết C: Khóe miệng về chỗ cũ. "Các em nhìn gì?" Sau này không ai tin bạn đã thấy.
 - Diễn: nửa phân. Đồ: tờ giấy. Tiếng: im tới nghe được ruồi.
-- Kiểm: `duoc()` trả về đúng với `{ lanVao: 15 }`, sai với `lanVao: 14`. Xem đủ ba kết bằng `?canh=thay-cuoi&ket=0`, `1`, `2`. Bấm W ở giây thứ 5: người đi được ngay trong khung kế tiếp, và thầy đã nghiêm lại, bạn không chắc mình thấy gì.
+- Kiểm: `duoc()` trả về đúng với `{ lanVao: 15 }`, sai với `lanVao: 14`. `cham-dien.mjs thay-cuoi` in `DAT`. Xem đủ ba kết bằng `?canh=thay-cuoi&ket=0`, `1`, `2`. Bấm W ở giây thứ 5: người đi được ngay trong khung kế tiếp, và thầy đã nghiêm lại, bạn không chắc mình thấy gì.
 
 #### `coc-rom-song` Cọc rơm (đợt 2)
 
@@ -752,7 +779,7 @@ Rất hiếm · 12 giây · nghỉ 240 phút · góc tập · vai: nhân vật c
 - Kết B: Lần này có gió. Có gió không?
 - Kết C: Hôm sau thẻ tên cọc rơm có thật trên bảng.
 - Diễn: vô tư. Đồ: cọc rơm. Tiếng: rơm sột một tiếng.
-- Kiểm: `duoc()` trả về đúng với `{ gio: 22 }`, sai với `gio: 4`. Xem đủ ba kết bằng `?canh=coc-rom-song&ket=0`, `1`, `2`. Bấm W ở giây thứ 5: người đi được ngay trong khung kế tiếp, và cọc rơm đứng yên như chưa từng.
+- Kiểm: `duoc()` trả về đúng với `{ gio: 22 }`, sai với `gio: 4`. `cham-dien.mjs coc-rom-song` in `DAT`. Xem đủ ba kết bằng `?canh=coc-rom-song&ket=0`, `1`, `2`. Bấm W ở giây thứ 5: người đi được ngay trong khung kế tiếp, và cọc rơm đứng yên như chưa từng.
 
 #### `doi-vai` Đổi vai (đợt 1)
 
@@ -764,7 +791,7 @@ Hiếm · 13 giây · nghỉ 180 phút · giữa sảnh · vai: nhân vật củ
 - Kết B: Quay sang chị Hạnh: "Con này không nghe lời."
 - Kết C: Tự vào seme, hết stamina, thở dốc.
 - Diễn: nghiêm nghị của huấn luyện viên. Đồ: không. Tiếng: tiếng nhấp chuột.
-- Kiểm: `duoc()` trả về đúng với `{ dungYen: 45, lanVao: 8 }`, sai với `dungYen: 44`. Xem đủ ba kết bằng `?canh=doi-vai&ket=0`, `1`, `2`. Bấm W ở giây thứ 5: người đi được ngay trong khung kế tiếp, và giật mình, đổi lại vai ngay.
+- Kiểm: `duoc()` trả về đúng với `{ dungYen: 45, lanVao: 8 }`, sai với `dungYen: 44`. `cham-dien.mjs doi-vai` in `DAT`. Xem đủ ba kết bằng `?canh=doi-vai&ket=0`, `1`, `2`. Bấm W ở giây thứ 5: người đi được ngay trong khung kế tiếp, và giật mình, đổi lại vai ngay.
 
 #### `mua-dot` Mưa dột (đợt 2)
 
@@ -776,7 +803,7 @@ Hiếm · 14 giây · nghỉ 180 phút · giữa sảnh · vai: Chú Tư, Bảo,
 - Kết B: Thầy bước đúng giữa các giọt, khô nguyên.
 - Kết C: Chú Tư uống ly vừa hứng: "Nhạt hơn trà chú."
 - Diễn: chịu trận. Đồ: ly, men, xô. Tiếng: mưa mái tôn, tách tách.
-- Kiểm: `duoc()` trả về đúng với `{}`. Xem đủ ba kết bằng `?canh=mua-dot&ket=0`, `1`, `2`. Bấm W ở giây thứ 6: người đi được ngay trong khung kế tiếp, và mọi người hứng nước tiếp quanh bạn.
+- Kiểm: `duoc()` trả về đúng với `{}`. `cham-dien.mjs mua-dot` in `DAT`. Xem đủ ba kết bằng `?canh=mua-dot&ket=0`, `1`, `2`. Bấm W ở giây thứ 6: người đi được ngay trong khung kế tiếp, và mọi người hứng nước tiếp quanh bạn.
 
 #### `hop-mat-doi-thu` Đối thủ ghé chơi (đợt 2)
 
@@ -788,7 +815,7 @@ Hiếm · 13 giây · nghỉ 120 phút · cửa sảnh · vai: nhân vật của
 - Kết B: Cùng rút ra... danh thiếp quán phở gần đó.
 - Kết C: Hỏi: "Đòn cuối của anh, chỉ lại được không?" Hai người tập tới khuya, bạn thấy bóng họ sau shoji.
 - Diễn: căng rồi hiền. Đồ: tenugui. Tiếng: trống trầm, tắt phụt.
-- Kiểm: `duoc()` trả về đúng với `{ tranVua: "thua", lanVao: 5 }`, sai với `lanVao: 4`. Xem đủ ba kết bằng `?canh=hop-mat-doi-thu&ket=0`, `1`, `2`. Bấm W ở giây thứ 5: người đi được ngay trong khung kế tiếp, và đối thủ cúi chào bạn.
+- Kiểm: `duoc()` trả về đúng với `{ tranVua: "thua", lanVao: 5 }`, sai với `lanVao: 4`. `cham-dien.mjs hop-mat-doi-thu` in `DAT`. Xem đủ ba kết bằng `?canh=hop-mat-doi-thu&ket=0`, `1`, `2`. Bấm W ở giây thứ 5: người đi được ngay trong khung kế tiếp, và đối thủ cúi chào bạn.
 
 ## 9. Chín gói ăn mừng
 

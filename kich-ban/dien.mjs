@@ -18,7 +18,10 @@ export async function taiNguoi({ THREE, GLTFLoader, goc, nguoi, doc = async (f) 
       o.quaternion.copy(nghi.clone().invert()).multiply(q).multiply(nghi).multiply(q0);
     });
   }
-  const d = { goc: goc3, xuong, hinh, dauNghi: null, datMat,
+  // dáng nghỉ của từng xương trong hệ của người (p, q) và trong hệ của xương cha (pl, ql): may-dung.mjs dựng tư thế từ đây
+  g.scene.updateMatrixWorld(true);
+  const nghi = Object.fromEntries(Object.entries(xuong).map(([n, b]) => [n, { cha: b.parent?.isBone ? b.parent.name : null, p: b.getWorldPosition(new THREE.Vector3()).toArray(), q: b.getWorldQuaternion(new THREE.Quaternion()).toArray(), pl: b.position.toArray(), ql: b.quaternion.toArray() }]));
+  const d = { goc: goc3, nguoi3: g.scene, xuong, hinh, nghi, tamMat: mat.map(({ o }) => o.getWorldPosition(new THREE.Vector3()).toArray()), dauNghi: null, datMat, dungMay: () => may.stopAllAction(),
     async mo(ma) {
       const J = await doc(`${ma}.${nguoi}.json`), clip = THREE.AnimationClip.findByName(g.animations, ma);
       if (!clip) throw new Error("chưa có động tác " + ma);
