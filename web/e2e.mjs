@@ -95,6 +95,17 @@ if (process.env.CLIP) {
     errors.splice(0, errors.length, ...errors.filter((e) => !/ERR_FAILED/.test(e)));
     await finish();
   }
+  if (process.env.CLIP === "hinh") { // từng mức chất lượng ở đúng một khoảnh khắc, kèm thời gian vẽ
+    await page.evaluate(() => { window.kendo.courts.only = null; });
+    await page.select("#rank", "8"); await page.select("#rank2", "9"); await begin("xem"); await go(7);
+    for (const id of ["cao", "vua", "thap", "nhe"]) {
+      await page.evaluate(async (q) => { const k = window.kendo; k.quality.set(q); await k.courts.queue; }, id);
+      const ms = await page.evaluate(() => { const k = window.kendo, gl = k.courts.renderer.getContext(), px = new Uint8Array(4); const one = () => { k.advance(0, true); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); }; one(); one(); const t = performance.now(); for (let i = 0; i < 4; i++) one(); return { ms: Math.round((performance.now() - t) / 4), tam_giac: k.courts.renderer.info.render.triangles, san: k.courts.id }; });
+      console.log(`mức ${id}`, JSON.stringify(ms)); await shot(`hinh-${CANH}-${id}`);
+      assert.equal(ms.san, id === "nhe" ? "dojo" : CANH);
+    }
+    await finish();
+  }
   if (process.env.CLIP === "san") { // một trận đủ ba phút trên sân thật, rồi đổi sân qua lại
     assert.equal(await page.evaluate(() => window.kendo.courts.id), CANH, "mở đúng sân");
     const seeable = async (when) => { // từ máy quay thấy được đầu và hông cả hai người

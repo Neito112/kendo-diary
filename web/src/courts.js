@@ -2,6 +2,7 @@
 import * as THREE from "three";
 import { napCanh } from "../canh/nap-canh.js";
 import { buildDojo } from "./dojo.js";
+import { SunShadow } from "./quality.js";
 
 // ready: đã có tệp trong /canh. ranked: sàn gỗ, được dùng cho đấu hạng. roam: máy quay không ra quá số mét này tính từ tâm sân.
 export const COURTS = [
@@ -28,7 +29,7 @@ export class Courts {
   // screen: { show(tên sân), progress(0..1), hide(), fail(tên sân) }
   // only: tên sân ép dùng ở mọi nơi. Bài kiểm mở ?canh=dojo để khỏi phải tải cảnh nặng.
   constructor({ scene, renderer, camera, root = "../canh", screen, only = null }) {
-    Object.assign(this, { scene, renderer, camera, root, screen, only, now: null, stage: null, wanted: null, loading: false, queue: Promise.resolve() });
+    Object.assign(this, { scene, renderer, camera, root, screen, only, now: null, stage: null, shade: null, shadow: 1024, every: 1, wanted: null, loading: false, queue: Promise.resolve() });
   }
   get id() { return this.now?.id ?? null; }
   // Đổi sân. Trả về tên sân thật sự đang dùng: tải hỏng thì là "dojo". Gọi dồn dập thì chỉ lần cuối được nạp.
@@ -39,16 +40,18 @@ export class Courts {
   }
   async load(id) {
     const c = [...COURTS, ...ROOMS].find((x) => x.id === id && x.ready);
-    this.stage?.go(); this.stage = this.now = null;
+    this.drop();
     if (c) {
       this.loading = true; this.screen.show(c.name);
       try {
         this.stage = await this.fetch(c); this.now = c;
         this.camera.updateMatrixWorld();
+        if (this.stage.sun) this.shade = new SunShadow(this.scene, this.stage, this.renderer, this.camera);
+        this.tune(this.shadow, this.every);
         await this.renderer.compileAsync(this.scene, this.camera);
       } catch (e) {
         console.warn("Không tải được sân", c.id, e);
-        this.stage?.go(); this.stage = this.now = null;
+        this.drop();
       }
       this.loading = false;
     }
@@ -59,6 +62,9 @@ export class Courts {
     this.screen.hide();
     return this.id;
   }
+  drop() { this.shade?.go(); this.stage?.go(); this.shade = this.stage = this.now = null; }
+  // Cỡ bóng của người và mấy khung vẽ lại một lần, theo mức chất lượng
+  tune(shadow, every) { Object.assign(this, { shadow, every }); if (this.shade) { this.shade.size(shadow); this.shade.every = every; } }
   fetch(c) {
     return new Promise((ok, no) => {
       let timer, gone = false;
@@ -70,7 +76,10 @@ export class Courts {
     });
   }
   // Mỗi khung hình: nắng của sàn đơn giản đi theo hai người, máy quay không chui vào cột hay dây.
-  follow(a, b) { this.stage?.follow?.((a.x + b.x) / 2, (a.z + b.z) / 2); }
+  follow(a, b) {
+    const x = (a.x + b.x) / 2, z = (a.z + b.z) / 2;
+    this.stage?.follow?.(x, z); this.shade?.follow(x, z, Math.max(3.2, Math.hypot(a.x - b.x, a.z - b.z) / 2 + 2));
+  }
   hold(pos) { const r = this.now?.roam ?? 7.6; pos.x = Math.min(r, Math.max(-r, pos.x)); pos.z = Math.min(r, Math.max(-r, pos.z)); }
   // Từ máy quay nhìn tới một điểm có vật gì của sân chắn không. Chỉ bài kiểm dùng, chậm.
   blocked(x, y, z, camera = this.camera) {

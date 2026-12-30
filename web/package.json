@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "test": "node wasm-test.mjs",
+    "test": "node wasm-test.mjs && node quality-test.mjs",
     "e2e": "node e2e.mjs"
   },
   "dependencies": {

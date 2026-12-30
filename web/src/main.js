@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { ACT, EV, FLAG, KEY, MOVE, PHASE, RESULT, loadCore } from "./core.js";
 import { COURTS, PLAIN, Courts } from "./courts.js";
+import { QUALITY, Quality } from "./quality.js";
 import { Figure } from "./figure.js";
 import { InputView, buildInputs } from "./inputs.js";
 import { sound, wake } from "./audio.js";
@@ -21,7 +22,9 @@ const core = await loadCore(bytes);
 
 // ---------- Hình
 const canvas = $("#view");
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+const renderer = (() => {
+  try { return new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" }); } catch { throw new Error("trình duyệt đang tắt đồ họa 3D. Bật mục tăng tốc phần cứng (hardware acceleration) trong cài đặt trình duyệt rồi mở lại."); }
+})();
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 const scene = new THREE.Scene();
@@ -34,20 +37,30 @@ const courts = new Courts({ scene, renderer, camera, only: params.get("canh"), s
 } });
 const figs = [new Figure(scene, { clay: 0xb9b6b0, ribbon: 0xb3231d }), new Figure(scene, { clay: 0x6d7076, ribbon: 0xf1ede4 })];
 
+const quality = new Quality({
+  renderer, store, calm: () => !running || !!after.review.on,
+  apply(l) { resize(); courts.tune(l.shadow, l.every); pickCourt(); },
+  changed() {
+    for (const e of document.querySelectorAll(".quality")) e.value = quality.choice;
+    $("#court-note").textContent = quality.level.plain ? "Mức hình Rất nhẹ dùng sàn đơn giản thay cho sân đã chọn." : "";
+  },
+});
+if (manual) quality.choice = params.get("hinh") ?? "cao"; // kiểm thử không tự đổi mức
+// Mức Rất nhẹ thay mọi sân bằng sàn đơn giản, sân đã chọn vẫn được nhớ.
+const pickCourt = () => courts.use(quality.level.plain ? PLAIN.id : opt.court);
 function resize() {
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2) * (store.get("scale", 1)));
+  renderer.setPixelRatio(quality.ratio(innerWidth, innerHeight));
   renderer.setSize(innerWidth, innerHeight, false);
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
 }
 addEventListener("resize", () => { resize(); if (manual) advance(0, true); });
-resize();
 
 // ---------- Cài đặt
 const MODES = {
   dau: { id: 0, name: "Đấu với máy" }, do: { id: 1, name: "Tập đỡ" }, danh: { id: 2, name: "Tập đánh" }, xem: { id: 3, name: "Xem hai máy đấu" }, dongtac: { id: 2, name: "Xem từng động tác" },
 };
-const opt = Object.assign({ rank: 3, rank2: 6, side: 1, zoom: 1, first: false, hint: true, minutes: 3, nitou: false, keys: true, court: "san1" }, store.get("opt", {}));
+const opt = Object.assign({ rank: 3, rank2: 6, side: 1, zoom: 1, first: false, hint: true, minutes: 3, nitou: false, keys: true, court: "san1", fps: false }, store.get("opt", {}));
 const saveOpt = () => store.set("opt", opt);
 const defaults = core.tuning();
 const DEFAULTS = Object.fromEntries(defaults.map((t) => [t.key, t.value]));
@@ -65,7 +78,13 @@ $("#minutes").onchange = (e) => { opt.minutes = +e.target.value; saveOpt(); };
 const courtSel = $("#court");
 courtSel.append(...[...COURTS.filter((c) => c.ready), PLAIN].map((c) => new Option(c.name, c.id)));
 courtSel.value = opt.court;
-courtSel.onchange = () => { opt.court = courtSel.value; saveOpt(); $("#court-note").textContent = ""; courts.use(opt.court); };
+courtSel.onchange = () => { opt.court = courtSel.value; saveOpt(); if (!quality.level.plain) $("#court-note").textContent = ""; pickCourt(); };
+for (const e of document.querySelectorAll(".quality")) {
+  e.append(...QUALITY.map((q) => new Option(q.name, q.id)));
+  e.value = quality.choice;
+  e.onchange = () => quality.set(e.value);
+}
+$("#show-fps").checked = opt.fps; $("#show-fps").onchange = (e) => { opt.fps = e.target.checked; saveOpt(); };
 $("#nitou").onchange = (e) => { opt.nitou = e.target.checked; saveOpt(); };
 $("#show-keys").onchange = (e) => { opt.keys = e.target.checked; saveOpt(); };
 $("#hint").onchange = (e) => { opt.hint = e.target.checked; saveOpt(); };
@@ -394,12 +413,18 @@ function drawHud(s, dt) {
 }
 
 // ---------- Vòng vẽ
-let lastT = performance.now(), fps = 60;
+let lastT = performance.now(), told = 0;
 function frame(t) {
   requestAnimationFrame(frame);
-  const dt = Math.min(0.1, (t - lastT) / 1000);
+  const took = (t - lastT) / 1000, dt = Math.min(0.1, took);
   lastT = t;
-  if (dt > 0) fps += (1 / dt - fps) * 0.05;
+  const real = (t - told) / 1000;
+  if (!courts.loading && document.visibilityState === "visible") quality.tick(took);
+  if (real > 0.5) {
+    told = t;
+    for (const e of document.querySelectorAll(".quality-now")) e.textContent = quality.label();
+    $("#fps").hidden = !(opt.fps && running); $("#fps").textContent = Math.round(quality.fps);
+  }
   advance(dt, true);
 }
 function advance(dt, draw) {
@@ -428,8 +453,10 @@ function advance(dt, draw) {
 // Nền của màn hình chính là một trận hai máy đấu thật.
 core.start(3, 7, 8, 11, 0);
 core.camera(1, 1.15, 0);
-await courts.use(opt.court);
+resize(); courts.tune(quality.level.shadow, quality.level.every);
+await pickCourt();
 if (manual) advance(0.02, true); else requestAnimationFrame(frame);
 $("#menu").hidden = false;
+if (!matchMedia("(any-pointer:fine)").matches) $("#court-note").textContent = "Bản này cần chuột và bàn phím, điện thoại chưa chơi được.";
 if (params.has("che-do") && MODES[params.get("che-do")]) start(params.get("che-do"));
-window.kendo = { core, courts, start, advance, moves, after, celebration, fps: () => Math.round(fps) };
+window.kendo = { core, courts, start, advance, moves, after, celebration, quality, fps: () => Math.round(quality.fps) };
