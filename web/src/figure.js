@@ -233,6 +233,7 @@ export class Figure {
     for (const l of this.limbs) if (isArm(l.a)) l.m.visible = arms;
     for (const b of this.balls) if (isArm(b.j)) b.m.visible = arms;
     for (const h of this.hands) h.visible = arms;
+    this.sword.children[1].visible = this.sword.children[2].visible = arms; // chuôi cũng đi sát mắt
     this.ribbon.position.copy(v[J.Pelvis]).addScaledVector(v[J.Fwd], -0.128).addScaledVector(UP, 0.10);
     basis(this.ribbon, UP, v[J.Fwd]);
     const dir = new THREE.Vector3().subVectors(v[J.Tip], v[J.Butt]).normalize();
