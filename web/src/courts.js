@@ -7,13 +7,13 @@ import { SunShadow } from "./quality.js";
 // ready: đã có tệp trong /canh. ranked: sàn gỗ, được dùng cho đấu hạng. roam: máy quay không ra quá số mét này tính từ tâm sân.
 export const COURTS = [
   { id: "san1", name: "Võ đường gỗ cổ", group: "trong", floor: "sàn gỗ", ranked: true, ready: true, roam: 7.6 },
-  { id: "san3", name: "Võ đường làng mùa đông", group: "trong", floor: "sàn gỗ", ranked: true, ready: false, roam: 6.4 },
-  { id: "san4", name: "Nhà thể chất trường học", group: "trong", floor: "sàn gỗ", ranked: true, ready: false, roam: 7.6 },
-  { id: "san5", name: "Đại hội", group: "trong", floor: "sàn gỗ", ranked: true, ready: false, roam: 7.6 },
+  { id: "san3", name: "Võ đường làng mùa đông", group: "trong", floor: "sàn gỗ", ranked: true, ready: true, roam: 6.4 },
+  { id: "san4", name: "Nhà thể chất trường học", group: "trong", floor: "sàn gỗ", ranked: true, ready: true, roam: 7.6 },
+  { id: "san5", name: "Đại hội", group: "trong", floor: "sàn gỗ", ranked: true, ready: true, roam: 7.6 },
   { id: "san2", name: "Sàn gỗ giữa rừng tuyết tùng", group: "ngoai", floor: "sàn gỗ", ranked: true, ready: true, roam: 6.9 }, // tre và dây thiêng ở 7,17 m
   { id: "san6", name: "Bãi cỏ thành cổ", group: "ngoai", floor: "cỏ", ranked: false, ready: false, roam: 7.6 },
-  { id: "san7", name: "Rừng trúc", group: "ngoai", floor: "sàn gỗ", ranked: true, ready: false, roam: 7.6 },
-  { id: "san8", name: "Sân đình làng Việt", group: "ngoai", floor: "gạch đỏ", ranked: false, ready: false, roam: 7.6 },
+  { id: "san7", name: "Rừng trúc", group: "ngoai", floor: "sàn gỗ", ranked: true, ready: true, roam: 7.6 },
+  { id: "san8", name: "Sân đình làng Việt", group: "ngoai", floor: "gạch đỏ", ranked: false, ready: true, roam: 7.6 },
   { id: "san9", name: "Sân tuyết đêm đuốc", group: "ngoai", floor: "tuyết nện", ranked: false, ready: false, roam: 7.2 },
 ];
 // Các phòng ngoài trận, cùng cách nạp: courts.use("sanh").
@@ -63,7 +63,7 @@ export class Courts {
     this.screen.hide();
     return this.id;
   }
-  drop() { this.shade?.go(); this.stage?.go(); this.shade = this.stage = this.now = null; }
+  drop() { this.look?.strip(); this.shade?.go(); this.stage?.go(); this.shade = this.stage = this.now = null; }
   // Cỡ bóng của người và mấy khung vẽ lại một lần, theo mức chất lượng
   tune(shadow, every) { Object.assign(this, { shadow, every }); if (this.shade) { this.shade.size(shadow); this.shade.every = every; } }
   fetch(c) {

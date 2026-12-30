@@ -95,6 +95,15 @@ if (process.env.CLIP) {
     errors.splice(0, errors.length, ...errors.filter((e) => !/ERR_FAILED/.test(e)));
     await finish();
   }
+  if (process.env.CLIP === "soi") { // mấy ảnh cỡ thật của một sân ở kiểu Anime: đang đấu, lúc trúng, nhìn ngang
+    await page.select("#rank", "8"); await page.select("#rank2", "9"); await begin("xem"); await go(7);
+    await page.evaluate(() => window.kendo.setLook("that")); await shot(`soi-${CANH}-that`);
+    await page.evaluate(() => window.kendo.setLook("anime")); await shot(`soi-${CANH}-1`);
+    for (let i = 0; i < 900 && !(await page.evaluate(() => window.kendo.look.burst > 0)); i++) await go(1 / 60);
+    await shot(`soi-${CANH}-2`);
+    await page.evaluate(() => { const k = window.kendo; k.start("dongtac"); k.moves.play(0, true); }); await go(1.2); await shot(`soi-${CANH}-3`);
+    await finish();
+  }
   if (process.env.CLIP === "hinh") { // từng mức chất lượng và từng kiểu hình ở đúng một khoảnh khắc, kèm thời gian vẽ
     const set = (q, l) => page.evaluate(async (a, b) => { const k = window.kendo; await k.setLook(b); k.quality.set(a); await k.courts.queue; }, q, l);
     const measure = () => page.evaluate(() => { const k = window.kendo, R = k.courts.renderer, gl = R.getContext(), px = new Uint8Array(4); const one = () => { k.advance(0, true); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); }; one(); const t = performance.now(); one(); one(); return { ms: Math.round((performance.now() - t) / 2), rong: gl.drawingBufferWidth, san: k.courts.id, nho: `${R.info.memory.geometries}/${R.info.memory.textures}`, kieu: k.look.id }; });
