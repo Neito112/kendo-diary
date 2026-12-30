@@ -106,9 +106,9 @@ if (process.env.CLIP) {
       assert.equal(m.san, q === "nhe" ? "dojo" : CANH); assert.equal(m.kieu, l);
     }
     await set("cao", "anime");
-    for (let i = 0; i < 900 && !(await page.evaluate(() => window.kendo.look.burst > 0)); i++) await go(1 / 60, true); // tới lúc có đòn trúng đẹp
+    for (let i = 0; i < 900 && !(await page.evaluate(() => window.kendo.look.burst > 0)); i++) await go(1 / 60); // tới lúc có đòn trúng đẹp
     await shot(`hinh-${CANH}-trung`);
-    await page.evaluate(() => { const k = window.kendo; k.start("dongtac"); k.moves.play(0, true); }); await go(1.2, true); await shot(`hinh-${CANH}-dong-tac`);
+    await page.evaluate(() => { const k = window.kendo; k.start("dongtac"); k.moves.play(0, true); }); await go(1.2); await shot(`hinh-${CANH}-dong-tac`);
     await finish();
   }
   if (process.env.CLIP === "san") { // một trận đủ ba phút trên sân thật, rồi đổi sân qua lại
