@@ -316,10 +316,7 @@ function reason(j) {
 }
 // Hình phím và chuột đi theo sự kiện của lõi: kiếm nhận hướng nào thì nét bút quét hướng đó.
 function onInputEvent(e) {
-  if (e.type === EV.Strike || e.type === EV.Change) inputs.stroke(...core.drag(e.a), "strike");
-  if (e.type === EV.GuardUp) inputs.stroke(...core.drag(e.a), "guard");
-  if (e.type === EV.Dodge) { inputs.double(e.a); if (e.a === MOVE.Back) inputs.call("W", now.tLungeAfterBack + 0.1); }
-  if (e.type === EV.Locked) inputs.deny();
+  if (e.type === EV.Dodge) inputs.double(e.a);
 }
 function onEvent(e) {
   if (after.review.on) return;
@@ -395,14 +392,14 @@ function drawHud(s, dt) {
   const denied = p.lock > 0 || (p.exhausted && p.act === ACT.Seme);
   hud.lock.classList.toggle("on", !watch && denied);
   $("#who").hidden = !watch;
-  inputs.update(dt, core.input(), denied);
+  inputs.update(dt, core.input());
   const choose = p.act === ACT.Choice && !watch;
   hud.pickT -= dt;
   if (choose) { hud.pick = -1; hud.pickT = 0; }
   const picked = !choose && hud.pickT > 0 ? hud.pick : -1; // vừa chọn xong: phím đã chọn lún xuống, phím kia mờ đi
   hud.choice.classList.toggle("on", choose || picked >= 0);
   hud.choice.dataset.pick = picked;
-  inputs.box.hidden = !opt.keys || choose || picked >= 0; // lúc chọn phản đòn thì chỉ còn Q và E
+  inputs.box.hidden = !opt.keys;
   if (choose) {
     hud.pair = [core.counterIndex(p.guard, 0), core.counterIndex(p.guard, 1)];
     $("#cq").textContent = core.counterName(hud.pair[0]);
