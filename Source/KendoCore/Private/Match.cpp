@@ -1223,14 +1223,21 @@ void UpdateCamera(Camera& cam, const Match& m, int viewer, float dt) {
   if (cam.first) {
     V3 j[kJointCount];
     SolveSkeleton(me, j);
-    pos = j[jHead] + Forward(me.yaw) * 0.10f + V3{0.0f, 0.02f, 0.0f};
-    look = me.pos + Forward(me.yaw) * MaxF(1.2f, gap) + V3{0.0f, 1.32f, 0.0f};
+    pos = j[jHead] + Forward(me.yaw) * 0.02f - Right(me.yaw) * 0.05f + V3{0.0f, 0.02f, 0.0f};
+    pos.y = 1.62f + (pos.y - 1.62f) * 0.35f;
+    look = me.pos + Forward(me.yaw) * MaxF(1.2f, gap) + V3{0.0f, 1.22f, 0.0f};
     cam.fov = 75.0f;
   } else {
-    const float z = ClampF(cam.zoom, 0.90f, 1.45f) * (1.0f + 0.10f * ClampF(gap - 2.2f, 0.0f, 3.0f));
+    const float z = ClampF(cam.zoom > 5.0f ? cam.zoom - 10.0f : cam.zoom, 0.90f, 1.45f) * (1.0f + 0.10f * ClampF(gap - 2.2f, 0.0f, 3.0f));
     pos = me.pos - fw * (1.2f * z) + rg * (1.8f * z * cam.side) + V3{0.0f, 1.25f + 1.20f * z, 0.0f};
     look = me.pos + fw * (gap * 0.60f) + V3{0.0f, 1.18f, 0.0f};
     cam.fov = 58.0f;
+    if (cam.zoom < 5.0f) {
+      const float near = ClampF((1.90f - gap) / 0.65f, 0.0f, 1.0f);
+      pos = me.pos - fw * (Lerp(1.50f, 1.45f, near) * z) + rg * (Lerp(1.85f, 1.75f, near) * z * cam.side) + V3{0.0f, 1.25f + 1.35f * z + 0.40f * near, 0.0f};
+      look = me.pos + fw * (gap * Lerp(0.52f, 0.60f, near)) + V3{0.0f, Lerp(1.28f, 1.20f, near), 0.0f};
+      cam.fov = 45.0f;
+    }
     const float lim = m.tune.courtHalf + 2.6f;
     pos.x = ClampF(pos.x, -lim, lim);
     pos.z = ClampF(pos.z, -lim, lim);

@@ -303,6 +303,8 @@ KD_EXPORT(kd_camera)(float side, float zoom, int first) -> void {
   gCam.sideGoal = side;
   gCam.zoom = zoom;
   gCam.first = first != 0;
+  gCam.started = false;
+  UpdateCamera(gCam, gMatch, 0, Match::kDt);
 }
 KD_EXPORT(kd_tune_count)() -> int {
   int n = 0;

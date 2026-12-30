@@ -24,7 +24,7 @@ page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
 // Bài chơi thử chạy trên sàn đơn giản cho nhanh. CANH=san1 thì chạy trên sân đó.
 const CANH = process.env.CANH ?? "dojo";
 if (process.env.CLIP === "san-hong") { await page.setRequestInterception(true); page.on("request", (q) => (q.url().endsWith(".glb") ? q.abort() : q.continue())); }
-await page.goto(`http://localhost:8123/choi/?kiem=1&canh=${CANH}` + (process.env.CLIP ? `&hat=${process.env.HAT ?? 1}&kieu=${process.env.KIEU ?? "that"}` : ""));
+await page.goto(`http://localhost:8123/choi/?kiem=1&canh=${CANH}` + (process.env.CLIP ? `&hat=${process.env.HAT ?? 1}&kieu=${process.env.KIEU ?? "that"}&goc=${process.env.GOC ?? 1}` : ""));
 await page.waitForSelector("#menu:not([hidden])", { timeout: 240000 });
 
 let clip = 0, filming = false;
@@ -93,6 +93,15 @@ if (process.env.CLIP) {
     assert.match(await page.$eval("#court-note", (e) => e.textContent), /^Không tải được Võ đường gỗ cổ/);
     await shot("san-hong-menu"); await begin("dau"); await go(1); await shot("san-hong-tran");
     errors.splice(0, errors.length, ...errors.filter((e) => !/ERR_FAILED/.test(e)));
+    await finish();
+  }
+  if (process.env.CLIP === "goc") {
+    const all = async (n) => { for (const [g, a] of [["cu", [1, 11, 0]], ["moi", [-1, 1, 0]], ["mat", [-1, 1, 1]]]) { await page.evaluate((x) => { window.kendo.opt.first = x[2] === 1; window.kendo.core.camera(...x); }, a); await shot(`goc-${n}-${g}`); } await page.evaluate(() => { window.kendo.opt.first = false; window.kendo.core.camera(-1, 1, 0); }); };
+    await begin("danh"); await go(0.5); await all("1-chudan");
+    await home(); await page.mouse.down(); await go(0.4); await all("2-seme");
+    await page.keyboard.down("KeyW"); await drag(-46, -46, 5); await go(0.36); await all("3-gio-kote"); 
+    for (let i = 0; i < 90; i++) { const s = await st(); if (s.f[0].actT >= s.f[0].contact - 0.012 || s.f[0].act !== 2) break; await go(1 / 120); } await all("4-kote-cham");
+    await page.mouse.up(); await page.keyboard.up("KeyW");
     await finish();
   }
   if (process.env.CLIP === "soi") { // mấy ảnh cỡ thật của một sân ở kiểu Anime: đang đấu, lúc trúng, nhìn ngang

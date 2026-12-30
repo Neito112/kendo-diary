@@ -118,7 +118,8 @@ $("#tune-reset").onclick = () => { for (const t of defaults) setTune(t, DEFAULTS
 
 // ---------- Trạng thái chạy
 let mode = "dau", running = false, paused = true, freeze = 0;
-const applyCam = () => core.camera(opt.side, opt.zoom, opt.first ? 1 : 0);
+const goc = params.get("goc") ?? "1"; opt.first = goc === "2";
+const applyCam = () => core.camera(goc === "0" ? 1 : -1, goc === "0" ? 11 : 1, opt.first ? 1 : 0);
 
 function start(m) {
   look.burst = 0;
@@ -475,4 +476,4 @@ if (manual) advance(0.02, true); else requestAnimationFrame(frame);
 $("#menu").hidden = false;
 $("#device-note").hidden = !(navigator.maxTouchPoints > 0 && !matchMedia("(any-pointer:fine)").matches);
 if (params.has("che-do") && MODES[params.get("che-do")]) start(params.get("che-do"));
-window.kendo = { core, courts, start, advance, moves, after, celebration, quality, look, setLook, fps: () => Math.round(quality.fps) };
+window.kendo = { core, opt, courts, start, advance, moves, after, celebration, quality, look, setLook, fps: () => Math.round(quality.fps) };
