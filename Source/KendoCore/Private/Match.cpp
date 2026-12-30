@@ -6,6 +6,8 @@ namespace {
 
 constexpr float kStartGap = 2.80f;
 constexpr float kMinGap = 0.62f;
+constexpr float kPartGap = 2.70f;   // wakare: cách nhau chừng này thì không ai đánh ngay được
+constexpr float kPartTime = 0.95f;
 constexpr float kFumiLead = 0.42f;     // chân phải bắt đầu đi trước lúc chạm
 constexpr float kZanshinCheck = 0.50f; // phải giữ zanshin tới mốc này
 constexpr float kZanshinOji = 0.25f;   // sau đòn đáp trả thì zanshin chỉ thoáng qua cũng được
@@ -80,6 +82,8 @@ PoseParam ContactPose(const Fighter& me, const Fighter& opp) {
   const Line line = me.strike.line;
   Reach r = ReachFor(line);
   V3 aim = TargetPoint(opp, line);
+  // Men chéo: lưỡi xuống bên thái dương chứ không giữa đỉnh đầu.
+  aim = aim + Right(opp.yaw) * (-0.075f * me.strike.tilt) + V3{0.0f, -0.035f * Abs(me.strike.tilt), 0.0f};
   const bool met = (opp.act == Act::Guard || opp.act == Act::Choice) && opp.guard == line;
   if (met) {
     V3 j[kJointCount];
@@ -102,7 +106,7 @@ PoseParam ContactPose(const Fighter& me, const Fighter& opp) {
   p.butt = V3{r.x - Sin(p.az) * Cos(p.el) * kTsubaAt, r.y - Sin(p.el) * kTsubaAt, r.z - Cos(p.az) * Cos(p.el) * kTsubaAt};
   p.butt.y = MaxF(p.butt.y, 1.03f);  // nắm tay trái không tụt xuống dưới rốn
   p.lean = line == Line::Men || line == Line::Tsuki ? 0.09f : 0.07f;
-  p.roll = line == Line::DouMigi ? 0.8f : (line == Line::DouHidari ? -0.8f : 0.0f);
+  p.roll = line == Line::DouMigi ? 0.8f : (line == Line::DouHidari ? -0.8f : -0.65f * me.strike.tilt);
   return p;
 }
 
@@ -230,6 +234,7 @@ void Match::Reset(bool practiceMode) {
 }
 
 void Match::Place() {
+  clinch = parting = 0.0f;
   for (int i = 0; i < 2; ++i) {
     Fighter& me = f[i];
     Fighter n;
@@ -678,6 +683,7 @@ void Match::Report(int i) {
   rep.result = me.strike.result;
   rep.bladeAt = me.strike.bladeAt;
   rep.footOff = me.strike.footOff;
+  rep.side = me.strike.tilt < -0.5f ? 1 : (me.strike.tilt > 0.5f ? 2 : 0);
   rep.age = 0.0f;
   Push(Ev::Judge, i, static_cast<int>(rep.flags), static_cast<int>(rep.result));
 }
@@ -735,6 +741,9 @@ void Match::UpdateAct(int i, const Input& in) {
         const Move held = HeldMove(i, in);
         if (held != Move::None) s.move = held;
       }
+      // Đánh men khi bước chếch thì kiếm vào men bên đó, lật cổ tay trên đầu, tay trái vẫn ở giữa thân.
+      const float lean = s.line != Line::Men || s.counter ? 0.0f : (s.move == Move::Left ? -1.0f : (s.move == Move::Right ? 1.0f : 0.0f));
+      s.tilt = Approach(s.tilt, lean, 8.0f * kDt);
       if (!s.planned && s.contact - me.actT <= kFumiLead) PlanFumikomi(i);
       if (!s.resolved && !s.stamped && me.actT >= s.contact + s.footOff) {
         s.stamped = true;
@@ -973,6 +982,44 @@ void Match::Separate() {
   b.pos = b.pos - n * (push * (1.0f - wa));
 }
 
+// Tsubazeriai: phải đánh hoặc tách ra. Quá một hơi thở thì trọng tài hô wakare, hai bên lùi tới chỗ
+// không đánh ngay được rồi đấu tiếp, đồng hồ vẫn chạy. Nguồn: sổ tay trọng tài FIK 2025, tr. 9, 11, 31.
+void Match::CheckClinch() {
+  if (parting > 0.0f) {
+    parting -= kDt;
+    if (parting <= 0.0f) Push(Ev::Hajime, 0, 1);
+    return;
+  }
+  const auto busy = [](const Fighter& x) { return x.act == Act::Strike || x.act == Act::Zanshin || x.act == Act::Choice || x.act == Act::Stun; };
+  if (practice || Distance() > 1.0f || busy(f[0]) || busy(f[1])) {
+    clinch = 0.0f;
+    return;
+  }
+  clinch += kDt;
+  if (clinch < tune.tClinch) return;
+  clinch = 0.0f;
+  parting = kPartTime + 0.15f;
+  // Ai sát vạch thì lùi được bao nhiêu hay bấy nhiêu, người kia lùi phần còn lại.
+  const float lim = tune.courtHalf - 0.75f, need = kPartGap - Distance();
+  float room[2];
+  for (int i = 0; i < 2; ++i) {
+    const V3 back = Norm(f[i].pos - f[1 - i].pos);
+    room[i] = 9.0f;
+    if (Abs(back.x) > 0.01f) room[i] = MinF(room[i], (lim - f[i].pos.x * (back.x > 0.0f ? 1.0f : -1.0f)) / Abs(back.x));
+    if (Abs(back.z) > 0.01f) room[i] = MinF(room[i], (lim - f[i].pos.z * (back.z > 0.0f ? 1.0f : -1.0f)) / Abs(back.z));
+    room[i] = MaxF(0.0f, room[i]);
+  }
+  float go[2] = {MinF(need * 0.5f, room[0]), MinF(need * 0.5f, room[1])};
+  go[0] = MinF(room[0], need - go[1]);
+  go[1] = MinF(room[1], need - go[0]);
+  for (int i = 0; i < 2; ++i) {
+    f[i].lungeQueued = f[i].rmbArmed = false;
+    SetAct(i, Act::Kamae);
+    StartStep(i, StepKind::DeepBack, Norm(f[i].pos - f[1 - i].pos) * go[i], kPartTime, 0.0f);
+  }
+  Push(Ev::Wakare, 0);
+}
+
 void Match::CheckCourt() {
   for (int i = 0; i < 2; ++i) {
     Fighter& me = f[i];
@@ -1056,6 +1103,7 @@ void Match::UpdatePose(int i) {
         const float arc = Sin(kPi * Sqrt(cut)) * 44.0f * kDeg;
         if (s.line == Line::DouMigi) me.pose.az -= arc;
         if (s.line == Line::DouHidari) me.pose.az += arc;
+        me.pose.az += arc * 0.62f * s.tilt;  // men chéo xuống theo góc chừng 45 độ
       }
       break;
     }
@@ -1111,7 +1159,7 @@ void Match::Tick(const Input& a, const Input& b) {
   last[1].age += kDt;
 
   static const Input kNone;
-  const bool live = Live();
+  const bool live = Live() && parting <= 0.0f;
   const Input* in[2] = {live ? &a : &kNone, live ? &b : &kNone};
 
   if (phase == Phase::Ready && phaseT >= 1.0f) {
@@ -1153,6 +1201,7 @@ void Match::Tick(const Input& a, const Input& b) {
       if (hit[i] && f[i].act == Act::Strike) ResolveContact(i);
     }
     CheckCourt();
+    if (Live()) CheckClinch();
   }
 }
 

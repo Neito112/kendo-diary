@@ -35,6 +35,8 @@ Mọi tư thế trong `Source/KendoCore` lấy từ các nguồn dưới đây. 
 | Tên phản đòn | "Kaeshi-men", "Suriage-men" dùng lẫn | Gọi đủ: đòn của đối thủ trước, cách đáp sau, như men-kaeshi-dou, kote-suriage-men, dou-uchiotoshi-men | B, C |
 | Tên dou | "Dou trái", "Dou phải" khi gọi điểm | Luật FIK ghi migi-dou và hidari-dou, theo bên của người bị đánh. Người tập quen gọi hidari-dou là gyaku-dou. Hướng kéo chuột vẫn ghi trái, phải | E |
 | Ra khỏi sân | Tính theo giữa thân | Một bàn chân ra hẳn ngoài vạch. Luật còn tính cả ngã hoặc chống tay, chống shinai ra ngoài vạch, nhưng game chưa có ngã | E |
+| Men trái, men phải | Chưa có, bước chếch vẫn chém thẳng giữa đầu | Giơ qua đầu, lật cổ tay trên đầu chứ không trước mặt, chém xuống chừng 45 độ, tay trái không rời đường giữa thân, thân luôn quay về đối thủ. Giữ A khi đánh men là vào men phải của đối thủ (migi-men), giữ D là men trái (hidari-men) | A tr.31, 36, 37 |
+| Áp sát (tsubazeriai) | Đứng áp sát bao lâu cũng được | Phải đánh hoặc tách ra. Quá một hơi thở, chừng 3 giây, là kéo dài. Game: trọng tài hô wakare, hai bên lùi tới chỗ không đánh ngay được rồi đấu tiếp, chưa ai bị phạt | E, sổ tay tr.9, 11, 31 |
 | Zanshin của đòn đáp trả | Bắt giữ nửa giây như đòn thường | Thoáng qua cũng được. Game: 0,25 giây | E |
 
 Phần vốn đã đúng và giữ nguyên: kiếm chạm trước, bàn chân phải xuống sau vài phần trăm giây (người tập lâu năm đo được khoảng 43 phần nghìn giây, F); thời gian từ lúc động tới lúc men chạm khoảng 0,7 đến 0,8 giây (F); hai vạch xuất phát cách nhau 2,8 m; ippon cần đủ khí thế, tư thế, đúng chỗ, đúng hướng lưỡi và zanshin (E).
@@ -53,6 +55,8 @@ Phần vốn đã đúng và giữ nguyên: kiếm chạm trước, bàn chân p
 - Thân người mẫu cứng: chưa có xoay hông, siết cổ tay lúc chạm (tenouchi), và ngón chân không gập.
 - Tsuki-suriage-men bên trái phải vuốt bằng mặt phải của shinai (B tr.56). Game mới có đường vuốt bằng mặt trái.
 - Chưa có tiếng hô (kiai), trong khi luật đòi khí thế đầy đủ mới được ippon.
-- Chưa có men trái, men phải; chưa có tsubazeriai; đòn vào người đang giữ mũi kiếm ở ngực mình chưa bị loại.
+- Đòn vào người đang giữ mũi kiếm ở ngực mình chưa bị loại (E, sổ tay tr.22). Thêm luật này thì đánh thẳng vào người đang đứng chudan sẽ khó được điểm hơn hẳn, nên chờ Neito quyết.
+- Áp sát: chưa phạt hansoku khi cố tình kéo dài, chưa có thế đẩy nhau.
+- Máy hầu như chưa tự đánh men chéo.
 - Hidari-dou-kaeshi-men và hidari-dou-uchiotoshi-men không có trong sách, cần người tập kendo xem lại. Đỡ kote bên trái cũng vậy.
 - Trận dài 3 phút, trong khi luật quốc tế là 5 phút. Đây là lựa chọn cho game, chỉnh được ở màn hình chính.

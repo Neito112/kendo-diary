@@ -17,7 +17,11 @@ html,body{margin:0;height:100%;background:var(--ink);color:var(--paper);font:16p
 [hidden]{display:none!important}
 #view{position:fixed;inset:0;width:100%;height:100%;display:block}
 body.locked{cursor:none}
-#loading{position:fixed;inset:0;display:grid;place-items:center;background:var(--ink);font-family:var(--serif);font-size:20px}
+#loading{position:fixed;inset:0;z-index:9;background:#14100c;font-family:var(--serif);color:var(--paper-dim)}
+#loading-court{position:absolute;left:calc(96*var(--u));bottom:calc(150*var(--u));margin:0;font-size:max(28px,calc(58*var(--u)));line-height:1.1;color:var(--paper)}
+#loading-line{position:absolute;left:calc(96*var(--u));bottom:calc(76*var(--u));margin:0;display:flex;align-items:center;gap:calc(22*var(--u));font-size:max(17px,calc(26*var(--u)));line-height:1.25}
+#loading-bar{display:block;width:calc(300*var(--u));height:3px;background:#efe6d338}#loading-bar i{display:block;height:100%;background:var(--paper);transform:scaleX(0);transform-origin:0 50%}
+#court-note{margin:0;color:var(--gold)}#court-note:empty{display:none}
 .shade{position:fixed;inset:0;background:linear-gradient(90deg,#120c07f2 0%,#120c07d9 38%,#120c0740 72%,#120c0720 100%);overflow:auto}
 .sheet{width:min(680px,100%);min-height:100%;padding:clamp(24px,5vh,56px) clamp(20px,4vw,64px);display:flex;flex-direction:column;gap:22px}
 h1{font:400 clamp(38px,5.2vw,64px)/1.05 var(--serif);margin:0;letter-spacing:-.01em;text-wrap:balance}
@@ -122,12 +126,12 @@ body.play #hud{opacity:1}
 #five span::before{content:"";width:calc(11*var(--u));height:calc(11*var(--u));border-radius:50%;background:var(--gold)}
 #moves{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 5px #000c}
 #moves::before{content:"";position:absolute;left:60%;top:0;bottom:0;width:1px;background:#120c07}
-#move-list{position:absolute;left:0;top:0;bottom:0;width:212px;padding:18px 0;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(90deg,#120c07d9,#120c0700);pointer-events:auto;overflow:auto}
+#move-list{position:absolute;left:0;top:0;bottom:0;width:212px;padding:18px 0;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(90deg,#120c07f0,#120c07b0 60%,#120c0700);pointer-events:auto;overflow:auto}
 #move-list button{text-align:left;padding:5px 22px;background:none;border:0;font:400 16px/1.35 var(--serif);color:var(--paper-dim)}
 #move-list button:hover{color:var(--paper)}#move-list button.on{color:#ffdf9a;background:linear-gradient(90deg,#b9975a40,#b9975a00)}
 #move-text{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:100%;padding:34px 24px 20px;text-align:center;background:linear-gradient(0deg,#120c07e0,#120c0700)}
 #move-name{font:400 32px/1.15 var(--serif)}#move-note{max-width:78ch;margin:4px auto 0;font-size:16px}
-#move-speed,.view{position:absolute;top:16px;font:400 17px/1 var(--serif)}
+#move-speed,.view{position:absolute;top:16px;font:400 17px/1 var(--serif)}.view{padding:9px 14px;margin:-9px 0 0;background:#120c0799}
 #move-speed{left:60%;transform:translateX(-50%);padding:9px 16px;background:#120c07b8;color:#ffdf9a}
 .view.a{left:30%;transform:translateX(-50%)}.view.b{left:80%;transform:translateX(-50%)}
 #moves .plain{position:absolute;right:20px;top:12px;margin:0;pointer-events:auto;background:#120c0799}
@@ -181,7 +185,7 @@ body.play.reel #reel{opacity:1}
 </head>
 <body>
 <canvas id="view"></canvas>
-<div id="loading">Đang mở dojo</div>
+<div id="loading"><h2 id="loading-court"></h2><p id="loading-line"><span id="loading-text">Đang mở trận đấu</span><span id="loading-bar"><i></i></span></p></div>
 
 <div id="hud">
   <div id="top"><div class="score" id="red"></div><div id="clock"></div><div class="score" id="white"></div></div>
@@ -208,7 +212,7 @@ body.play.reel #reel{opacity:1}
 
 <div class="shade" id="menu" hidden><main class="sheet">
   <h1>Nhật ký Kendo</h1>
-  <p class="lead">Bản này để thử điều khiển và luật đấu trên máy tính có chuột. Hai người mẫu xám và dojo chỉ là hình tạm, hình thật sẽ làm trong Unreal.</p>
+  <p class="lead">Bản này để thử điều khiển và luật đấu trên máy tính có chuột. Hai người mẫu xám chỉ là hình tạm, hình thật sẽ làm trong Unreal.</p>
   <div class="modes">
     <button class="mode main" data-mode="dau"><b>Đấu với máy</b><span>Hai ippon thắng trận</span></button>
     <button class="mode" data-mode="do"><b>Tập đỡ</b><span>Máy đánh đều, có mũi tên báo hướng</span></button>
@@ -217,6 +221,7 @@ body.play.reel #reel{opacity:1}
     <button class="mode" data-mode="dongtac"><b>Xem từng động tác</b><span>Chậm rồi nhanh, nhìn ngang và nhìn từ trước</span></button>
   </div>
   <div class="opts">
+    <label>Sân đấu <select id="court"></select></label>
     <label>Hạng của máy <select id="rank"></select></label>
     <label>Máy bên đỏ khi xem <select id="rank2"></select></label>
     <label>Thời gian <select id="minutes"><option value="3">3 phút</option><option value="5">5 phút</option></select></label>
@@ -224,6 +229,7 @@ body.play.reel #reel{opacity:1}
     <label><input type="checkbox" id="show-keys"> Hiện phím đang bấm</label>
     <label><input type="checkbox" id="nitou"> Tính đối thủ là nitou (chưa có hình hai kiếm)</label>
   </div>
+  <p id="court-note" role="status"></p>
   <details open><summary>Cách bấm</summary>
     <dl class="keys">
       <dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Bước nhỏ. Giữ phím là lặp từng bước</dd>
@@ -249,7 +255,7 @@ body.play.reel #reel{opacity:1}
   <div class="hints" id="rv-hints"></div>
 </div>
 <script type="module">
-import("./game.js").catch((e) => { const l = document.querySelector("#loading"); if (l) l.textContent = "Không mở được bản chơi thử: " + e.message; });
+import("./game.js").catch((e) => { const l = document.querySelector("#loading-text"); if (l) l.textContent = "Không mở được bản chơi thử: " + e.message; });
 </script>
 </body>
 </html>

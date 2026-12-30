@@ -2,7 +2,7 @@ name: Kiểm thử
 on:
   push:
     branches: [main, "thu/**"]
-    paths: ["Source/KendoCore/**", "tests/**", "web/**", ".github/workflows/**"]
+    paths: ["Source/KendoCore/**", "tests/**", "web/**", "canh/*", ".github/workflows/**"]
   pull_request:
 permissions:
   contents: read
@@ -32,6 +32,13 @@ jobs:
           # Quay lại một động tác thì thêm dòng như dưới, số là thứ tự trong danh sách từng động tác.
           - { phan: dong-tac-02, clip: "dongtac:2-2" }
           - { phan: dong-tac-07, clip: "dongtac:7-7" }
+          - { phan: dong-tac-15, clip: "dongtac:15-16" }
+          # Sân thật: một trận trọn vẹn rồi đổi sân qua lại, chặn tệp hình, và clip.
+          - { phan: san1, clip: san, canh: san1 }
+          - { phan: san2, clip: san, canh: san2 }
+          - { phan: san-hong, clip: san-hong, canh: san1 }
+          - { phan: clip-san1, clip: "dau:9", canh: san1 }
+          - { phan: clip-san2, clip: "xem:6", canh: san2 }
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -46,11 +53,12 @@ jobs:
         working-directory: web
       - run: npm run e2e
         working-directory: web
-        timeout-minutes: 12
+        timeout-minutes: 25
         env:
           CLIP: ${{ matrix.clip }}
+          CANH: ${{ matrix.canh || 'dojo' }}
           HAT: "46"
-      - if: matrix.clip != ''
+      - if: matrix.clip != '' && !startsWith(matrix.clip, 'san')
         run: ffmpeg -v error -framerate 30 -i web/anh/clip/%04d.jpg -c:v libx264 -crf 21 -pix_fmt yuv420p web/anh/${{ matrix.phan }}.mp4 && rm -r web/anh/clip
       - uses: actions/upload-artifact@v4
         if: always()

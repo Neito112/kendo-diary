@@ -7,7 +7,7 @@ export const RESULT = { Pending: 0, Whiff: 1, Blocked: 2, Perfect: 3, Landed: 4 
 export const FLAG = { Place: 1, Blade: 2, Hasuji: 4, KiKenTai: 8, Zanshin: 16, Aiuchi: 32 };
 export const EV = Object.fromEntries(
   ["None", "Hajime", "Yame", "SemeOn", "Strike", "Change", "Feint", "Clash", "Perfect", "Hit", "Whiff", "Stamp", "StepSmall", "Dodge",
-    "Locked", "Exhausted", "Harai", "CounterGo", "Judge", "Ippon", "Hansoku", "Encho", "Over", "GuardUp", "GuardMiss"].map((n, i) => [n, i]));
+    "Locked", "Exhausted", "Harai", "CounterGo", "Judge", "Ippon", "Hansoku", "Encho", "Over", "GuardUp", "GuardMiss", "Wakare"].map((n, i) => [n, i]));
 export const J = Object.fromEntries(
   ["Pelvis", "Chest", "Neck", "Head", "ShL", "ElL", "HaL", "ShR", "ElR", "HaR", "HipL", "KnL", "AnL", "ToL", "HipR", "KnR", "AnR", "ToR",
     "Butt", "Tsuba", "Tip", "Edge", "Fwd"].map((n, i) => [n, i]));
@@ -52,12 +52,12 @@ export async function loadCore(bytes) {
       return { type, who, a, b };
     },
     judge: (who) => {
-      const [line, technique, flags, result, blade, special, age] = f32(x.kd_judge(who), 7);
-      return { line, technique, flags, result, blade, special, age };
+      const [line, technique, flags, result, blade, special, age, side] = f32(x.kd_judge(who), 8);
+      return { line, technique, flags, result, blade, special, age, side };
     },
     reel: (max) => Array.from({ length: max ? x.kd_reel_pick(max) : x.kd_reel_all() }, (_, i) => { // không cho max thì lấy mọi đòn đã trúng
-      const [kind, who, line, technique, special, flags, count, clock, bladeAt, aim, foot, broke, need, from, ready, began, to] = f32(x.kd_reel_what(i), 17);
-      return { i, kind, who, line, technique, special, flags, count, clock, bladeAt, aim, foot, broke, need, from, ready, began, to };
+      const [kind, who, line, technique, special, flags, count, clock, bladeAt, aim, foot, broke, need, from, ready, began, to, side] = f32(x.kd_reel_what(i), 18);
+      return { i, kind, who, line, technique, special, flags, count, clock, bladeAt, aim, foot, broke, need, from, ready, began, to, side };
     }),
     reelSeek: x.kd_reel_seek,
     reelOpen: x.kd_reel_open, reelStep: x.kd_reel_step, reelClose: x.kd_reel_close,
