@@ -13,12 +13,22 @@ function dungAnhSangNuong(mat, lmax) {
     s.uniforms.sangMax = { value: lmax };
     s.vertexShader = "attribute vec4 color_1;\nvarying vec3 vSang;\n" + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n  vSang = color_1.rgb;");
     s.fragmentShader = "uniform float sangMax;\nvarying vec3 vSang;\n" + s.fragmentShader
+      // Khe ván sàn: alpha của màu đỉnh là khoảng cách tới mép tấm (0 ở mép, 1 ở giữa). Tự mờ dần khi nhìn xa nên không rỗ hạt.
+      .replace("#include <color_fragment>", `#include <color_fragment>
+        #ifdef USE_COLOR_ALPHA
+          float keVan = vColor.a, rongVan = max( fwidth( keVan ), 1e-4 );
+          diffuseColor.rgb *= 1.0 - 0.8 * clamp( ( max( 0.035, rongVan ) - keVan ) / rongVan, 0.0, 1.0 ) * min( 1.0, 0.035 / rongVan );
+          diffuseColor.a = 1.0;
+        #endif`)
       .replace("#include <lights_fragment_maps>", "#include <lights_fragment_maps>\n  #if defined( RE_IndirectDiffuse )\n    irradiance = vSang * vSang * sangMax * PI;\n  #endif")
       .replace("#include <lights_fragment_end>", "float sangTai = clamp( dot( vSang * vSang * sangMax, vec3( 0.6 ) ), 0.0, 1.0 );\n  radiance *= mix( 0.25, 1.0, sangTai );\n#include <lights_fragment_end>")
       .replace("#include <opaque_fragment>", "outgoingLight = max( mix( vec3( dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) ) ), outgoingLight, 1.28 ), 0.0 );\n#include <opaque_fragment>");
   };
   mat.customProgramCacheKey = () => "sang-nuong";
 }
+
+// Màu phát sáng theo tên vật liệu; còn lại là giấy đèn dầu.
+const MAU_DEN = [[/^den_den_tran/, 0xfff4e0, 2.5], [/^den_led_do/, 0xff2a14, 2], [/^den_led_trang/, 0xf4f8ff, 1.6], [/^den_led_vang/, 0xffb020, 1.8], [/^den_led_luc/, 0x20ff70, 0.9], [/^den_kinh_mo/, 0xdfeeff, 0.5], [/^den_(than|lua)/, 0xff5a14, 3]];
 
 // Tuyết hoặc cánh hoa rơi: hộp [x0,y0,z0,x1,y1,z1], tự chạy theo đồng hồ, không cần gọi mỗi khung hình.
 function hatRoi({ hop, so = 800, mau = [1, 1, 1], co = 0.03, roi = 0.7, gio = 0.35 }) {
@@ -55,15 +65,18 @@ export async function napCanh(scene, renderer, goc, ten, { bong = 2048 } = {}) {
     if (!o.isMesh) return;
     const m = o.material, giay = /^(giay|den)_/.test(m.name);
     o.receiveShadow = !giay; o.castShadow = !m.name.startsWith("den_") &&  // giấy cản nắng, chỉ đèn là không
-       !/^(vach|go_san|go_deck|soi|reu|khe_san|tuyet|co_|la_thong|toi_xa)/.test(m.name);
+       !/^(vach|go_san|go_deck|soi|reu|khe_san|ke_mau|troi_|tuyet|co_|la_thong|toi_xa)/.test(m.name);
     if (da.has(m)) return;
     da.add(m);
     const mau = info.mau_phu?.[m.name.replace(/_g$/, "")]; if (mau) m.color.setRGB(...mau);
     for (const t of [m.map, m.normalMap, m.roughnessMap]) if (t) t.anisotropy = an;
     if (m.transparent || m.alphaTest) { m.transparent = false; m.depthWrite = true; m.alphaTest = 0.45; m.side = THREE.DoubleSide; }
-    if (m.name.startsWith("den_")) { m.emissive.set(0xffb060); m.emissiveIntensity = 1.6; m.emissiveMap = m.map; }
+    if (m.name.startsWith("den_")) {
+      const q = MAU_DEN.find(([r]) => r.test(m.name)); m.emissive.set(q?.[1] ?? 0xffb060); m.emissiveIntensity = q?.[2] ?? 1.6; m.emissiveMap = m.map;
+    }
     else if (m.name.startsWith("giay_")) { m.emissive.setRGB(...(info.mau_giay ?? [1, 0.871, 0.687])); m.emissiveIntensity = info.giay ?? 2.2; m.emissiveMap = m.map; }
     if (info.bong_san != null && /^(go_san|go_deck)/.test(m.name)) { m.roughness = info.bong_san; m.roughnessMap = null; }
+    if (m.name.startsWith("ke_mau")) { m.polygonOffset = true; m.polygonOffsetFactor = -1; }
     if (/^(muc|chu_)/.test(m.name)) { m.polygonOffset = true; m.polygonOffsetFactor = -4; m.polygonOffsetUnits = -4; }
     if (m.name.startsWith("vach_")) { m.emissive.set(0xffffff); m.emissiveIntensity = 0.16; m.polygonOffset = true; m.polygonOffsetFactor = -2; }
     if (o.geometry.attributes.color_1) dungAnhSangNuong(m, info.sang_max);

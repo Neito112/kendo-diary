@@ -98,7 +98,7 @@ def gon(m):
         if m['nh']<0 and os.path.exists(T+tex+'_r.jpg'): n=nt.nodes.new('ShaderNodeTexImage'); n.image=img(anh(tex+'_r.jpg',1024),True); s=nt.nodes.new('ShaderNodeSeparateColor'); L.new(n.outputs[0],s.inputs[0]); L.new(s.outputs[1],b.inputs['Roughness'])
     if m['nh']>=0: b.inputs['Roughness'].default_value=m['nh']
     b.inputs['Metallic'].default_value=m['kl']; k['f']=list(f)
-    if m['ph'] or m.name=='giay': k.name=('den_' if m['ph']>1 else 'giay_' if m.name=='giay' else 'vach_')+m.name
+    if m['ph'] or m.name=='giay': k.name=('den_' if m['ph']>.3 else 'giay_' if m.name=='giay' else 'vach_')+m.name
     new[m.name]=k; return k
 fx={}
 for n,o in rep.items():

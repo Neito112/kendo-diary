@@ -59,6 +59,30 @@ def phong(name,pal,n=150):
     for q in r.permutation(len(tips)):
         x,y,a=tips[q]; c=np.array(pal[r.integers(len(pal))])*r.uniform(.8,1.15); laphong(d,x+r.normal(0,26),y+r.normal(0,26),a+r.normal(0,.7),r.uniform(52,92),(*map(int,np.clip(c,0,255)),255))
     luu(name,im.resize((1024,1024),Image.LANCZOS))
+def dao(name,pal,n=1.):
+    S=2048; im=Image.new('RGBA',(S,S),(0,0,0,0)); d=ImageDraw.Draw(im); tips=[]
+    def g(x,y,a,l,lv):
+        m=6; p=[(x,y)]
+        for i in range(m): a+=r.normal(0,.12); x+=math.cos(a)*l/m; y+=math.sin(a)*l/m; p.append((x,y))
+        d.line(p,fill=(58,40,38,255),width=[14,8,5][lv]); tips.extend([(*q,a) for q in p[1:]])
+        if lv<2:
+            for i in range(1,m+1):
+                for s in(-1,1): g(*p[i],a+s*r.uniform(.45,.95),l*.46*r.uniform(.7,1.15),lv+1)
+    g(40,S/2,0,S*.62,0)
+    for q in list(r.permutation(len(tips)))*2:
+        x,y,a=tips[q]
+        for _ in range(3):
+            cx,cy=x+r.normal(0,34),y+r.normal(0,34); s=r.uniform(17,27); c=np.array(pal[r.integers(len(pal))])*r.uniform(.90,1.05); b=r.uniform(0,6.28)
+            for i in range(5): t=b+i*1.2566; px,py=cx+math.cos(t)*s*.55,cy+math.sin(t)*s*.55; d.ellipse([px-s*.5,py-s*.5,px+s*.5,py+s*.5],fill=(*map(int,np.clip(c*r.uniform(.94,1.04),0,255)),255))
+            d.ellipse([cx-s*.2,cy-s*.2,cx+s*.2,cy+s*.2],fill=(206,92,120,255))
+    luu(name,im.resize((1024,1024),Image.LANCZOS))
+def bui_co(name='la_co'):
+    S=1024; im=Image.new('RGBA',(S,S),(0,0,0,0)); d=ImageDraw.Draw(im)
+    for i in range(150):
+        y=S/2+r.normal(0,S*.20); a=r.normal(0,.20); l=S*r.uniform(.45,.95); w=r.uniform(7,13); b=r.normal(0,.35); P=[];Q=[]; n=10
+        for j in range(n+1): t=j/n; q=a+b*t; x_=l*t; y_=y+math.sin(q)*l*t; e=w*(1-t)**.7; P.append((x_,y_-e)); Q.append((x_,y_+e))
+        c=np.array([[70,104,34],[104,134,52],[132,150,70],[56,88,30]][r.integers(4)])*r.uniform(.8,1.15); d.polygon(P+Q[::-1],fill=(*map(int,c),255))
+    luu(name,im)
 def larung():
     S=1024; im=Image.new('RGBA',(S,S),(0,0,0,0)); d=ImageDraw.Draw(im); pal=[(168,44,22),(196,80,24),(140,30,18),(178,120,40)]
     for i in range(4):
@@ -79,8 +103,8 @@ def tenthe():
     Image.fromarray(np.dstack([np.full((S,S,3),14,'uint8'),np.array(im)])).save(O+'muc_c.png')
 if __name__=='__main__':
     import sys
-    if len(sys.argv)>1: [dict(la_thong_tuyet=lambda:tung('la_thong_tuyet',[(24,40,30),(246,250,255)]),duong_xi=duongxi)[q]() for q in sys.argv[1:]]; sys.exit()
-    tung('la_thong_tuyet',[(24,40,30),(246,250,255)]); tung('la_tung',[(26,44,22),(92,118,52)]); duongxi(); phong('la_phong_do',[(176,38,20),(204,70,22),(150,26,18),(214,104,34)]); phong('la_phong_xanh',[(88,118,40),(112,140,52),(70,98,34)]); larung(); tenthe(); chu('chu_kendo','剣道',512,1096,430)
+    if len(sys.argv)>1: [dict(chu_led=lambda:[chu('chu_do','赤',512,512,440,col=(255,255,255)),chu('chu_bach','白',512,512,440),chu('chu_kendo_trang','剣道',512,1096,430,col=(240,236,225))],la_dao=lambda:dao('la_dao',[(255,226,232),(250,206,218),(255,240,242),(244,190,206)]),la_co=bui_co,la_thong_tuyet=lambda:tung('la_thong_tuyet',[(24,40,30),(246,250,255)]),duong_xi=duongxi)[q]() for q in sys.argv[1:]]; sys.exit()
+    tung('la_thong_tuyet',[(24,40,30),(246,250,255)]); dao('la_dao',[(255,226,232),(250,206,218),(255,240,242),(244,190,206)]); bui_co(); tung('la_tung',[(26,44,22),(92,118,52)]); duongxi(); phong('la_phong_do',[(176,38,20),(204,70,22),(150,26,18),(214,104,34)]); phong('la_phong_xanh',[(88,118,40),(112,140,52),(70,98,34)]); larung(); tenthe(); chu('chu_kendo','剣道',512,1096,430); chu('chu_do','赤',512,512,440,col=(255,255,255)); chu('chu_bach','白',512,512,440); chu('chu_kendo_trang','剣道',512,1096,430,col=(240,236,225))
     W=Image.new('RGB',(2000,800),(120,130,140))
     for i,n in enumerate(['la_tung','duong_xi','la_phong_do','la_phong_xanh','la_rung','muc','chu_kendo']): q=Image.open(O+n+'_c.png').convert('RGBA'); q.thumbnail((480,390)); W.paste(q,(i%4*500+10,i//4*400+5),q)
     W.save('bang_la.jpg')

@@ -1,6 +1,6 @@
 # Sân 4: Nhà thể chất trường học, buổi trưa
 from ngoaitroi import *
-TT=dict(ten='Nhà thể chất trường học',phoi=.15,phoi_web=1.45,nen=[.66,.80,.95],suong=None,ban_kinh_bong=14)
+TT=dict(ten='Nhà thể chất trường học',phoi=.15,phoi_web=1.05,nen=[.66,.80,.95],suong=None,ban_kinh_bong=14,mau_phu=dict(la_phong_xanh=[.62,1.,.55]),la_sang=[.9,1.,.95])
 MAY=[((-10.6,-7.2,1.75),(4.5,2.6,1.9),60),((3.6,-7.6,1.7),(-6.4,5.,2.3),62),((-3.8,-1.9,1.6),(12,.6,2.5),56)]
 W,D=12.,9.
 def ong(k,P,r,mt,n=8): k.tube(P,r,mt,n,1.)
@@ -67,11 +67,11 @@ def huy_hieu(k,c,u,r,vang,kem):
     for s in(-1,1): k.beam(pt(-.62*s,-.62,.012),pt(.62*s,.62,.012),r*.05,.006,kem,up=n,ch=.001)
 def build():
     reset(); G=vln(); rr=np.random.default_rng(44); Z=np.array([0,0,1.]); G['muc']=mat('muc','muc',alpha=True,rough=.7,vc=False)
-    san=mat('go_san_truong','go_moc',color=(1.10,1.02,.90),rough=.22,coat=.35); G['go_ban']=mat('go_ban','go_moc',color=(1.05,.98,.9),rough=.4); op=mat('go_op','go_moc',color=(.98,.86,.70),rough=.42); tr=mat('son_trang','vua_min',color=(1.,1.,1.)); trang=mat('trang_bong',color=(.80,.80,.78),rough=.35); thep=mat('thep_son',color=(.60,.66,.66),rough=.45,metal=.2); xam=mat('nhom',color=(.42,.43,.44),rough=.35,metal=1); luc=mat('son_luc',color=(.16,.30,.25),rough=.5); cam=mat('son_cam',color=(.80,.17,.02),rough=.4); den=G['den']
+    san=mat('go_san_truong','go_moc',color=(.98,.87,.72),rough=.24,coat=.35); G['go_ban']=mat('go_ban','go_moc',color=(1.05,.98,.9),rough=.4); op=mat('go_op','go_moc',color=(.98,.86,.70),rough=.42); tr=mat('son_trang','vua_min',color=(1.,1.,1.)); trang=mat('trang_bong',color=(.80,.80,.78),rough=.35); thep=mat('thep_son',color=(.60,.66,.66),rough=.45,metal=.2); xam=mat('nhom',color=(.42,.43,.44),rough=.35,metal=1); luc=mat('son_luc',color=(.16,.30,.25),rough=.5); cam=mat('son_cam',color=(.80,.17,.02),rough=.4); den=G['den']
     do=mat('nhung_do','vai',color=(.24,.012,.018),rough=.95); lam=mat('vai_lam','vai',color=(.03,.07,.17),rough=.95); vang=mat('vai_vang','vai',color=(.80,.50,.10)); nem=mat('dem_xanh',color=(.04,.16,.20),rough=.6); xghe=mat('ghe_xanh',color=(.03,.10,.17),rough=.55)
     # ---- sàn và vạch các môn
     k=Khoi('san_dau'); k.san(-W,W,-D,D,0,.12,san,tv=.055,L=(1.6,2.6),along='x',seg=1.6,wear=lambda x,y:1.03); z=.0016
-    vl_=[mat('vach_mau_'+n,color=c,rough=.4) for n,c in(('lam',(.05,.17,.36)),('luc',(.10,.32,.17)),('vang',(.66,.44,.09)))]
+    vl_=[mat('ke_mau_'+n,color=c,rough=.4) for n,c in(('lam',(.05,.17,.36)),('luc',(.10,.32,.17)),('vang',(.66,.44,.09)))]
     chu_nhat(k,-11.2,11.2,-7.4,7.4,.05,vl_[0],z); ke_vach(k,[(0,y) for y in np.linspace(-7.4,-1.86,8)],.05,vl_[0],z); ke_vach(k,[(0,y) for y in np.linspace(1.86,7.4,8)],.05,vl_[0],z); a=np.linspace(0,2*np.pi,57)[:-1]; ke_vach(k,np.stack([1.8*np.cos(a),1.8*np.sin(a)],1),.05,vl_[0],z,True)
     for s in(-1,1):
         x0=s*11.2; xf=s*5.8; [ke_vach(k,[(x0+(xf-x0)*t,y) for t in np.linspace(0,1,9)],.05,vl_[0],z) for y in(-1.8,1.8)]; ke_vach(k,[(xf,y) for y in np.linspace(-1.8,1.8,7)],.05,vl_[0],z); a=np.linspace(-np.pi/2,np.pi/2,33); ke_vach(k,np.stack([xf-s*1.8*np.cos(a),1.8*np.sin(a)],1),.05,vl_[0],z)
@@ -109,8 +109,8 @@ def build():
     k.beam((x+.05,-1.8,2.42),(x+.05,1.8,2.42),.09,.10,luc)
     # đầu hồi +x: sân khấu
     x=W; hs=1.0; w2,h2=5.2,5.4
-    for s in(-1,1): k.quad((x,s*D if s>0 else -w2,0),(0,-(D-w2) if 1 else 0,0),Z*9.4,tr); [k.beam((x,s*(w2+(D-w2)*(j+.5)/16),0),(x,s*(w2+(D-w2)*(j+.5)/16),2.5),(D-w2)/16-.004,.03,op,up=(1,0,0),ch=.004,tone=R.normal(1.,.06)) for j in range(16)]
-    k.quad((x,w2,h2),(0,-2*w2,0),Z*4.,tr)
+    for s in(-1,1): k.quad((x,s*D if s>0 else -w2,0),(0,-(D-w2) if 1 else 0,0),Z*9.75,tr); [k.beam((x,s*(w2+(D-w2)*(j+.5)/16),0),(x,s*(w2+(D-w2)*(j+.5)/16),2.5),(D-w2)/16-.004,.03,op,up=(1,0,0),ch=.004,tone=R.normal(1.,.06)) for j in range(16)]
+    k.quad((x,w2,h2),(0,-2*w2,0),Z*4.35,tr)
     for s in(-1,1): k.box((x-.02,s*(w2+.09),(h2)/2),(.16,.18,h2),op,axis=2)
     k.beam((x-.02,-w2-.18,h2+.09),(x-.02,w2+.18,h2+.09),.16,.18,op); k.san(x-.05,x+5,-w2,w2,hs,.12,san,along='x',tv=.05); 
     for j in range(40): yy=-w2+2*w2*(j+.5)/40; k.beam((x-.02,yy,0),(x-.02,yy,hs-.02),2*w2/40-.004,.03,op,up=(1,0,0),ch=.004)
@@ -130,7 +130,7 @@ def build():
     k.beam(c+[-.01,0,0],c+[-.01,.05,.19],.018,.004,den,up=(1,0,0),ch=.0005); k.beam(c+[-.012,0,0],c+[-.012,-.02,.29],.012,.004,den,up=(1,0,0),ch=.0005)
     k.done()
     # ---- mái: giàn thép cong
-    k=Khoi('gian_mai'); ho=lambda y,z0=7.25,b=1.75:z0+b*(1-(y/D)**2); Y=np.linspace(-D,D,25)
+    k=Khoi('gian_mai'); ho=lambda y,z0=7.25,b=1.75:z0+b*(1-(y/D)**2); Y=np.linspace(-D-.35,D+.35,25)
     P=np.array([[(x,y,ho(y)+.62) for y in Y] for x in np.linspace(-W-.1,W+.1,25)]); k.grid(P[::-1],mat('mai_ton','vua_min',color=(.92,.95,.97)),np.array([[(x/2,y/2) for y in Y] for x in np.linspace(-W,W,25)])[::-1],1.)
     for x in np.linspace(-W+.1,W-.1,7):
         ong(k,[(x,y,ho(y)+.42) for y in Y],.055,thep); ong(k,[(x,y,ho(y)-.28) for y in Y],.055,thep); m=18
