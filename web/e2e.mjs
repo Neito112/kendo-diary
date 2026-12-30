@@ -106,6 +106,7 @@ if (process.env.CLIP) {
       assert.equal(m.san, q === "nhe" ? "dojo" : CANH); assert.equal(m.kieu, l);
     }
     await set("cao", "anime");
+    if (process.env.TO) for (const [n, b, m] of JSON.parse(process.env.TO)) { await page.evaluate((b, m) => { const l = window.kendo.look; l.bright = b; l.mood.set(...m); }, b, m); await shot(`hinh-${CANH}-to-${n}`); }
     for (let i = 0; i < 900 && !(await page.evaluate(() => window.kendo.look.burst > 0)); i++) await go(1 / 60); // tới lúc có đòn trúng đẹp
     await shot(`hinh-${CANH}-trung`);
     await page.evaluate(() => { const k = window.kendo; k.start("dongtac"); k.moves.play(0, true); }); await go(1.2); await shot(`hinh-${CANH}-dong-tac`);
