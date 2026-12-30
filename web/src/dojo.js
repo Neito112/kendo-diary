@@ -62,6 +62,7 @@ export function buildDojo(world, renderer) {
     map: fc, roughnessMap: fr, bumpMap: fr, bumpScale: -0.6, roughness: 0.78, clearcoat: 0.28, clearcoatRoughness: 0.36, envMapIntensity: 0.9,
   }));
   floor.rotation.x = -Math.PI / 2;
+  floor.material.userData.planks = true;
   floor.receiveShadow = true;
   scene.add(floor);
 
@@ -77,6 +78,7 @@ export function buildDojo(world, renderer) {
   const [wc, wr] = woodTexture(renderer, 1024, 8, 5, [24, 40, 24]);
   const dark = new THREE.MeshStandardMaterial({ color: 0x4a2f1c, roughness: 0.62 });
   const panel = new THREE.MeshStandardMaterial({ map: wc, roughnessMap: wr, roughness: 0.8 });
+  panel.userData.planks = true;
   const plaster = new THREE.MeshStandardMaterial({ color: 0x6f604a, roughness: 0.95 });
   const paper = new THREE.MeshStandardMaterial({ color: 0xd9c8a4, emissive: 0xffd9a0, emissiveIntensity: 0.26, roughness: 1 });
   const box = (w, h, d, x, y, z, mat, ry = 0) => {

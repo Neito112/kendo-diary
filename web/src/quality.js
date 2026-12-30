@@ -3,7 +3,7 @@
 import * as THREE from "three";
 
 // px: tối đa bao nhiêu triệu điểm ảnh. dpr: tối đa mấy điểm ảnh vẽ cho một điểm của trang. shadow: cỡ bóng người. every: mấy khung mới vẽ lại bóng một lần. plain: dùng sàn đơn giản.
-// samples, height: chỉ dùng cho kiểu Anime, khử răng cưa mấy lần và lượt vẽ nền cao bao nhiêu điểm ảnh.
+// samples, height: chỉ dùng cho kiểu Anime, khử răng cưa mấy lần và cỡ lượt hắt sáng.
 const LEVELS = {
   cao: { name: "Cao", px: 8.3, dpr: 2, shadow: 2048, every: 1, samples: 4, height: 900 },
   vua: { name: "Vừa", px: 2.1, dpr: 1.25, shadow: 1024, every: 1, samples: 4, height: 720 },
