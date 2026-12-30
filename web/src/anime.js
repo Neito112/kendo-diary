@@ -47,8 +47,8 @@ export function celMaterial(color, { gloss = 0, side = THREE.FrontSide, vertexCo
 // ---------- Màu phẳng của sân. Kênh alpha giữ số của vật liệu, lượt kẻ nét dựa vào đó: người là 0, có đuôi .5 là không kẻ (lá, cỏ, rơm).
 const sun = { litS: { value: new THREE.Vector3() }, shadeS: { value: new THREE.Vector3() }, haze: { value: new THREE.Vector4() }, shine: { value: new THREE.Vector4() }, fire: { value: new THREE.Vector3() }, keyS: light.key };
 // Theo tên vật liệu của sân: lá và cỏ (không kẻ nét), hình có chữ hay ô giấy (giữ nguyên ảnh), chỗ có mạch (gạch, ngói), chỗ hai sắc mép rõ (vỏ cây, đá, đất), sàn gỗ.
-const LEAF = /^(la_|co_hoi|duong_xi|rom|mai_rom|toi_xa|toi_kin)/, GRAPHIC = /^(giay_|den_|muc|chu_|bang_|co_truong|khan)/, SEAMS = /^(gach|ngoi|mai_ton)/, PATCH = /^(vo_[^g]|vo$|vo_g$|da_g$|da$|da_g|reu|dat|soi|tuyet|cay_)/, FLOOR = /^(go_san|go_deck)/;
-const QUIET = /^(soi|tuyet|reu|dat_co|da_nguoi|toc|ao_khan)/; // có màu riêng nhưng không cần nét
+const LEAF = /^(la_|co_hoi|duong_xi|rom|mai_rom|toi_xa|toi_kin)/, GRAPHIC = /^(giay_|den_|muc|chu_|bang_|co_truong|khan)/, SEAMS = /^(gach|ngoi|mai_ton)/, PATCH = /^(vo_[^g]|vo$|vo_g$|da_g$|da$|da_g|reu|dat|soi|tuyet|cay_|co_san)/, FLOOR = /^(go_san|go_deck)/;
+const QUIET = /^(soi|tuyet|co_san|reu|dat_co|da_nguoi|toc|ao_khan)/; // có màu riêng nhưng không cần nét
 function flat(m, n, info, board) { // board: chất liệu mặt sàn, để lòng khe ván cùng màu với sàn
   let kind = GRAPHIC.test(m.name) ? "hinh" : LEAF.test(m.name) ? "la" : SEAMS.test(m.name) ? "khe" : PATCH.test(m.name) ? "hai" : m.userData.planks ? "van" : "phang", gap = board && /^khe_san/.test(m.name), tiles = /^gach/.test(m.name), floor = m.userData.planks || gap || FLOOR.test(m.name), wood = /^go_/.test(m.name);
   const glows = /^(giay_|den_)/.test(m.name), baked = m.userData.baked;
