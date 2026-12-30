@@ -10,9 +10,9 @@ Neito chơi bản đang chạy ngày 30/12 và nói ba điều. Nguyên văn:
 
 Phần nghiên cứu đã xong, số đo nằm ở dưới. Việc của bạn là đưa vào game đúng như số đo. Bốn mục, mỗi mục một commit, đẩy ngay sau mỗi commit.
 
-**Tệp được sửa ở việc này:** `Source/KendoCore/Private/Match.cpp` (chỉ `UpdateCamera`, chỗ đặt `rep.special`, và chỗ ghi cự ly lúc ra đòn trong `StartStrike`), `Private/Tables.cpp`, `Private/Demo.cpp` (chỉ tên và ghi chú), `Private/Replay.cpp` và `Public/kendo/{Match,Fighter,Replay}.h` (chỉ thêm trường cần cho mục 1 tới 3), `web/src/{main,inputs,core,review,reel}.js`, `web/src/bind.cpp`, `web/src/index.html`, `docs/dieu-khien.md`, `docs/dong-tac-kendo.md`, và `choi/` do `npm run build` tạo ra.
+**Tệp được sửa ở việc này:** `Source/KendoCore/Private/Match.cpp` (chỉ `UpdateCamera`, chỗ đặt `rep.special`, và chỗ ghi cự ly lúc ra đòn trong `StartStrike`), `Private/Tables.cpp`, `Private/Demo.cpp` (chỉ tên và ghi chú), `Private/Replay.cpp` và `Public/kendo/{Match,Fighter,Replay}.h` (chỉ thêm trường cần cho mục 1 tới 3), `web/src/{main,inputs,core,review,reel}.js`, `web/src/figure.js` (chỉ phần ẩn tay ở mục 2), `web/src/bind.cpp`, `web/src/index.html`, `docs/dieu-khien.md`, `docs/dong-tac-kendo.md`, và `choi/` do `npm run build` tạo ra.
 
-**Không đụng:** cách bấm (nguyên văn 15/12 ở `quyet-dinh.md`), hướng kéo nào ra đòn nào, thời gian và luật ippon, `Skeleton.cpp`, `Ai.cpp`, `Tuning.h`, `courts.js`, `quality.js`, `anime.js` (trừ một dòng nói ở mục 2), `web/canh/`, `canh/`, `web/kiem/`, `web/e2e.mjs`, `tests/`, `ban-cu/`, `Source/KendoDiary/`. `Source/KendoDiary` đang gọi `LineName(line, swapDou)` và `CounterName`, nên giữ hai hàm đó với đúng tham số cũ.
+**Không đụng:** cách bấm (nguyên văn 15/12 ở `quyet-dinh.md`), hướng kéo nào ra đòn nào, thời gian và luật ippon, `Skeleton.cpp`, `Ai.cpp`, `Tuning.h`, `courts.js`, `quality.js`, `anime.js`, `web/canh/`, `canh/`, `web/kiem/`, `web/e2e.mjs`, `tests/`, `ban-cu/`, `Source/KendoDiary/`. `Source/KendoDiary` đang gọi `LineName(line, swapDou)` và `CounterName`, nên giữ hai hàm đó với đúng tham số cũ.
 
 **Tự kiểm**, chạy từ gốc kho:
 
@@ -79,7 +79,7 @@ fov   = 75, chỉnh được 65 tới 90
 Lúc hai bên về vạch hoặc vừa đổi góc nhìn thì đặt thẳng, không mượt từ chỗ cũ. Chân trời luôn nằm ngang. Không rung, không nhún, không lắc khi trúng đòn.
 
 - Giữ như đang có: thấy hai tay và kiếm của mình, giấu đầu và cổ mình. Kiểm cả hai kiểu hình Tả thực và Anime.
-- **Lúc giơ kiếm, hai tay đi qua sát mắt** (cách chừng 10 tới 25 cm) nên cẳng tay choán nửa màn hình. Ở góc thứ nhất đặt `camera.near = 0.32`, góc khác giữ `0.05`: phần nào gần hơn thì không vẽ. Kiểu Anime dò nét theo độ sâu và đang ghi cứng `near` là 0,05, nên trong `anime.js` cho giá trị đó đi theo `camera.near` mỗi khung. Đây là dòng duy nhất được sửa trong tệp đó.
+- **Lúc giơ kiếm, hai tay đi qua sát mắt** (cách chừng 10 tới 25 cm) nên cẳng tay choán nửa màn hình. Trong `Figure.update`, ở góc thứ nhất, phần tay nào của mình (bắp tay, cẳng tay, khuỷu, bàn tay) có đoạn xương cách mắt dưới 0,32 m thì ẩn trọn phần đó, xa hơn thì hiện lại. Kiếm luôn vẽ đủ. Đừng đẩy `camera.near` ra xa để đạt việc này: đã thử, kiếm và tay bị cắt hở ruột, còn sót mảnh cong lơ lửng. Đặt máy quay của khung đó trước rồi mới cập nhật hai người, để phép đo dùng đúng chỗ đặt mắt.
 - Không vẽ song sắt của men. Người đội men nhìn xuyên qua, mắt không để ý; vẽ ra thì chỉ che thêm.
 - **Chỗ chọn:** thêm ô `Góc nhìn` gồm `Sau vai` và `Thứ nhất` ở màn hình chính và ở bảng tạm dừng, cạnh ô Kiểu hình: `<select class="goc">`, giá trị `vai` và `mat`. Ở màn hình chính thêm thanh `Góc mở khi nhìn thứ nhất`: `<input type="range" class="goc-mo" min="65" max="90">`. V vẫn đổi nhanh trong trận. Ba chỗ luôn khớp nhau và được lưu. Đừng dùng lớp `.view`, "Xem từng động tác" đang dùng.
 - `kd_camera` nhận thêm góc mở. Cuộn chuột chỉ thu phóng góc sau vai.
@@ -143,7 +143,7 @@ Kiểm: `tran_ten`, và dòng "tên hiện lúc kéo" của `cham:tran`.
 
 - **Bốn phím W A S D** hiện suốt trận ở đúng chỗ đang có, bên trái. Độ mờ cố định 0,35. Phím đang bấm lên 0,70 và lún xuống. Nhả ra thì về 0,35 trong 0,15 giây. Không tự hiện, không tự tắt, không phóng to, không nhấp nháy mời bấm W. Lúc ippon, lúc chọn phản đòn, lúc cạn sức vẫn nằm yên đó.
 - **Hình chuột bỏ hẳn**, không giấu sau tùy chọn: thân chuột, vệt kéo, nét bút theo hướng, 16 khung hình chuột, 2 khung chuột đỏ, `#mouse`, `#mouse-body`, `#mouse-trail`, `shell`, `drawTrail`, `stroke`, `deny`, `LINGER`, `FADE`, và CSS của chúng. Mở trang cũng nhẹ đi vì không phải dựng các khung đó.
-- **Báo khóa đỡ khi cạn sức** (`#locked`): vòng seme tối màu như đang có, dưới vòng một dòng chữ cỡ 24, màu `--red-lit`: "Hết sức, chưa đỡ được". Hiện đúng lúc hình chuột đỏ từng hiện, không chớp. Không hình.
+- **Báo khóa đỡ khi cạn sức** (`#locked`): vòng seme tối màu như đang có, dưới vòng một dòng chữ cỡ 24, màu `--red-lit`: "Hết sức, chưa đỡ được". Hiện đúng lúc hình chuột đỏ từng hiện, không chớp. Không hình. Sàn gỗ màu nâu đỏ nên chữ đỏ trần rất khó đọc: đặt trên một dải nền tối mờ như dải của Q và E, và soi ảnh `web/anh/tran/5-can-suc.png` ở cỡ thật.
 - **Q và E** chỉ hiện lúc đỡ hoàn hảo, như đang có.
 - Hướng kéo vẫn nhìn được nhờ vòng seme, vạch hướng và tên đòn ở giữa màn. Đừng thêm gì thay cho hình chuột.
 - Ô "Hiện phím đang bấm" đổi chữ thành "Hiện phím di chuyển", tắt thì ẩn cả bốn phím. Xem hai máy đấu vẫn hiện phím của kiếm thủ đỏ.
