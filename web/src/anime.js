@@ -50,14 +50,14 @@ const sun = { litS: { value: new THREE.Vector3() }, shadeS: { value: new THREE.V
 const LEAF = /^(la_|co_hoi|duong_xi|rom|mai_rom|toi_xa|toi_kin)/, GRAPHIC = /^(giay_|den_|muc|chu_|bang_|co_truong|khan)/, SEAMS = /^(gach|ngoi|mai_ton)/, PATCH = /^(vo_[^g]|vo$|vo_g$|da_g$|da$|da_g|reu|dat|soi|tuyet|cay_|co_san)/, FLOOR = /^(go_san|go_deck)/;
 const QUIET = /^(soi|tuyet|co_san|reu|dat_co|da_nguoi|toc|ao_khan)/; // có màu riêng nhưng không cần nét
 function flat(m, n, info, board) { // board: chất liệu mặt sàn, để lòng khe ván cùng màu với sàn
-  let kind = GRAPHIC.test(m.name) ? "hinh" : LEAF.test(m.name) ? "la" : SEAMS.test(m.name) ? "khe" : PATCH.test(m.name) ? "hai" : m.userData.planks ? "van" : "phang", gap = board && /^khe_san/.test(m.name), tiles = /^gach/.test(m.name), floor = m.userData.planks || gap || FLOOR.test(m.name), wood = /^go_/.test(m.name);
+  let kind = GRAPHIC.test(m.name) ? "hinh" : LEAF.test(m.name) ? "la" : SEAMS.test(m.name) ? "khe" : PATCH.test(m.name) ? "hai" : m.userData.planks ? "van" : "phang", gap = board && /^khe_san/.test(m.name), tiles = /^gach/.test(m.name), turf = /^(la_co|co_san|co_hoi|reu)/.test(m.name), floor = m.userData.planks || gap || FLOOR.test(m.name), wood = /^go_/.test(m.name);
   const glows = /^(giay_|den_)/.test(m.name), baked = m.userData.baked;
   if (gap) { kind = "phang"; }
   const c = new THREE.MeshLambertMaterial({ map: gap ? board.map : m.map, color: gap ? board.color : m.color, vertexColors: m.vertexColors, alphaTest: m.alphaTest, side: m.side, polygonOffset: m.polygonOffset, polygonOffsetFactor: m.polygonOffsetFactor, polygonOffsetUnits: m.polygonOffsetUnits, toneMapped: false, fog: false });
   c.name = m.name;
   const glow = glows && m.emissive ? m.emissive : null;
   c.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, sun, { num: { value: n + (kind === "la" || QUIET.test(m.name) ? 0.5 : 0) }, sangMax: { value: info?.sang_max ?? 1 }, glow: { value: glow ?? new THREE.Color(0, 0, 0) } });
+    Object.assign(s.uniforms, sun, { num: { value: n + (kind === "la" || glows || QUIET.test(m.name) ? 0.5 : 0) }, sangMax: { value: info?.sang_max ?? 1 }, glow: { value: glow ?? new THREE.Color(0, 0, 0) } });
     if (baked) s.vertexShader = "attribute vec4 color_1;\nvarying vec3 vSang;\n" + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n  vSang = color_1.rgb;");
     s.vertexShader = "varying float vFar; varying vec3 vAt;\n" + s.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\n  vFar = length( mvPosition.xyz ); vAt = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;");
     s.fragmentShader = `uniform vec3 litS, shadeS, keyS, glow, fire; uniform vec4 haze, shine; uniform float num, sangMax; varying float vFar; varying vec3 vAt; ${baked ? "varying vec3 vSang;" : ""} float seam = 0.0;
@@ -80,13 +80,13 @@ function flat(m, n, info, board) { // board: chất liệu mặt sàn, để lò
         float v = lum( base ); base = max( mix( vec3( v ), base, ${floor ? "0.94" : wood ? "0.98" : tiles ? "0.86" : "1.22"} ), 0.0 ); base *= ( ${floor ? "0.34 + 0.80 * pow( v, 0.90 )" : "0.14 + 0.94 * pow( v, 0.86 )"} ) / max( v, 0.02 );
         float lit = 0.0;
         #if NUM_DIR_LIGHTS > 0
-          float nl = saturate( dot( normal, directionalLights[ 0 ].direction ) );
+          float nl = saturate( dot( normal, directionalLights[ 0 ].direction ) ), nz = ${turf ? "max( nl, 0.5 )" : "nl"};
           float open = reflectedLight.directDiffuse.g / max( nl * directionalLights[ 0 ].color.g * RECIPROCAL_PI, 1e-4 );
-          float w = clamp( fwidth( open ) * 0.75, 0.03, 0.45 ), wn = clamp( fwidth( nl ), 0.01, 0.2 );
-          lit = smoothstep( 0.5 - w, 0.5 + w, open ) * smoothstep( 0.12 - wn, 0.12 + wn, nl );
+          float w = clamp( fwidth( open ) * 0.75, 0.03, 0.45 ), wn = clamp( fwidth( nz ), 0.01, 0.2 );
+          lit = smoothstep( 0.5 - w, 0.5 + w, open ) * smoothstep( 0.12 - wn, 0.12 + wn, nz );${turf ? " if ( nl < 0.02 ) lit = 1.0;" : ""}
         #endif
         vec3 up = inverseTransformDirection( normal, viewMatrix );
-        float face = up.y > 0.6 ? 1.0 : up.y < -0.6 ? 0.80 : ( dot( up.xz, keyS.xz ) > 0.0 ? 0.95 : 0.87 );
+        float face = ${turf ? "1.0;" : `up.y > 0.6 ? 1.0 : up.y < -0.6 ? 0.80 : ( dot( up.xz, keyS.xz ) > 0.0 ? 0.95 : 0.87 );`}
         ${tiles ? "if ( up.y > 0.6 ) { vec2 g = abs( fract( vAt.xz / 0.3 ) - 0.5 ) * 0.3, gw = max( fwidth( vAt.xz ), 1e-4 ), e = clamp( ( max( vec2( 0.004 ), gw ) - ( 0.15 - g ) ) / gw, 0.0, 1.0 ) * min( vec2( 1.0 ), 0.010 / gw ); seam = max( e.x, e.y ); base *= 0.95 + 0.09 * fract( sin( dot( floor( vAt.xz / 0.3 + 0.0 ), vec2( 12.9, 78.2 ) ) ) * 437.5 ); }" : ""}
         vec3 dark = base * shadeS * face;
         ${baked ? `vec3 bake = vSang * vSang * sangMax; float bl = lum( bake );
@@ -100,7 +100,7 @@ function flat(m, n, info, board) { // board: chất liệu mặt sàn, để lò
         gl_FragColor = vec4( min( c, 1.0 ), num );`)
       .replace(/#include <(tonemapping_fragment|colorspace_fragment|fog_fragment|premultiplied_alpha_fragment|dithering_fragment)>/g, "");
   };
-  c.customProgramCacheKey = () => `phang-${kind}-${glows}-${!!baked}-${floor}-${wood}-${!!gap}-${tiles}`;
+  c.customProgramCacheKey = () => `phang-${kind}-${glows}-${!!baked}-${floor}-${wood}-${!!gap}-${tiles}-${turf}`;
   return c;
 }
 // Vòm trời là ảnh vẽ sẵn: làm mịn, kéo trong hơn.

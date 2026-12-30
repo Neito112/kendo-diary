@@ -99,14 +99,14 @@ if (process.env.CLIP) {
     await page.evaluate(() => {
       const k = window.kendo, G = WebGL2RenderingContext.prototype, live = (window.live = new Map()); let bound = null, id = 0; k.courts.only = null;
       const wrap = (n, f) => { const old = G[n]; G[n] = function (...a) { const r = old.apply(this, a); f(r, a); return r; }; };
-      wrap("createTexture", (t) => live.set(t, { id: ++id, at: new Error().stack.split("\n").slice(3, 9).map((l) => l.trim().replace(/\(?http.*?choi\//, "(")).join(" < ") }));
+      wrap("createTexture", (t) => live.set(t, { id: ++id, san: `${k.courts.id} ${k.courts.loading}`, at: (Error.stackTraceLimit = 40, new Error().stack).split("\n").slice(9, 24).map((l) => l.trim().replace(/\(?http.*?choi\//, "(")).join(" < ") }));
       wrap("deleteTexture", (r, [t]) => live.delete(t)); wrap("bindTexture", (r, [, t]) => { bound = t; });
       wrap("texStorage2D", (r, [, lv, f, w, h]) => { if (live.has(bound)) live.get(bound).size = `${w}x${h} ${f} ${lv}`; });
       wrap("texImage2D", (r, a) => { if (live.has(bound) && a.length > 6) live.get(bound).size = `${a[3]}x${a[4]} ${a[2]}`; });
     });
     for (let i = 0; i < 3; i++) await page.evaluate(async (c) => { const k = window.kendo; for (const x of ["san1", "dojo", c]) { await k.courts.use(x); k.advance(0, true); } window.mark = Math.max(...[...window.live.values()].map((v) => v.id)); }, CANH);
     await page.evaluate(async () => { await window.kendo.courts.use("dojo"); window.kendo.advance(0, true); });
-    console.log((await page.evaluate(() => [...window.live.values()].filter((v) => v.id < window.mark).map((v) => `con_lai ${v.id} ${v.size} ${v.at}`).join("\n"))));
+    console.log((await page.evaluate(() => [...window.live.values()].filter((v) => v.id < window.mark).map((v) => `con_lai ${v.id} [${v.san}] ${v.size} ${v.at}`).join("\n"))));
     await finish();
   }
   if (process.env.CLIP === "soi") { // mấy ảnh cỡ thật của một sân ở kiểu Anime: đang đấu, lúc trúng, nhìn ngang
