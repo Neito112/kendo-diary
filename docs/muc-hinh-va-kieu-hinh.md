@@ -28,12 +28,23 @@ Hai ô chọn nằm ở màn hình chính và ở bảng tạm dừng.
 ## Kiểu hình (`web/src/anime.js`)
 
 - **Tả thực**: mặc định, vẽ thẳng ra màn hình.
-- **Anime**: cùng sân, cùng người, cùng luật, chỉ đổi cách tô. Người và shinai là mảng màu phẳng hai sắc có viền mực. Sân được tô lại bằng nét cọ, vùng tối ngả tím, chỗ sáng tỏa nhẹ. Đòn trúng đẹp có nét tốc độ ở rìa màn hình, không che shinai.
+- **Anime**: cùng sân, cùng người, cùng luật, chỉ đổi cách tô.
 
-Độ sáng và sắc màu theo từng sân: `Look.court()`, muốn chỉnh riêng thì thêm `anime: [...]` vào sân đó trong `COURTS`.
+Bản đầu lọc cả hình thành nét cọ. Neito xem và nói: "phẳng thì ok, nhưng nó nhìn đang k giống anime lắm, nó đang giống tranh màu loang". Bản này bỏ hẳn các lượt lọc và tô lại từ chất liệu:
 
-Phong cách này tự làm, không theo phim hay hãng nào. Vật mới thêm vào `scene` tự được tô theo kiểu nền. Muốn vật đó có mảng phẳng và viền mực như người thì dùng `celMaterial`.
+- mỗi vật một màu phẳng, lấy màu trung bình của ảnh chất liệu nên không còn vân ảnh chụp;
+- bóng nắng chỉ một sắc, mép gọn, ngả xanh tím;
+- người viền mực đậm; cột, khe ván, chỗ hai chất liệu gặp nhau có nét mảnh một điểm ảnh;
+- vỏ cây, đá, đất có thêm một mảng tối mép rõ; lá, cỏ không kẻ nét;
+- không phủ màu, không nhòe; chỉ đèn và giấy hắt sáng một chút;
+- đòn trúng đẹp có nét tốc độ ở rìa màn hình, không che shinai.
+
+Lượt kẻ nét đọc kênh alpha: người là 0, sàn và vạch là 1, vật khác là số riêng, đuôi .5 là không kẻ. Loại của vật suy từ tên vật liệu (`LEAF`, `GRAPHIC`, `SEAMS`, `PATCH`, `FLOOR`, `QUIET` trong `anime.js`), nên sân mới đặt tên theo lối cũ là tự đúng.
+
+Màu nắng, màu bóng, màu trời ở `PALETTE`; sân nào cần riêng thì ghi `anime: {...}` trong `COURTS`.
+
+Phong cách này tự làm, không theo phim hay hãng nào. Người hay đồ mới muốn có viền mực đậm thì dùng `celMaterial`.
 
 Mọi thứ vẽ ra màn hình phải đi qua `look.render(dt, (pane) => ...)`.
 
-Bài kiểm: `CLIP=hinh` chụp từng mức và từng kiểu ở cùng một khoảnh khắc. Mở trang với `?kieu=anime` hoặc `?hinh=thap` (kèm `kiem=1`) để ép.
+Bài kiểm: `CLIP=soi` chụp một sân ở cả hai kiểu, `CLIP=hinh` chụp từng mức và từng kiểu ở cùng một khoảnh khắc. Mở trang với `?kieu=anime` hoặc `?hinh=thap` (kèm `kiem=1`) để ép.
