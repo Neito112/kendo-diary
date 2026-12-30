@@ -100,7 +100,7 @@ void main(){
   // Viền mực: độ sâu trên một mặt phẳng thay đổi đều, chỗ nào gãy là có mép. Xa thì nét mảnh lại.
   float d = D( vec2( 0.0 ) ), nearest = d;
   for ( int i = 0; i < 4; i ++ ) nearest = min( nearest, D( vec2( i == 0 ? 2.0 : i == 1 ? -2.0 : 0.0, i == 2 ? 2.0 : i == 3 ? -2.0 : 0.0 ) ) );
-  float zn = Z( nearest ), z = Z( d ), r = clamp( 7.0 / zn, 0.8, 2.0 );
+  float zn = Z( nearest ), z = Z( d ), r = clamp( 8.0 / zn, 0.85, 2.3 );
   float a = D( vec2( r, 0.0 ) ), b = D( vec2( -r, 0.0 ) ), e = D( vec2( 0.0, r ) ), f = D( vec2( 0.0, -r ) );
   float t = r * 0.7071, g = D( vec2( t, t ) ), h = D( vec2( -t, -t ) ), p = D( vec2( t, -t ) ), q = D( vec2( -t, t ) );
   // Chỉ tô phía xa của mép, nên thanh shinai mảnh vẫn giữ trọn màu tre.
@@ -111,7 +111,7 @@ void main(){
   float line = smoothstep( 0.05, 0.16, gap / ( 1.0 + zn * 0.12 ) ) * ( 1.0 - smoothstep( 5.0, 17.0, zn ) ) * ( 1.0 - who );
   c = mix( c, c * vec3( 0.36, 0.30, 0.42 ), line * 0.7 );
   c = mix( c, vec3( 0.075, 0.05, 0.10 ), ink * 0.94 );
-  vec3 glow = texture2D( tGlow, vUv ).rgb * 0.5; c = 1.0 - ( 1.0 - c ) * ( 1.0 - glow );
+  vec3 glow = texture2D( tGlow, vUv ).rgb * 0.42; c = 1.0 - ( 1.0 - c ) * ( 1.0 - glow );
   c += warm * 0.06 * smoothstep( 0.35, 1.25, vUv.y + 0.25 * ( vUv.x - 0.5 ) ) * ( 1.0 - c ); // nắng phủ nhẹ từ trên xuống
   // Nét tốc độ dồn vào giữa màn hình, chỉ ở ngoài rìa để không che shinai
   if ( burst > 0.0 ) {
@@ -125,7 +125,7 @@ void main(){
 export class Look {
   // figures: những người cần đổi cách tô. courts: để lấy hướng nắng của sân.
   constructor({ renderer, scene, camera, figures, courts }) {
-    Object.assign(this, { renderer, scene, camera, figures, courts, id: "that", rt: null, burst: 0, samples: 4, height: 720, size: new THREE.Vector2(), bright: 1.35, mood: new THREE.Vector3(1.15, 0.8, 0.05) });
+    Object.assign(this, { renderer, scene, camera, figures, courts, id: "that", rt: null, burst: 0, samples: 4, height: 720, size: new THREE.Vector2(), bright: 1, mood: new THREE.Vector3() });
     this.able = renderer.extensions.has("EXT_color_buffer_float") || renderer.extensions.has("EXT_color_buffer_half_float");
     courts.look = this;
   }
@@ -144,7 +144,11 @@ export class Look {
   court() {
     const { stage, shade } = this.courts;
     if (shade) shade.twin.shadow.radius = this.on ? 1 : 2.5; // bóng trong tranh có mép rõ
+    this.burst = 0;
     if (!stage) return;
+    // Độ sáng và sắc màu của tranh. Ngoài trời có sương thì vốn đã sáng, trong nhà thì nâng lên. Sân nào cần khác thì ghi `anime: [sáng, đậm màu, ngả tím, nâng tối]` trong COURTS.
+    const [bright, ...mood] = this.courts.now?.anime ?? (stage.info?.suong ? [1.0, 1.25, 0.85, 0.05] : [1.9, 1.1, 0.9, 0.06]);
+    this.bright = bright; this.mood.set(...mood);
     const c = stage.sun?.color ?? new THREE.Color(1, 1, 1);
     if (stage.sun) light.key.value.copy(stage.sun.position).sub(stage.sun.target.position).normalize();
     light.lit.value.setRGB(1, 1, 1).lerp(new THREE.Color().setRGB(1.06, 1.0, 0.9), 0.7);
@@ -210,7 +214,7 @@ export class Look {
     this.grade.uniforms.k.value = R.toneMappingExposure * (R.toneMapping === THREE.AgXToneMapping ? 1 : 1.2) * this.bright;
     go(this.grade, this.gradeT); go(this.paint, this.paintT);
     const g = this.glow.uniforms;
-    g.tFrom.value = this.paintT.texture; g.cut.value = 0.72; g.dir.value.set(1.4 / this.glowA.width, 0); go(this.glow, this.glowA);
+    g.tFrom.value = this.paintT.texture; g.cut.value = 0.78; g.dir.value.set(1.4 / this.glowA.width, 0); go(this.glow, this.glowA);
     g.tFrom.value = this.glowA.texture; g.cut.value = 0; g.dir.value.set(0, 1.4 / this.glowA.height); go(this.glow, this.glowB);
     this.burst = Math.max(0, this.burst - dt / 0.32);
     this.final.uniforms.burst.value = this.burst;

@@ -88,7 +88,7 @@ for (const e of document.querySelectorAll(".quality")) {
 }
 const setLook = (id) => { // xếp hàng sau việc nạp sân, để không đổi giữa chừng
   for (const e of document.querySelectorAll(".look")) e.value = id;
-  return (courts.queue = courts.queue.then(async () => { await look.set(id); return courts.id; }));
+  return (courts.queue = courts.queue.then(async () => { await look.set(id); document.body.classList.toggle("anime", look.on); return courts.id; }));
 };
 for (const e of document.querySelectorAll(".look")) {
   e.append(...LOOKS.map((q) => new Option(q.name, q.id)));
@@ -121,6 +121,7 @@ let mode = "dau", running = false, paused = true, freeze = 0;
 const applyCam = () => core.camera(opt.side, opt.zoom, opt.first ? 1 : 0);
 
 function start(m) {
+  look.burst = 0;
   mode = m;
   $("#moves").hidden = m !== "dongtac";
   if (m === "dongtac") { moves.open(); return; }

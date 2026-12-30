@@ -30,6 +30,8 @@ Hai ô chọn nằm ở màn hình chính và ở bảng tạm dừng.
 - **Tả thực**: mặc định, vẽ thẳng ra màn hình.
 - **Anime**: cùng sân, cùng người, cùng luật, chỉ đổi cách tô. Người và shinai là mảng màu phẳng hai sắc có viền mực. Sân được tô lại bằng nét cọ, vùng tối ngả tím, chỗ sáng tỏa nhẹ. Đòn trúng đẹp có nét tốc độ ở rìa màn hình, không che shinai.
 
+Độ sáng và sắc màu theo từng sân: `Look.court()`, muốn chỉnh riêng thì thêm `anime: [...]` vào sân đó trong `COURTS`.
+
 Phong cách này tự làm, không theo phim hay hãng nào. Vật mới thêm vào `scene` tự được tô theo kiểu nền. Muốn vật đó có mảng phẳng và viền mực như người thì dùng `celMaterial`.
 
 Mọi thứ vẽ ra màn hình phải đi qua `look.render(dt, (pane) => ...)`.

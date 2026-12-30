@@ -242,13 +242,13 @@ export class Figure {
     y.copy(dir); z.copy(v[J.Edge]).multiplyScalar(-1); x.crossVectors(y, z).normalize(); z.crossVectors(x, y);
     this.sword.quaternion.setFromRotationMatrix(m4.makeBasis(x, y, z));
 
-    this.hist.unshift([v[J.Tip].clone(), new THREE.Vector3().lerpVectors(v[J.Tsuba], v[J.Tip], 0.62), cutting ? 1 : 0]);
+    this.hist.unshift([v[J.Tip].clone(), new THREE.Vector3().lerpVectors(v[J.Tsuba], v[J.Tip], this.anime ? 0.8 : 0.62), cutting ? 1 : 0]);
     if (this.hist.length > this.trailN) this.hist.pop();
     const p = this.trailGeo.attributes.position, c = this.trailGeo.attributes.color;
     for (let i = 0; i < this.trailN; i++) {
       const h = this.hist[Math.min(i, this.hist.length - 1)];
       p.setXYZ(i * 2, h[0].x, h[0].y, h[0].z); p.setXYZ(i * 2 + 1, h[1].x, h[1].y, h[1].z);
-      const a = h[2] * (this.anime ? 0.85 : 0.26) * (1 - i / (this.trailN - 1));
+      const a = h[2] * (this.anime ? 0.6 : 0.26) * (1 - i / (this.trailN - 1));
       const w = this.anime ? 2.5 : 1; // trong tranh, vệt kiếm là một nét trắng
       c.setXYZW(i * 2, w, 0.95 * w, 0.85 * w, a); c.setXYZW(i * 2 + 1, w, 0.95 * w, 0.85 * w, a * (this.anime ? 0.05 : 0.15));
     }
