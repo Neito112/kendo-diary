@@ -226,7 +226,9 @@ export class UI {
     menu.box.style.top = px(813);
     menu.box.style.width = "auto";
     menu.box.style.transform = "none";
-    for (const e of menu.els) {
+    menu.els.forEach((e, i) => {
+      // Cột cuối bản vẽ cách cột trước rộng hơn ba cột đầu 28: "Nếu thắng" ở 1229, không phải 1201.
+      if (i === menu.els.length - 1) e.style.marginLeft = px(28);
       e.style.height = "auto"; e.style.padding = "0"; e.style.flex = "none"; e.style.width = px(150);
       const line = e.querySelector(".man-line");
       line.style.flexDirection = "column";
@@ -239,7 +241,7 @@ export class UI {
       name.style.color = "var(--faint)";
       const value = e.querySelector(".man-value");
       if (value) { value.style.fontSize = px(32); value.style.lineHeight = "1.25"; value.style.color = "var(--paper)"; }
-    }
+    });
     this.menus["06"] = menu;
     s.append(menu.box);
     s.append(hintBar([["A D", "Đổi thời gian"], ["T", "Đổi trang bị"], ["F", "Vào vạch"]]));
