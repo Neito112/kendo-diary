@@ -20,6 +20,7 @@ export const DOORS = [
 ];
 const ROOM_NAMES = {
   "14": ["Phòng tập", "稽古"], "16": ["Nhật ký của tôi", "日誌"], "18": ["Học và Thi", "学"],
+  "19": ["Phòng thi", "審査"],
   "22": ["Phòng thay đồ", "更衣室"], "24": ["Khán đài", "観客席"], "26": ["Câu lạc bộ", "同好会"],
   "27": ["Bảng tên của tôi", "道場名札"], "29": ["Cài đặt", "設定"],
 };
@@ -92,7 +93,7 @@ export class UI {
     this.build06();
     this.build13();
     this.build31();
-    for (const id of ["14", "18", "22", "24", "26", "27"]) this.buildRoom(id);
+    for (const id of ["14", "18", "19", "22", "24", "26", "27"]) this.buildRoom(id);
     this.build16();
     this.build29();
   }
