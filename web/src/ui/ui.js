@@ -214,10 +214,27 @@ export class UI {
           ? `+${singlePoints({ won: true, shutout: false, mine: this.rank.index, opp: this.vs.rank })} điểm`
           : "không tính điểm" },
     ], { x: 519, y: 800, w: 860, gap: 0, size: 22 });
-    // Hàng dưới nằm ngang bốn cột như bản vẽ, không xếp dọc.
+    // Hàng dưới nằm ngang bốn cột như bản vẽ: nhãn nhỏ trên, giá trị lớn dưới, cả hàng căn giữa.
     menu.box.style.flexDirection = "row";
-    menu.box.style.gap = px(40);
-    for (const e of menu.els) { e.style.height = "auto"; e.style.paddingLeft = "0"; }
+    menu.box.style.gap = px(70);
+    menu.box.style.left = "50%";
+    menu.box.style.top = px(820);
+    menu.box.style.width = "auto";
+    menu.box.style.transform = "translateX(-50%)";
+    for (const e of menu.els) {
+      e.style.height = "auto"; e.style.padding = "0"; e.style.flex = "none";
+      const line = e.querySelector(".man-line");
+      line.style.flexDirection = "column";
+      line.style.alignItems = "flex-start";
+      line.style.justifyContent = "flex-start";
+      line.style.gap = px(3);
+      line.style.paddingRight = "0";
+      const name = e.querySelector(".man-name");
+      name.style.fontSize = px(22);
+      name.style.color = "var(--faint)";
+      const value = e.querySelector(".man-value");
+      if (value) { value.style.fontSize = px(32); value.style.lineHeight = "1.25"; value.style.color = "var(--paper)"; }
+    }
     this.menus["06"] = menu;
     s.append(menu.box);
     s.append(hintBar([["A D", "Đổi thời gian"], ["T", "Đổi trang bị"], ["F", "Vào vạch"]]));
@@ -312,7 +329,7 @@ export class UI {
       for (const c of COURTS.filter((x) => x.group === group)) {
         rows.push({ key: c.id, name: c.name, locked: !c.ready, court: c,
           rightFn: () => !c.ready ? "đang dựng" : this.courtPick.shown === c.id && this.ctx.courts.loading ? "Đang mở" : c.ranked ? c.floor : "chỉ đấu tự do",
-          sub: c.floor, y });
+          y });
         y += 56;
       }
       y += 18;

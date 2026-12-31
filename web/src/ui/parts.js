@@ -48,7 +48,7 @@ export class Menu {
       if (r.value) line.append(el("span", "man-value", ""));
       if (r.right) line.append(el("span", "man-right", r.right));
       row.append(line);
-      if (r.sub) row.append(el("p", "man-row-sub", r.sub));
+      if (r.sub || r.subFn) { row.classList.add("has-sub"); row.append(el("p", "man-row-sub", r.sub ?? "")); }
       row.onmouseenter = () => this.focus(k);
       row.onclick = () => { this.focus(k); this.confirm(); };
       this.box.append(row);
