@@ -100,6 +100,10 @@ export class UI {
   qualityRows() {
     const { quality, look, setLook } = this.ctx;
     return [
+      { key: "goc", name: "Góc nhìn", value: () => this.ctx.first() ? "Thứ nhất" : "Sau vai",
+        change: () => this.ctx.setFirst(!this.ctx.first()) },
+      { key: "goc-mo", name: "Góc mở thứ nhất", value: () => `${this.ctx.fovFirst()}°`,
+        change: (d) => this.ctx.setFovFirst(this.ctx.fovFirst() + d * 5) },
       { key: "look", name: "Kiểu hình", value: () => LOOKS.find((l) => l.id === look.id)?.name ?? look.id,
         change: (d) => { const i = LOOKS.findIndex((l) => l.id === look.id); setLook(LOOKS[(i + d + LOOKS.length) % LOOKS.length].id); } },
       { key: "quality", name: "Chất lượng hình", value: () => QUALITY.find((q) => q.id === quality.choice)?.name ?? quality.choice,

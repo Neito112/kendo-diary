@@ -52,13 +52,19 @@ export async function loadCore(bytes) {
       return { type, who, a, b };
     },
     judge: (who) => {
-      const [line, technique, flags, result, blade, special, age, side] = f32(x.kd_judge(who), 8);
-      return { line, technique, flags, result, blade, special, age, side };
+      const [line, technique, flags, result, blade, special, age, side, against] = f32(x.kd_judge(who), 9);
+      return { line, technique, flags, result, blade, special, age, side, against };
     },
     reel: (max) => Array.from({ length: max ? x.kd_reel_pick(max) : x.kd_reel_all() }, (_, i) => { // không cho max thì lấy mọi đòn đã trúng
-      const [kind, who, line, technique, special, flags, count, clock, bladeAt, aim, foot, broke, need, from, ready, began, to, side] = f32(x.kd_reel_what(i), 18);
-      return { i, kind, who, line, technique, special, flags, count, clock, bladeAt, aim, foot, broke, need, from, ready, began, to, side };
+      const [kind, who, line, technique, special, flags, count, clock, bladeAt, aim, foot, broke, need, from, ready, began, to, side, against] = f32(x.kd_reel_what(i), 19);
+      return { i, kind, who, line, technique, special, flags, count, clock, bladeAt, aim, foot, broke, need, from, ready, began, to, side, against };
     }),
+    reelExport: (i) => { const n = x.kd_reel_export(i); return n ? new Uint8Array(x.memory.buffer, x.kd_reel_buffer(), n).slice() : null; },
+    reelImport: (bytes) => {
+      if (!bytes || bytes.length > 40000) return false;
+      new Uint8Array(x.memory.buffer, x.kd_reel_buffer(), bytes.length).set(bytes);
+      return x.kd_reel_import(bytes.length) === 1;
+    },
     reelSeek: x.kd_reel_seek,
     reelOpen: x.kd_reel_open, reelStep: x.kd_reel_step, reelClose: x.kd_reel_close,
     demo: x.kd_demo, demoTime: x.kd_demo_t,
@@ -66,6 +72,7 @@ export async function loadCore(bytes) {
     callName: (l) => text(x.kd_call_name(l)),
     lineName: (l) => text(x.kd_line_name(l)),
     counterName: (i) => text(x.kd_counter_name(i)),
+    strokeName: (l, tech, special, side, against) => text(x.kd_stroke_name(l, tech, special, side, against)),
     counterIndex: x.kd_counter_index,
     rankName: (r) => text(x.kd_rank_name(r)),
     drag: (l) => [x.kd_drag_x(l), x.kd_drag_y(l)],

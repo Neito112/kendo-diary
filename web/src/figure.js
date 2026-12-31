@@ -164,7 +164,7 @@ export class Figure {
     this.ribbon = new THREE.Mesh(rib, new THREE.MeshStandardMaterial({ color: ribbon, roughness: 0.8, side: THREE.DoubleSide }));
     this.ribbon.castShadow = true;
     this.group.add(this.ribbon);
-    this.sword = shinai();
+    this.sword = shinai(); this.grip = [this.sword.children[1], this.sword.children[2]]; this.armsHidden = false;
     this.group.add(this.sword);
     this.v = Array.from({ length: JOINTS }, () => new THREE.Vector3());
     // Vệt kiếm mờ để mắt theo được đường chém
@@ -179,7 +179,7 @@ export class Figure {
     this.trail = new THREE.Mesh(this.trailGeo, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
     this.trail.frustumCulled = false;
     scene.add(this.trail);
-    this.hist = [];
+    this.hist = []; this.thin = new THREE.Vector3();
   }
 
   // Đổi cách tô: true là màu phẳng kiểu Anime, false là chất liệu thật
@@ -197,7 +197,7 @@ export class Figure {
     });
   }
 
-  update(pose, offset, cutting, firstPerson) {
+  update(pose, offset, cutting, firstPerson, eye) {
     const v = this.v;
     for (let k = 0; k < JOINTS; k++) v[k].fromArray(pose, (offset * JOINTS + k) * 3);
     const q = new THREE.Quaternion(), d = new THREE.Vector3(), m4 = new THREE.Matrix4();
@@ -221,6 +221,19 @@ export class Figure {
     basis(this.head, UP, v[J.Fwd]);
     this.head.visible = !firstPerson;
     this.limbs[8].m.visible = !firstPerson;
+    // Góc thứ nhất: tay giơ sát mắt thì ẩn trọn hai tay và chuôi, tsuba và thân kiếm vẫn vẽ.
+    if (firstPerson && eye) {
+      const segDist = (a, b) => { const ab = new THREE.Vector3().subVectors(b, a), t = Math.min(1, Math.max(0, new THREE.Vector3().subVectors(eye, a).dot(ab) / ab.lengthSq())); return eye.distanceTo(new THREE.Vector3().copy(a).addScaledVector(ab, t)); };
+      const near = Math.min(segDist(v[J.ElL], v[J.HaL]), segDist(v[J.ElR], v[J.HaR]));
+      const high = Math.max(v[J.HaL].y, v[J.HaR].y) > eye.y - 0.05;
+      if (high || near < 0.32) this.armsHidden = true;
+      else if (near > 0.38) this.armsHidden = false;
+    } else this.armsHidden = false;
+    const arms = !this.armsHidden;
+    for (let i = 0; i < 4; i++) this.limbs[i].m.visible = arms;
+    for (let i = 0; i < 4; i++) this.balls[i].m.visible = arms;
+    for (const h of this.hands) h.visible = arms;
+    for (const g of this.grip) g.visible = arms;
     this.ribbon.position.copy(v[J.Pelvis]).addScaledVector(v[J.Fwd], -0.128).addScaledVector(UP, 0.10);
     basis(this.ribbon, UP, v[J.Fwd]);
     const dir = new THREE.Vector3().subVectors(v[J.Tip], v[J.Butt]).normalize();
@@ -235,22 +248,23 @@ export class Figure {
     if (this.anime) {
       const [l, r, body] = this.under;
       [l, r].forEach((m, i) => { const f = this.feet[i].position; m.position.set(f.x + v[J.Fwd].x * 0.07, 0.006, f.z + v[J.Fwd].z * 0.07); m.scale.setScalar(Math.max(0.02, 0.17 - Math.max(0, f.y - 0.03) * 0.5)); });
-      body.position.set((l.position.x + r.position.x) / 2, 0.005, (l.position.z + r.position.z) / 2); body.scale.setScalar(0.34);
+      body.position.set((l.position.x + r.position.x) / 2, 0.005, (l.position.z + r.position.z) / 2); body.scale.setScalar(0.27);
     }
     // Kiếm: y dọc thân, -z là phía lưỡi
     this.sword.position.copy(v[J.Butt]);
     y.copy(dir); z.copy(v[J.Edge]).multiplyScalar(-1); x.crossVectors(y, z).normalize(); z.crossVectors(x, y);
     this.sword.quaternion.setFromRotationMatrix(m4.makeBasis(x, y, z));
 
-    this.hist.unshift([v[J.Tip].clone(), new THREE.Vector3().lerpVectors(v[J.Tsuba], v[J.Tip], this.anime ? 0.8 : 0.62), cutting ? 1 : 0]);
+    this.hist.unshift([v[J.Tip].clone(), new THREE.Vector3().lerpVectors(v[J.Tsuba], v[J.Tip], 0.62), cutting ? 1 : 0]);
     if (this.hist.length > this.trailN) this.hist.pop();
     const p = this.trailGeo.attributes.position, c = this.trailGeo.attributes.color;
     for (let i = 0; i < this.trailN; i++) {
       const h = this.hist[Math.min(i, this.hist.length - 1)];
-      p.setXYZ(i * 2, h[0].x, h[0].y, h[0].z); p.setXYZ(i * 2 + 1, h[1].x, h[1].y, h[1].z);
-      const a = h[2] * (this.anime ? 0.6 : 0.26) * (1 - i / (this.trailN - 1));
-      const w = this.anime ? 2.5 : 1; // trong tranh, vệt kiếm là một nét trắng
-      c.setXYZW(i * 2, w, 0.95 * w, 0.85 * w, a); c.setXYZW(i * 2 + 1, w, 0.95 * w, 0.85 * w, a * (this.anime ? 0.05 : 0.15));
+      if (this.anime) this.thin.lerpVectors(h[0], h[1], 0.62 * (1 - i / (this.trailN - 1))); // lưỡi liềm, nhọn dần về đuôi
+      const inner = this.anime ? this.thin : h[1];
+      p.setXYZ(i * 2, h[0].x, h[0].y, h[0].z); p.setXYZ(i * 2 + 1, inner.x, inner.y, inner.z);
+      const a = h[2] * (this.anime ? 0.62 : 0.26 * (1 - i / (this.trailN - 1)));
+      c.setXYZW(i * 2, 1, 0.95, 0.85, a); c.setXYZW(i * 2 + 1, 1, 0.95, 0.85, a * (this.anime ? 1 : 0.15));
     }
     p.needsUpdate = c.needsUpdate = true;
   }

@@ -51,7 +51,7 @@ Chưa đúng hoặc chưa có:
 | `src/bind.cpp` | Cửa duy nhất giữa C++ và JavaScript, các hàm `kd_*`. Không chứa luật chơi |
 | `src/core.js` | Bọc các hàm `kd_*` thành tên dễ dùng. Mã khác chỉ gọi qua đây |
 | `src/main.js` | Vòng vẽ, phím chuột, HUD, menu thử, trình tự sau trận |
-| `src/inputs.js` | Hình phím và chuột trong trận, chỉ hiện thứ đang bấm |
+| `src/inputs.js` | Hình phím trong trận. Còn mã vẽ chuột kiểu cũ, `tran.md` mục 4 bảo bỏ |
 | `src/figure.js` | Người mẫu xám và shinai, dựng từ 23 khớp |
 | `src/courts.js` | Danh sách sân và phòng, nạp, đổi, dọn, tải hỏng thì dùng sàn đơn giản. Tệp của Claude |
 | `canh/nap-canh.js` | Nạp một cảnh trong `/canh` lên three.js. Tệp của Claude |

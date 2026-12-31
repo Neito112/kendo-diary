@@ -27,7 +27,8 @@ struct JudgeReport {
   float bladeAt = 0.0f;
   float footOff = 0.0f;
   float age = 99.0f;
-  int special = 0;  // 1 debana, 2 hikibana, 3 nuki, 4 hiki
+  int special = 0;  // 1 debana, 3 nuki, 4 hiki
+  Line against = Line::None;  // đòn hụt của đối thủ, cho nuki
   int side = 0;     // men chéo: 1 men phải, 2 men trái, gọi theo người bị đánh
 };
 
@@ -93,13 +94,17 @@ class KENDOCORE_API Match {
 // Máy quay chếch bên: thấy trọn hai shinai. Đổi bên, thu phóng, hoặc góc nhìn thứ nhất.
 struct Camera {
   V3 pos, look;
-  float fov = 58.0f;  // góc mở dọc, độ
+  float fov = 45.0f;  // góc mở dọc, độ
   float yaw = 0.0f;
-  float side = 1.0f;
-  float sideGoal = 1.0f;
+  float side = -1.0f;
+  float sideGoal = -1.0f;
   float zoom = 1.0f;
   bool first = false;
   bool started = false;
+  float fovFirst = 75.0f;  // góc mở góc nhìn thứ nhất, chỉnh 65 tới 90
+  float yawFirst = 0.0f, pitchFirst = 0.0f;
+  V3 eyeFirst;
+  bool firstOn = false;
 };
 KENDOCORE_API void UpdateCamera(Camera& cam, const Match& m, int viewer, float dt);
 

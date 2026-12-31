@@ -76,6 +76,7 @@ struct StrikeInfo {
   unsigned int flags = 0;
   float bladeAt = 0.0f;     // chạm ở phần nào của lưỡi, 1 là mũi
   float aimErr = 0.0f;
+  float startGap = 9.0f;  // cự ly hai bên lúc ra đòn, cho hiki
   float tilt = 0.0f;        // men chéo: -1 từ trái mình vào men phải của đối thủ, 1 thì ngược lại, 0 là men thẳng
 };
 
@@ -180,6 +181,7 @@ KENDOCORE_API const CounterDef& CounterFor(Line guard, bool right);
 KENDOCORE_API int CounterIndex(Line guard, bool right);
 KENDOCORE_API const char* LineName(Line line, bool swapDou);  // tên theo hướng kéo chuột
 KENDOCORE_API const char* CallName(Line line);                // tên trọng tài gọi
+KENDOCORE_API const char* StrokeName(Line line, int technique, int special, int side, Line against);
 KENDOCORE_API const char* CounterName(int index);
 
 }  // namespace kendo

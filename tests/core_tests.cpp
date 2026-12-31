@@ -895,6 +895,55 @@ static void T18_Deterministic() {
   CHECK(x[0] == x[1]);
 }
 
+// Mục L: lưu một đòn thành gói, nạp lại tua trùng từng khớp; gói hỏng/cụt đều bị từ chối.
+static void T27_SaveLoadMove() {
+  static Recorder rec, back;
+  static unsigned char pack[40000];
+  int moves = 0;
+  for (unsigned int seed = 1; seed <= 3; ++seed) {
+    Match m; Ai a, b;
+    a.rank = 5 + static_cast<int>(seed); b.rank = 7;
+    a.Reset(seed * 31u); b.Reset(seed * 17u);
+    m.Reset(false); rec.Start();
+    for (int n = 0, after = 0; n < 120 * 400 && after < 180; ++n) {
+      const Input x = a.Think(m, 0), y = b.Think(m, 1);
+      rec.Before(m); m.Tick(x, y); rec.After(m, x, y);
+      Event e; while (m.PollEvent(e)) {}
+      after += m.phase == Phase::Over;
+    }
+    for (int i = 0; i < rec.Count(); ++i) {
+      const int n = rec.Save(i, pack, 40000);
+      CHECK(n > 1000 && n <= 40000);
+      if (!n) continue;
+      ++moves;
+      CHECK(back.Load(pack, n));
+      CHECK(back.Count() == 1);
+      static Player p0, p1;
+      p0.Open(rec, i, 10.0f); p1.Open(back, 0, 10.0f);
+      bool same = true;
+      while (true) {
+        const bool t0 = p0.Tick(), t1 = p1.Tick();
+        if (t0 != t1) { same = false; break; }
+        if (!t0) break;
+        for (int f = 0; f < 2; ++f)
+          same &= p0.m.f[f].pos.x == p1.m.f[f].pos.x && p0.m.f[f].pos.z == p1.m.f[f].pos.z &&
+                  p0.m.f[f].pose.el == p1.m.f[f].pose.el && p0.m.f[f].yaw == p1.m.f[f].yaw;
+      }
+      CHECK(same);
+      // Đổi một byte bất kỳ (mẫu theo bước) hoặc cắt cụt: Load phải false và không đụng dữ liệu cũ.
+      for (int at = 0; at < n; at += 97) {
+        pack[at] ^= 0x5a;
+        CHECK(!back.Load(pack, n));
+        pack[at] ^= 0x5a;
+      }
+      for (int cut = 0; cut < n; cut += 131) CHECK(!back.Load(pack, cut));
+      CHECK(back.Count() == 1);
+    }
+  }
+  std::printf("  luu-nap %d don cua ba tran\n", moves);
+  CHECK(moves >= 3);
+}
+
 int main() {
   const struct { const char* n; void (*f)(); } all[] = {
       {"01 giữ chuột trái hiện vòng seme", T01_SemeRingShows},
@@ -926,6 +975,7 @@ int main() {
       {"xem lại đúng y như lúc đấu", T24_ReplayIsExact},
       {"men trái và men phải", T25_SayuMen},
       {"áp sát quá lâu thì wakare", T26_Wakare},
+      {"lưu một đòn rồi nạp lại", T27_SaveLoadMove},
   };
   int bad = 0;
   for (const auto& t : all) {

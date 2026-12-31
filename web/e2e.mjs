@@ -51,8 +51,7 @@ const finish = async () => {
   console.log("DAT chơi thử bằng Chrome");
   process.exit(0);
 };
-const seen = (id) => page.$eval(id, (e) => +getComputedStyle(e).opacity);
-const cap = (k) => page.$eval(`#keys [data-key=${k}]`, (e) => ({ seen: +e.style.opacity, down: e.classList.contains("down"), call: e.classList.contains("call") }));
+const cap = (k) => page.$eval(`#keys [data-key=${k}]`, (e) => ({ seen: +e.style.opacity, down: e.classList.contains("down") }));
 const tap = async (k, hold = 0.05, after = 0.08) => { await page.keyboard.down(k); await go(hold); await page.keyboard.up(k); await go(after); };
 const home = async () => { mx = 640; my = 360; await page.mouse.move(mx, my); await go(1 / 60); };
 const DIR = { men: [0, -62], kote: [-46, -46], trai: [-62, 0], phai: [62, 0], tsuki: [0, 62] };
@@ -93,6 +92,15 @@ if (process.env.CLIP) {
     assert.match(await page.$eval("#court-note", (e) => e.textContent), /^Không tải được Võ đường gỗ cổ/);
     await shot("san-hong-menu"); await begin("dau"); await go(1); await shot("san-hong-tran");
     errors.splice(0, errors.length, ...errors.filter((e) => !/ERR_FAILED/.test(e)));
+    await finish();
+  }
+  if (process.env.CLIP === "soi") { // mấy ảnh cỡ thật của một sân ở kiểu Anime: đang đấu, lúc trúng, nhìn ngang
+    await page.select("#rank", "8"); await page.select("#rank2", "9"); await begin("xem"); await go(7);
+    await page.evaluate(() => window.kendo.setLook("that")); await shot(`soi-${CANH}-that`);
+    await page.evaluate(() => window.kendo.setLook("anime")); await shot(`soi-${CANH}-1`);
+    for (let i = 0; i < 900 && !(await page.evaluate(() => window.kendo.look.burst > 0)); i++) await go(1 / 60);
+    await shot(`soi-${CANH}-2`);
+    await page.evaluate(() => { const k = window.kendo; k.start("dongtac"); k.moves.play(0, true); }); await go(1.2); await shot(`soi-${CANH}-3`);
     await finish();
   }
   if (process.env.CLIP === "hinh") { // từng mức chất lượng và từng kiểu hình ở đúng một khoảnh khắc, kèm thời gian vẽ
@@ -146,6 +154,10 @@ if (process.env.CLIP) {
     for (let i = 0; i < 4; i++) { for (const c of [other, "dojo", CANH]) assert.equal(await page.evaluate((x) => window.kendo.courts.use(x), c), c); marks.push(await mem()); }
     console.log("bộ nhớ hình sau mỗi vòng đổi sân", JSON.stringify(marks));
     assert.deepEqual(marks[3], marks[1], "đổi sân qua lại không được để rác");
+    const both = []; // đổi kiểu hình qua lại, có đổi sân ở giữa, cũng không được để rác
+    for (let i = 0; i < 4; i++) { for (const [l, c] of [["anime", other], ["anime", CANH], ["that", "dojo"], ["anime", CANH], ["that", CANH]]) await page.evaluate(async (l, c) => { const k = window.kendo; await k.setLook(l); await k.courts.use(c); k.advance(0, true); }, l, c); both.push(await mem()); }
+    console.log("bộ nhớ hình khi đổi kiểu", JSON.stringify(both));
+    assert.deepEqual(both[3], both[1], "đổi kiểu hình qua lại không được để rác");
     const last = await page.evaluate(() => { const c = window.kendo.courts; return Promise.all([c.use("san1"), c.use("dojo"), c.use("san2")]).then(() => c.id); });
     assert.equal(last, "san2", "đổi dồn dập thì lấy sân cuối");
     await finish();
@@ -214,23 +226,25 @@ assert.equal(await page.$eval("#menu", (e) => e.hidden), false, "quay về đư�
 
 await begin("danh");
 await shot("02-kamae");
-for (const k of "WASD") assert.equal((await cap(k)).seen, 0, "không bấm thì không hiện phím");
-assert.equal(await seen("#mouse"), 0, "không bấm thì không hiện chuột");
+const idle = (await cap("W")).seen;
+for (const k of "WASD") assert.equal((await cap(k)).seen, idle, "bốn phím mờ như nhau");
+assert.ok(idle >= 0.25 && idle <= 0.45, "phím mờ cố định khi không bấm");
+assert.equal(await page.$("#mouse"), null, "không còn hình chuột");
 assert.equal(await on("#ring"), false, "đứng thủ thế không hiện vòng");
 await page.mouse.down(); await go(0.25);
 await drag(12, -14);
 assert.equal(await on("#ring"), true, "giữ chuột trái phải hiện vòng seme");
-assert.ok(await seen("#mouse") > 0.9, "ấn chuột thì hiện chuột");
 await shot("03-seme");
 await page.keyboard.down("KeyW");
 await drag(-12, -50);
 assert.equal((await st()).f[0].act, 2, "kéo ra khỏi vòng là đánh");
 assert.equal(await on("#ring"), false);
 assert.equal(await on("#tick"), true, "hiện một vạch đúng hướng");
-assert.deepEqual(await cap("W"), { seen: 1, down: true, call: false }, "giữ W thì phím W lún xuống");
-assert.equal((await cap("A")).seen, 0, "chỉ hiện phím đang bấm");
+assert.equal((await cap("W")).down, true, "giữ W thì phím W lún xuống");
+assert.ok((await cap("W")).seen > idle, "phím đang bấm sáng nhẹ lên");
+assert.equal((await cap("A")).seen, idle, "phím khác không đổi");
 const mid = (q) => page.$eval(q, (e) => { const r = e.getBoundingClientRect(); return (r.left + r.right) / 2 / innerWidth; });
-assert.ok(await mid("#keys") < 0.25 && await mid("#mouse") > 0.75, "phím di chuyển bên trái, chuột bên phải");
+assert.ok(await mid("#keys") < 0.25, "phím di chuyển bên trái");
 await shot("03b-keo-men");
 await go(0.30); await shot("04-men-gio-kiem");
 await go(0.32); await shot("05-men-cham");
@@ -238,10 +252,8 @@ await go(0.35); await shot("06-men-zanshin");
 await page.mouse.up(); await page.keyboard.up("KeyW");
 await go(0.5); await shot("07-ippon");
 assert.equal((await cap("W")).down, false, "nhả thì phím nảy lên");
-await go(0.6); assert.equal((await cap("W")).seen, 0, "nhả một lúc thì phím biến mất");
+await go(0.6); assert.equal((await cap("W")).seen, idle, "nhả thì về mờ như cũ");
 await begin("danh"); await tap("KeyS"); await tap("KeyS", 0.05, 0.06);
-assert.equal((await cap("W")).call, true, "lùi sâu xong thì phím W sáng mời ấn");
-await shot("07b-dup-s-moi-w");
 await page.keyboard.down("KeyW"); await go(0.1); assert.equal((await cap("W")).down, true); await page.keyboard.up("KeyW");
 
 for (const [name, dx, dy, t] of [["08-kote", -46, -46, 0.55], ["09-dou-trai", -62, 0, 0.67], ["10-dou-phai", 62, 0, 0.67], ["11-tsuki", 0, 62, 0.55]]) {
@@ -264,7 +276,7 @@ await shot("13-do");
 for (let i = 0; i < 20 && (await st()).f[0].act !== 6; i++) await go(1 / 60);
 assert.equal((await st()).f[0].act, 6, "đỡ đúng lúc phải mở phản đòn");
 assert.equal(await on("#choice"), true, "hiện Q và E");
-assert.equal(await page.$eval("#inputs", (e) => e.hidden), true, "lúc chọn phản đòn thì mọi thứ khác ẩn");
+assert.equal((await cap("W")).seen, idle, "lúc chọn phản đòn phím di chuyển vẫn mờ tại chỗ");
 await shot("14-chon-phan-don");
 await page.mouse.up({ button: "right" });
 await page.keyboard.down("KeyE"); await go(0.1);

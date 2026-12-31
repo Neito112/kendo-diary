@@ -88,7 +88,7 @@ body.play #hud{opacity:1}
 #tick-name{position:absolute;white-space:nowrap;font:400 calc(26*var(--u))/1 var(--serif);opacity:0;transition:opacity .12s;text-shadow:0 1px 5px #000,0 0 2px #000}
 #cue::after{content:"";position:absolute;left:9vh;top:-1.4vh;width:3.2vh;height:2.8vh;background:#e07a6e;clip-path:polygon(0 0,100% 50%,0 100%,28% 50%)}
 #cue.on{opacity:.85}#cue.now{opacity:1}#cue.now::after{background:var(--gold);transform:scale(1.5)}
-#locked{position:absolute;transform:translate(-50%,0);top:9.5vh;opacity:0;transition:opacity .1s}
+#locked{position:absolute;transform:translateX(-50%);top:9.5vh;opacity:0;transition:opacity .1s;font:400 calc(24*var(--u))/1.3 var(--serif);color:var(--red-lit);background:#0e0b09b8;padding:calc(8*var(--u)) calc(20*var(--u));border-radius:3px;white-space:nowrap}
 #locked.on{opacity:1}
 #choice{position:absolute;left:0;top:0;opacity:0;text-shadow:0 1px 5px #000}
 #choice.on{opacity:1}
@@ -105,13 +105,9 @@ body.play #hud{opacity:1}
 .cap.call{animation:call .32s ease-in-out infinite alternate}
 @keyframes call{from{filter:drop-shadow(0 0 .2vh #ffbf5a)}to{filter:drop-shadow(0 0 1.6vh #ffbf5a)}}
 #keys{position:absolute;left:calc(70*var(--u));bottom:calc(66*var(--u));width:calc(318*var(--u));height:calc(214*var(--u))}
-#keys .cap{position:absolute;width:calc(116*var(--u));height:calc(116*var(--u));opacity:0}
+#keys .cap{position:absolute;width:calc(116*var(--u));height:calc(116*var(--u))}
 #keys [data-key=W]{left:calc(101*var(--u));top:0}#keys [data-key=A]{left:0;top:calc(98*var(--u))}#keys [data-key=S]{left:calc(101*var(--u));top:calc(98*var(--u))}#keys [data-key=D]{left:calc(202*var(--u));top:calc(98*var(--u))}
-#mouse{position:absolute;right:calc(66*var(--u));bottom:calc(90*var(--u));width:19vh;height:19vh;opacity:0}
-#mouse-body{width:100%;height:100%;display:block;filter:drop-shadow(0 .7vh .8vh #000b)}
-#mouse-trail{position:absolute;left:50%;top:50%;width:48vh;height:48vh;margin:-24vh}
 #who{position:absolute;left:calc(96*var(--u));bottom:calc(30*var(--u));font:400 calc(22*var(--u))/1 var(--serif);text-shadow:0 1px 4px #000;white-space:nowrap}
-#locked canvas{width:9vh;height:9vh;display:block;filter:drop-shadow(0 .4vh .5vh #000b)}
 #note{position:absolute;left:50%;bottom:calc(210*var(--u));transform:translateX(-50%);max-width:90vw;font:400 calc(28*var(--u))/1.3 var(--serif);text-align:center;opacity:0;transition:opacity .2s;text-shadow:0 1px 6px #000,0 0 2px #000}
 #note.on{opacity:1}#note.good{color:#f3dba4}#note.bad{color:#f0a59c}
 #shade{position:absolute;inset:auto 0 0;height:46vh;background:linear-gradient(0deg,#0e0b09d9,#0e0b0900);opacity:0;transition:opacity .2s}
@@ -181,6 +177,48 @@ body.play.reel #reel{opacity:1}
 #reel-head,#reel-skip{position:absolute;z-index:1;font:400 calc(26*var(--u))/1 var(--serif);color:var(--paper-dim)}
 #reel-head{left:calc(96*var(--u));top:calc(29*var(--u))}#reel-skip{right:calc(96*var(--u));bottom:calc(24*var(--u));display:flex;align-items:center;gap:calc(12*var(--u))}
 #reel-skip b{display:grid;place-items:center;width:calc(36*var(--u));height:calc(36*var(--u));border:1px solid #a0957f;border-radius:calc(5*var(--u));font:400 calc(22*var(--u))/1 var(--serif);color:var(--paper)}
+/* Màn ngoài trận (đợt 1): chữ đặt theo --u như bản vẽ docs/man-hinh */
+.man{position:fixed;inset:0;z-index:4;font-family:var(--serif);color:var(--paper);text-shadow:0 1px 3px #000d,0 0 14px #0008;transition:opacity .2s}
+.man::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0e0b09d9,#0e0b0900 46%),linear-gradient(0deg,#0e0b0999,#0e0b0900 24%);pointer-events:none}
+.man.right::before{background:linear-gradient(270deg,#0e0b09eb,#0e0b09bf 34%,#0e0b0900 62%),linear-gradient(0deg,#0e0b0980,#0e0b0900 20%)}
+.man.center::before{background:radial-gradient(closest-side,#0e0b09cc,#0e0b0966)}
+.man.plain::before{background:linear-gradient(90deg,#0e0b09b3,#0e0b0900 55%)}
+.man>*{position:absolute}
+.man-head{left:calc(96*var(--u));top:calc(62*var(--u))}
+.man-head h2{font-size:calc(58*var(--u));line-height:1.1;font-weight:500}
+.man-head h2 em{font:400 calc(27*var(--u))/1 "Shippori Mincho",var(--serif);color:var(--faint);margin-left:calc(20*var(--u));font-style:normal}
+.man-sub{margin:calc(8*var(--u)) 0 0;font-size:calc(24*var(--u));line-height:1.3;color:var(--paper-dim)}
+.man-menu{display:flex;flex-direction:column}
+.man-row{position:relative;height:var(--row-gap);padding:calc(7*var(--u)) 0 0 calc(22*var(--u));cursor:pointer}
+.man-row.on{background:linear-gradient(90deg,#efe6d321,#efe6d300)}
+.man-row.on::after{content:"";position:absolute;left:0;right:0;bottom:calc(6*var(--u));height:max(2px,calc(3*var(--u)));background:linear-gradient(90deg,#efe6d3,#efe6d3 72%,transparent)}
+.man-line{display:flex;align-items:baseline;justify-content:space-between;gap:calc(20*var(--u));padding-right:calc(22*var(--u))}
+.man-name{font-size:var(--row-size);line-height:1.25;color:var(--paper-dim);white-space:nowrap}
+.man-row.on .man-name{font-size:calc(var(--row-size) + 4*var(--u));color:var(--paper);font-weight:500}
+.man-row.locked .man-name{color:var(--faint)}
+.man-right,.man-value{font-size:calc(22*var(--u));color:var(--faint);white-space:nowrap}
+.man-value{color:var(--paper-dim);font-size:calc(26*var(--u))}
+.man-row-sub{display:none;margin:calc(4*var(--u)) 0 0;font-size:calc(22*var(--u));line-height:1.25;color:var(--paper-dim)}
+.man-row.on .man-row-sub{display:block}
+.man-hints{z-index:2}
+.man .hints{font-size:calc(22*var(--u))}
+.man-title{font-size:calc(112*var(--u));line-height:1;font-weight:500;margin:0}
+.man-english{font-size:calc(34*var(--u));color:var(--paper-dim);margin-top:calc(10*var(--u))}
+.man-note{font-size:calc(24*var(--u));line-height:1.35;color:var(--paper-dim)}
+.man-group{font-size:calc(24*var(--u));color:var(--paper-dim)}
+.door-label{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:calc(10*var(--u));font-size:calc(25*var(--u));color:var(--paper-dim);white-space:nowrap}
+.door-label b{display:grid;place-items:center;width:calc(30*var(--u));height:calc(30*var(--u));border:1px solid #a0957f;border-radius:calc(4*var(--u));font-size:calc(17*var(--u));font-weight:400;color:var(--paper)}
+.door-label.near{color:var(--paper);font-size:calc(30*var(--u))}
+.lobby-name{left:calc(96*var(--u));top:calc(62*var(--u));display:flex;gap:calc(16*var(--u));align-items:baseline;transition:opacity .4s}
+.lobby-name b{font-size:calc(34*var(--u));font-weight:500}.lobby-name span{font-size:calc(26*var(--u));color:var(--gold)}
+.lobby-near{left:50%;bottom:calc(120*var(--u));transform:translateX(-50%);text-align:center}
+.lobby-near .big{font-size:calc(36*var(--u))}.lobby-near .small{font-size:calc(22*var(--u));color:var(--paper-dim)}
+.vs-name{font-size:calc(60*var(--u));line-height:1.1;font-weight:500}
+.vs-rank{font-size:calc(30*var(--u));color:var(--gold)}
+.vs-style{font-size:calc(25*var(--u));color:var(--paper-dim)}
+.vs-row{display:flex;gap:calc(14*var(--u));align-items:baseline;font-size:calc(24*var(--u))}
+.vs-row span:first-child{color:var(--faint);font-size:calc(22*var(--u))}
+#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .25s;z-index:8}
 @media(max-width:640px){.modes{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -194,10 +232,10 @@ body.play.reel #reel{opacity:1}
   <div id="centre">
     <div id="ring"><svg viewBox="0 0 100 100"><circle id="rim" cx="50" cy="50" r="45"/><circle id="arc" cx="50" cy="50" r="49.8"/><line id="pull" x1="50" y1="50" x2="50" y2="50"/></svg><div id="dot"></div></div>
     <div id="cue"></div><div id="tick"></div><div id="tick-name"></div>
-    <div id="locked"><canvas></canvas></div>
+    <div id="locked">Hết sức, chưa đỡ được</div>
     <div id="choice"><div class="q"><span><b id="cq"></b><small>hoặc kéo trái</small></span><div id="cap-q"></div></div><div class="e"><div id="cap-e"></div><span><b id="ce"></b><small>hoặc kéo phải</small></span></div><i id="choice-bar"></i></div>
   </div>
-  <div id="inputs"><div id="keys"></div><div id="mouse"><canvas id="mouse-trail"></canvas><canvas id="mouse-body"></canvas></div><div id="who" hidden>Kiếm thủ đỏ đang bấm</div></div>
+  <div id="inputs"><div id="keys"></div><div id="who" hidden>Kiếm thủ đỏ đang bấm</div></div>
   <div id="shade"></div>
   <div id="big"><div id="big-main"></div><div id="big-line"></div><div id="big-sub"></div><div id="five"></div></div>
   <div id="note" role="status"></div>
@@ -214,6 +252,7 @@ body.play.reel #reel{opacity:1}
 
 <div class="shade" id="menu" hidden><main class="sheet">
   <h1>Nhật ký Kendo</h1>
+  <p id="ban-dung">Bản dựng 0123456789</p>
   <p class="lead">Bản này để thử điều khiển và luật đấu trên máy tính có chuột. Hai người mẫu xám chỉ là hình tạm, hình thật sẽ làm trong Unreal.</p>
   <div class="modes">
     <button class="mode main" data-mode="dau"><b>Đấu với máy</b><span>Hai ippon thắng trận</span></button>
@@ -225,12 +264,14 @@ body.play.reel #reel{opacity:1}
   <div class="opts">
     <label>Sân đấu <select id="court"></select></label>
     <label>Kiểu hình <select class="look"></select></label>
+    <label>Góc nhìn <select class="goc"><option value="vai">Sau vai</option><option value="mat">Thứ nhất</option></select></label>
+    <label>Góc mở khi nhìn thứ nhất <input type="range" class="goc-mo" min="65" max="90" step="1"></label>
     <label>Chất lượng hình <select class="quality"></select> <span class="quality-now"></span></label>
     <label>Hạng của máy <select id="rank"></select></label>
     <label>Máy bên đỏ khi xem <select id="rank2"></select></label>
     <label>Thời gian <select id="minutes"><option value="3">3 phút</option><option value="5">5 phút</option></select></label>
     <label><input type="checkbox" id="hint"> Mũi tên khi tập đỡ</label>
-    <label><input type="checkbox" id="show-keys"> Hiện phím đang bấm</label>
+    <label><input type="checkbox" id="show-keys"> Hiện phím di chuyển</label>
     <label><input type="checkbox" id="show-fps"> Hiện số khung hình</label>
     <label><input type="checkbox" id="nitou"> Tính đối thủ là nitou (chưa có hình hai kiếm)</label>
   </div>
@@ -251,9 +292,10 @@ body.play.reel #reel{opacity:1}
   <details><summary>Chỉnh thông số</summary><div id="tuning"></div><button class="plain" id="tune-reset">Về mặc định</button></details>
 </main></div>
 
+<div id="fade"></div>
 <div id="fps" hidden></div>
-<div class="panel" id="pause" hidden><div><h2 id="pause-title"></h2><button class="plain" id="resume">Chơi tiếp</button><button class="plain" id="again">Làm lại từ đầu</button><label class="row">Kiểu hình <select class="look"></select></label><label class="row">Chất lượng hình <select class="quality"></select></label><p class="quality-now"></p><button class="plain" id="quit">Về màn hình chính</button></div></div>
-<div id="review" hidden>
+<div class="panel" id="pause" hidden><div><h2 id="pause-title"></h2><button class="plain" id="resume">Chơi tiếp</button><button class="plain" id="again">Làm lại từ đầu</button><label class="row">Kiểu hình <select class="look"></select></label><label class="row">Góc nhìn <select class="goc"><option value="vai">Sau vai</option><option value="mat">Thứ nhất</option></select></label><label class="row">Chất lượng hình <select class="quality"></select></label><p class="quality-now"></p><button class="plain" id="quit">Về màn hình chính</button></div></div>
+<div id="review" data-man="12" hidden>
   <header><h2><span id="rv-title"></span> <em>勝負あり</em></h2><p id="rv-sub"></p></header>
   <section id="rv-side"><p id="rv-head">Các đòn đã trúng</p><p id="rv-none">Trận này không có đòn nào trúng để xem lại.</p><div id="rv-list"></div></section>
   <section id="rv-why"><h2></h2><div id="rv-five"></div></section>
@@ -262,7 +304,7 @@ body.play.reel #reel{opacity:1}
   <div class="hints" id="rv-hints"></div>
 </div>
 <script type="module">
-import("./game.js?v=0facca964f").catch((e) => { const l = document.querySelector("#loading-text"); if (l) l.textContent = "Không mở được bản chơi thử: " + e.message; });
+import("./game.js?v=db4ca8aed9").catch((e) => { const l = document.querySelector("#loading-text"); if (l) l.textContent = "Không mở được bản chơi thử: " + e.message; });
 </script>
 </body>
 </html>
