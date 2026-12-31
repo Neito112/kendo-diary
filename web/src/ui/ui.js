@@ -139,7 +139,7 @@ export class UI {
 
   buildLobby() {
     for (const id of ["03", "04"]) {
-      const s = this.section(id, "plain");
+      const s = this.section(id, "man-plain");
       const name = el("div", "lobby-name");
       name.append(el("b", "", ""), el("span", "", ""));
       s.append(name);
@@ -151,6 +151,10 @@ export class UI {
     near.append(el("div", "big", ""), el("div", "small", ""));
     this.sections["03"].append(near);
     this.nearBox = near;
+    // Nhãn tên chỗ đứng gần, ghim đúng vị trí của chỗ đó trong cảnh.
+    this.nearLabel = el("div", "door-label near");
+    this.nearLabel.hidden = true;
+    this.sections["03"].append(this.nearLabel);
     this.doorLabels = DOORS.map((d, i) => {
       const e = el("div", "door-label");
       e.append(el("b", "", String(i + 1)), el("span", "", d.name));
@@ -200,7 +204,7 @@ export class UI {
   }
 
   build06() {
-    const s = this.section("06", "plain");
+    const s = this.section("06", "man-plain");
     this.vsBox = el("div");
     this.vsBox.style.inset = "0";
     s.append(this.vsBox);
@@ -609,7 +613,9 @@ export class UI {
       name.children[1].textContent = this.rank.name;
       name.style.opacity = l.idle > 3 ? "0.25" : "1";
     }
-    this.nearBox.children[0].textContent = near ? `F Vào ${near.name.toLowerCase()}` : "";
+    this.nearBox.children[0].textContent = near ? `F Vào ${near.name}` : "";
+    this.nearLabel.textContent = near ? near.name : "";
+    this.nearLabel.hidden = !near;
     this.nearBox.children[1].textContent = near?.go === "05" ? "Hai kiếm sĩ đang chờ bạn" : "";
     this.ctx.lobbyFrame(this);
   }
@@ -621,6 +627,15 @@ export class UI {
       if (pose) return pose;
     }
     return walkerPose(l.x, l.z, l.yaw, l.speed > 0.05 ? l.dist : 0, l.idle);
+  }
+
+  paintNear(project) {
+    const door = DOORS.find((d) => d.go === this.lobbyState.near);
+    if (!door) { this.nearLabel.hidden = true; return; }
+    const p = project(door.x, 1.6, door.z);
+    this.nearLabel.style.left = `${p.x}px`;
+    this.nearLabel.style.top = `${p.y}px`;
+    this.nearLabel.hidden = false;
   }
 
   paintDoors(project) {
