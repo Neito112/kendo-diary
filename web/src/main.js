@@ -71,8 +71,9 @@ addEventListener("resize", () => { resize(); if (manual) advance(0, true); });
 const MODES = {
   dau: { id: 0, name: "Đấu với máy" }, do: { id: 1, name: "Tập đỡ" }, danh: { id: 2, name: "Tập đánh" }, xem: { id: 3, name: "Xem hai máy đấu" }, dongtac: { id: 2, name: "Xem từng động tác" },
 };
-const opt = Object.assign({ rank: 3, rank2: 6, side: -1, cam: 2, zoom: 1, first: false, fovFirst: 75, hint: true, minutes: 3, nitou: false, keys: true, court: "san1", fps: false, look: "that" }, store.get("opt", {}));
-if (opt.cam !== 2) { opt.side = -1; opt.cam = 2; } // người chơi cũ: đổi sang góc trái mới đúng một lần
+const savedOpt = store.get("opt", {});
+const opt = Object.assign({ rank: 3, rank2: 6, side: -1, cam: 2, zoom: 1, first: false, fovFirst: 75, hint: true, minutes: 3, nitou: false, keys: true, court: "san1", fps: false, look: "that" }, savedOpt);
+if (savedOpt.cam !== 2) { opt.side = -1; opt.cam = 2; } // người chơi cũ: đổi sang góc trái mới đúng một lần (xét bản lưu gốc, mặc định cam 2 không được che)
 const saveOpt = () => store.set("opt", opt);
 saveOpt();
 const defaults = core.tuning();
