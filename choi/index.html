@@ -181,8 +181,11 @@ body.play.reel #reel{opacity:1}
 .man{position:fixed;inset:0;z-index:4;font-family:var(--serif);color:var(--paper);text-shadow:0 1px 3px #000d,0 0 14px #0008;transition:opacity .2s}
 .man::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0e0b09d9,#0e0b0900 46%),linear-gradient(0deg,#0e0b0999,#0e0b0900 24%);pointer-events:none}
 .man.right::before{background:linear-gradient(270deg,#0e0b09eb,#0e0b09bf 34%,#0e0b0900 62%),linear-gradient(0deg,#0e0b0980,#0e0b0900 20%)}
-.man.center::before{background:radial-gradient(closest-side,#0e0b09cc,#0e0b0966)}
-.man.plain::before{background:linear-gradient(90deg,#0e0b09b3,#0e0b0900 55%)}
+.man.center::before{background:radial-gradient(ellipse 62% 72% at 50% 52%,#0e0b09d9,#0e0b0980 58%,#0e0b0900)}
+.man.center .man-menu{background:radial-gradient(ellipse 120% 108% at 38% 50%,#0e0b09b3,#0e0b0900 72%)}
+.man[data-man="06"] .man-menu{background:linear-gradient(0deg,#0e0b09a6,#0e0b0900)}
+.court-floor{background:radial-gradient(ellipse 115% 130% at 82% 50%,#0e0b09b3,#0e0b0900 74%)}
+.man.man-plain::before{background:linear-gradient(90deg,#0e0b09b3,#0e0b0900 55%)}
 .man>*{position:absolute}
 .man-head{left:calc(96*var(--u));top:calc(62*var(--u))}
 .man-head h2{font-size:calc(58*var(--u));line-height:1.1;font-weight:500}
@@ -190,6 +193,7 @@ body.play.reel #reel{opacity:1}
 .man-sub{margin:calc(8*var(--u)) 0 0;font-size:calc(24*var(--u));line-height:1.3;color:var(--paper-dim)}
 .man-menu{display:flex;flex-direction:column}
 .man-row{position:relative;height:var(--row-gap);padding:calc(7*var(--u)) 0 0 calc(22*var(--u));cursor:pointer}
+.man-row.on.has-sub{height:calc(var(--row-gap) + 43*var(--u))}
 .man-row.on{background:linear-gradient(90deg,#efe6d321,#efe6d300)}
 .man-row.on::after{content:"";position:absolute;left:0;right:0;bottom:calc(6*var(--u));height:max(2px,calc(3*var(--u)));background:linear-gradient(90deg,#efe6d3,#efe6d3 72%,transparent)}
 .man-line{display:flex;align-items:baseline;justify-content:space-between;gap:calc(20*var(--u));padding-right:calc(22*var(--u))}
@@ -201,12 +205,14 @@ body.play.reel #reel{opacity:1}
 .man-row-sub{display:none;margin:calc(4*var(--u)) 0 0;font-size:calc(22*var(--u));line-height:1.25;color:var(--paper-dim)}
 .man-row.on .man-row-sub{display:block}
 .man-hints{z-index:2}
+.man>.man-hints{top:auto;right:calc(96*var(--u));bottom:calc(42*var(--u))}
 .man .hints{font-size:calc(22*var(--u))}
 .man-title{font-size:calc(112*var(--u));line-height:1;font-weight:500;margin:0}
 .man-english{font-size:calc(34*var(--u));color:var(--paper-dim);margin-top:calc(10*var(--u))}
 .man-note{font-size:calc(24*var(--u));line-height:1.35;color:var(--paper-dim)}
 .man-group{font-size:calc(24*var(--u));color:var(--paper-dim)}
-.door-label{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:calc(10*var(--u));font-size:calc(25*var(--u));color:var(--paper-dim);white-space:nowrap}
+.man>.man-group{margin:0}
+.door-label{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:calc(10*var(--u));font-size:calc(25*var(--u));color:var(--paper-dim);white-space:nowrap;padding:calc(3*var(--u)) calc(10*var(--u));border-radius:calc(6*var(--u));background:#0e0b0966}
 .door-label b{display:grid;place-items:center;width:calc(30*var(--u));height:calc(30*var(--u));border:1px solid #a0957f;border-radius:calc(4*var(--u));font-size:calc(17*var(--u));font-weight:400;color:var(--paper)}
 .door-label.near{color:var(--paper);font-size:calc(30*var(--u))}
 .lobby-name{left:calc(96*var(--u));top:calc(62*var(--u));display:flex;gap:calc(16*var(--u));align-items:baseline;transition:opacity .4s}
@@ -304,7 +310,7 @@ body.play.reel #reel{opacity:1}
   <div class="hints" id="rv-hints"></div>
 </div>
 <script type="module">
-import("./game.js?v=db4ca8aed9").catch((e) => { const l = document.querySelector("#loading-text"); if (l) l.textContent = "Không mở được bản chơi thử: " + e.message; });
+import("./game.js?v=010875c796").catch((e) => { const l = document.querySelector("#loading-text"); if (l) l.textContent = "Không mở được bản chơi thử: " + e.message; });
 </script>
 </body>
 </html>
