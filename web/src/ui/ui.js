@@ -132,7 +132,7 @@ export class UI {
     this.menus["01"] = menu;
     s.append(menu.box);
     if (this.blocked) s.append(place(el("p", "man-note", "Trình duyệt đang chặn lưu, tiến độ sẽ mất khi đóng trang."), 1090, 860, 600));
-    const q = new Menu(this.qualityRows(), { x: 96, y: 880, w: 520, gap: 56, size: 26 });
+    const q = new Menu(this.qualityRows(), { x: 96, y: 820, w: 520, gap: 56, size: 26 });
     this.menus["01q"] = q;
     s.append(q.box);
     s.append(hintBar([["↑↓", "Chọn"], ["F", "Vào"]]));
@@ -640,12 +640,24 @@ export class UI {
   }
 
   paintDoors(project) {
-    DOORS.forEach((d, i) => {
+    const placed = DOORS.map((d, i) => {
       const e = this.doorLabels[i];
       const p = project(d.x, 1.6, d.z);
-      e.style.left = `${p.x}px`;
-      e.style.top = `${p.y}px`;
+      const half = e.offsetWidth / 2 + 8;
+      p.x = Math.max(half, Math.min(innerWidth - half, p.x));
       e.classList.toggle("near", this.lobbyState.near === d.go);
+      return { e, x: p.x, y: p.y };
     });
+    // Hai nhãn đè nhau thì đẩy nhãn dưới xuống cho khỏi che chữ.
+    placed.sort((a, b) => a.y - b.y);
+    for (let i = 0; i < placed.length; i++) {
+      for (let j = 0; j < i; j++) {
+        if (Math.abs(placed[i].x - placed[j].x) < 280 && placed[i].y - placed[j].y < 38)
+          placed[i].y = placed[j].y + 38;
+      }
+      placed[i].y = Math.min(innerHeight - 60, placed[i].y);
+      placed[i].e.style.left = `${placed[i].x}px`;
+      placed[i].e.style.top = `${placed[i].y}px`;
+    }
   }
 }
