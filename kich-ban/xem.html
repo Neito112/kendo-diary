@@ -12,7 +12,7 @@ document.body.append(r.domElement); sc.background = new THREE.Color(0x8f9498); s
 const co = () => { r.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }; addEventListener("resize", co); co();
 const DO = { ban: ["keikogi", "hakama"], goi: ["keikogi", "hakama", "do", "tare", "zekken", "tenugui"] }, NHOM = { keikogi: 0x25304f, hakama: 0x1c2336, vat_ao: 0x25304f, do: 0x15151a, tare: 0x1c2336, zekken: 0x1a1a22, tenugui: 0xe8e6df, men: 0x1a1c26 };
 const ds = await Promise.all(Object.keys(canh.nguoi).map(async (ai) => {
-  const d = await taiNguoi({ THREE, GLTFLoader, goc: "./dong-tac/", nguoi: ai }); sc.add(d.goc); let mon = null;
+  const d = await taiNguoi({ THREE, GLTFLoader, MeshoptDecoder, goc: "./dong-tac/", nguoi: ai }); sc.add(d.goc); let mon = null;
   try { const g = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(`../vat-pham/mo-hinh/${ai}-do.glb`), l = canh.do?.[ai] ?? (/-\d$/.test(ma) ? DO.goi : ai === "nu" ? [...DO.ban, "tenugui"] : DO.ban); mon = macDo({ THREE, d, do: g, mon: l }); for (const [n, a] of Object.entries(mon)) if (Array.isArray(a)) for (const m of a) m.material = new THREE.MeshStandardMaterial({ color: NHOM[n] ?? 0x333333, roughness: .8, side: 2 }); }
   catch { $("loi").textContent = "Chưa có vat-pham/ trên nhánh này nên người chưa mặc đồ."; }
   const kiem = new THREE.Mesh(new THREE.CylinderGeometry(.011, .014, 1.18, 10), new THREE.MeshStandardMaterial({ color: 0xc9a35a })); d.nguoi3.add(kiem); return { d, mon, kiem, v: dungCanh({ THREE, d, vai: canh.nguoi[ai]({ THREE }), dai: canh.dai }), roi: null };

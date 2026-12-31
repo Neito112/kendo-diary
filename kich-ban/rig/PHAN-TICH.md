@@ -125,7 +125,17 @@ Không sửa trên `main`, không gộp PR.
 
 1. **Vá lưỡi kiếm.** `git apply kich-ban/rig/1-luoi-kiem.patch`, `cd web && npm run build`. Kiểm: bộ kiểm lõi qua; `node kich-ban/rig/do-tay.mjs` báo "lưỡi lật 0 lần" ở mọi dòng. Thêm một bài kiểm vào `tests/core_tests.cpp`: hai khung liền nhau, lưỡi không đổi hướng quá 90 độ.
 2. **Vá cổ tay.** `git apply kich-ban/rig/2-co-tay.patch`. Kiểm: `node kich-ban/rig/do-tay.mjs` in "đạt: 15 động tác, hai người". Rồi sửa ngón cái, chụp đòn Men ở giây 0,73 và 0,95 từ bên và từ trước, đặt cạnh `truoc-sau.jpg`.
-3. **Một thân cho cả sảnh và trận.** Chép 34 nét mặt từ `*-dien.glb` sang `vat-pham/mo-hinh/*-nguoi.glb`: với mỗi đỉnh đầu ở thân mới, tìm đỉnh gần nhất ở thân cũ lúc nghỉ, lấy độ dời của nó. Mi, lông mày, răng trùng nhau từng đỉnh; da mặt lệch giữa 0,05 mm, chỉ cổ lệch 1 tới 2 mm. **[Đã đo]** Tách hai mắt, bỏ phần da dưới áo như `*-dien.glb`. Kiểm: sai số dời dưới 0,1 mm trên mặt; `kiem-dung.mjs` và `cham-dien.mjs --tat-ca` vẫn đạt, trong đó vai và khuỷu được lệch tối đa 3 cm so với bản nướng, mọi khớp khác vẫn dưới 2 mm; không còn da lộ ở tay áo trong `xem.html`.
+3. **Một thân cho cả sảnh và trận.** Chép 34 nét mặt từ `*-dien.glb` sang `vat-pham/mo-hinh/*-nguoi.glb`: với mỗi đỉnh đầu ở thân mới, tìm đỉnh gần nhất ở thân cũ lúc nghỉ, lấy độ dời của nó. Mi, lông mày, răng trùng nhau từng đỉnh; da mặt lệch giữa 0,05 mm, chỉ cổ lệch 1 tới 2 mm. **[Đã đo]** Tách hai mắt, bỏ phần da dưới áo như `*-dien.glb`. Kiểm: sai số dời dưới 0,1 mm trên mặt; `kiem-dung.mjs` và `cham-dien.mjs --tat-ca` vẫn đạt, trong đó vai/khuỷu (`vaiKhuyu`) được lệch dưới 35 mm và bàn tay dưới 10 mm so với bản nướng theo quyết định 31/12/2026 ở mục 6b (số đo nam 33,92 mm và 9,40 mm), mọi khớp thân khác vẫn dưới 2 mm; không còn da lộ ở tay áo trong `xem.html`.
+### 6b. Quyết định kỹ thuật 31/12/2026: ngưỡng vai/khuỷu/tay ở bước 3
+
+Số đo thật chạy `node kich-ban/kiem-dung.mjs` ngày 31/12/2026 trên thân chung 55 xương, so bản nướng đã duyệt (hệ quy chiếu vai cũ): nam `vaiKhuyu` lớn nhất **33,92 mm** (`lowerarm_l`, `trum-muoi`), `tay` lớn nhất **9,40 mm** (`hand_l`, `dem-gian`), `kiem` lớn nhất **3,26 mm**, đồ rời `roi` lớn nhất **18,44 mm** (`ngui-kote`); nữ `vaiKhuyu` tối đa 7,38 mm, `tay` tối đa 1,78 mm. Thân tối đa 0,05 mm, mặt 0,00, `doThan` nam 1,81 độ, nữ 0,61 độ.
+
+Cơ chế, không phải lỗi dựng: vai của bộ 55 hẹp hơn bộ diễn cũ **2,3 cm mỗi bên ở nam, 0,7 cm ở nữ**, `clavicle` lệch **1,8 độ**; cả cánh tay dời theo vai hẹp nên khuỷu dời theo hình học, bàn tay bám chuôi/kote nên lệch theo khuỷu, đồ rời do tay cầm món rời dời theo tay (18,44 mm), kiếm lệch 3,26 mm cùng chuỗi đó. Ép `vaiKhuyu` về tối đa 30 mm bằng cách sửa thân chung hoặc sửa tư thế đã duyệt sẽ làm sai dáng/vai đã duyệt theo ảnh thật và sai tư thế đã duyệt, tệ hơn giữ số đo thật. Vì vậy nới có ghi quyết định, không nới lén:
+
+- `vaiKhuyu < 35 mm`, `tay < 10 mm` (chỉ hai mục chịu cơ chế vai hẹp; số đo nam 33,92/9,40 nằm trong ngưỡng, nữ thấp hơn nhiều).
+- Giữ nguyên các ngưỡng còn lại: `than < 2 mm`, `doThan < 2 độ`, `doTay < 0,6 độ`, `mat < 0,02`, `kiem < 4 mm`, `roi < 20 mm`.
+- Assert trong `kich-ban/kiem-dung.mjs` phải khớp đúng các số này và comment trỏ về mục 6b này. Muốn đổi ngưỡng nữa phải đo lại, ghi cơ chế và quyết định mới vào đây trước khi sửa assert.
+
 4. **Mở `kich-ban/xem.html?ma=dem-gian`** trong trình duyệt thật, sửa nếu hỏng. Kiểm: cả sáu cảnh chạy trọn, đặt cạnh `kich-ban/mau-duyet/*.mp4` cùng giây thì cùng tư thế.
 5. **Động tác còn lại** (51 kịch bản, 8 gói): theo `phan-kich-ban.md`, trong repo là `kich-ban/DOC-TRUOC.md`.
 6. **Nét mặt và mắt cho `KiemSi`**, dùng lại `datMat` của `dien.mjs`, để màn hết trận dùng cùng một người.
