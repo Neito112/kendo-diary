@@ -69,7 +69,7 @@ export class Menu {
       const r = this.rows[k], on = k === this.i;
       e.classList.toggle("on", on);
       const v = e.querySelector(".man-value");
-      if (v) v.textContent = r.value ? `‹ ${r.value()} ›` : "";
+      if (v) v.textContent = r.value ? (r.plainValue ? r.value() : `‹ ${r.value()} ›`) : "";
       const right = e.querySelector(".man-right");
       if (right && r.rightFn) right.textContent = r.rightFn();
       const sub = e.querySelector(".man-row-sub");
