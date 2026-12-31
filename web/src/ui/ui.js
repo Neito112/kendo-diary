@@ -353,7 +353,9 @@ export class UI {
     };
     this.menus["31"] = menu;
     s.append(menu.box);
-    const floor = place(el("div"), 1266, 750, 560);
+    const floor = place(el("div", "court-floor"), 1266, 750, 560);
+    // Căn phải như bản vẽ: chữ Nền/sàn gỗ nằm sát mép phải, nhân vật đứng giữa-phải không che mất.
+    floor.style.textAlign = "right";
     this.courtFloor = el("p", "man-note", "");
     floor.append(el("p", "man-group", "Nền"), this.courtFloor,
       el("p", "man-note", "Mọi sân cùng cỡ, cùng luật. Chỉ khác cảnh, ánh sáng và tiếng."));
@@ -649,6 +651,13 @@ export class UI {
       e.classList.toggle("near", this.lobbyState.near === d.go);
       return { e, x: p.x, y: p.y };
     });
+    // Nhãn chiếu từ cảnh có thể rơi đúng ô tên người chơi góc trái trên (màn 04):
+    // đẩy nhãn xuống dưới ô tên trước, rồi mới gỡ đè giữa các nhãn với nhau.
+    const name = this.sections["04"].querySelector(".lobby-name");
+    const nameRight = name.offsetLeft + name.offsetWidth + 16;
+    const nameBottom = name.offsetTop + name.offsetHeight + 22;
+    for (const p of placed)
+      if (p.x - p.e.offsetWidth / 2 < nameRight && p.y < nameBottom) p.y = nameBottom;
     // Hai nhãn đè nhau thì đẩy nhãn dưới xuống cho khỏi che chữ.
     placed.sort((a, b) => a.y - b.y);
     for (let i = 0; i < placed.length; i++) {

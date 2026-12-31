@@ -181,7 +181,10 @@ body.play.reel #reel{opacity:1}
 .man{position:fixed;inset:0;z-index:4;font-family:var(--serif);color:var(--paper);text-shadow:0 1px 3px #000d,0 0 14px #0008;transition:opacity .2s}
 .man::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0e0b09d9,#0e0b0900 46%),linear-gradient(0deg,#0e0b0999,#0e0b0900 24%);pointer-events:none}
 .man.right::before{background:linear-gradient(270deg,#0e0b09eb,#0e0b09bf 34%,#0e0b0900 62%),linear-gradient(0deg,#0e0b0980,#0e0b0900 20%)}
-.man.center::before{background:radial-gradient(closest-side,#0e0b09cc,#0e0b0966)}
+.man.center::before{background:radial-gradient(ellipse 62% 72% at 50% 52%,#0e0b09d9,#0e0b0980 58%,#0e0b0900)}
+.man.center .man-menu{background:radial-gradient(ellipse 120% 108% at 38% 50%,#0e0b09b3,#0e0b0900 72%)}
+.man[data-man="06"] .man-menu{background:radial-gradient(ellipse 115% 160% at 50% 42%,#0e0b09b3,#0e0b0900 74%)}
+.court-floor{background:radial-gradient(ellipse 115% 130% at 82% 50%,#0e0b09b3,#0e0b0900 74%)}
 .man.man-plain::before{background:linear-gradient(90deg,#0e0b09b3,#0e0b0900 55%)}
 .man>*{position:absolute}
 .man-head{left:calc(96*var(--u));top:calc(62*var(--u))}
@@ -209,7 +212,7 @@ body.play.reel #reel{opacity:1}
 .man-note{font-size:calc(24*var(--u));line-height:1.35;color:var(--paper-dim)}
 .man-group{font-size:calc(24*var(--u));color:var(--paper-dim)}
 .man>.man-group{margin:0}
-.door-label{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:calc(10*var(--u));font-size:calc(25*var(--u));color:var(--paper-dim);white-space:nowrap}
+.door-label{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:calc(10*var(--u));font-size:calc(25*var(--u));color:var(--paper-dim);white-space:nowrap;padding:calc(3*var(--u)) calc(10*var(--u));border-radius:calc(6*var(--u));background:#0e0b0966}
 .door-label b{display:grid;place-items:center;width:calc(30*var(--u));height:calc(30*var(--u));border:1px solid #a0957f;border-radius:calc(4*var(--u));font-size:calc(17*var(--u));font-weight:400;color:var(--paper)}
 .door-label.near{color:var(--paper);font-size:calc(30*var(--u))}
 .lobby-name{left:calc(96*var(--u));top:calc(62*var(--u));display:flex;gap:calc(16*var(--u));align-items:baseline;transition:opacity .4s}
