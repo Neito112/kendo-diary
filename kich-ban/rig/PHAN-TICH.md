@@ -146,3 +146,11 @@ Sau mỗi bước: đẩy lên nhánh `muse/rig`, ghi số in ra từ lệnh ki�
 ## 7. Luật của kho
 
 Repo công khai. Người, xương, da, đồ hiện có là MakeHuman CC0 hoặc tự làm, nguồn ghi ở `vat-pham/NGUON-VA-GIAY-PHEP.md`. KHÔNG đưa vào đồ của Epic: MetaHuman, Mannequin, Fab, Megascans, mẫu có sẵn; `.gitignore` đã chặn. Thêm tệp ngoài thì ghi tác giả, đường dẫn, giấy phép ngay trong cùng lần đẩy. Không đăng thân người không mặc đồ.
+
+### 6c. Trạng thái bước 4–7 ngày 31/12/2026
+
+- Bước 4 đã mở `xem.html` bằng Chrome headless trên hexa, chụp 12 ảnh sáu cảnh, sửa đồ rời đen đặc, da lộ lấm tấm tay áo, tóc xuyên tenugui. Chi tiết và khác biệt cạnh mẫu: `kich-ban/rig/BUOC4-5.md`, ảnh `kich-ban/rig/anh-xem/`.
+- Bước 5 đợt đầu xong năm cảnh `can-bang-kiem`, `go-chuong`, `nhac-chan`, `vo-sam-seme`, `thua-1`, mỗi cảnh `cham-dien --so` in DAT và có ảnh hai mốc. Đồ rời ghế/cột/muỗi/thanh máu trùm chưa dựng trong `xem.html`.
+- Bước 6: `KiemSi.datMat(w, liec)` cùng dạng `dien.mjs`, 34 morph than_nguoi (mi 14, long_may 15, rang 1), hai mắt tách `mat_trai`/`mat_phai` liếc quanh tâm mắt và đi theo đầu trong `update`. Kiểm node nam/nữ: morph `mouth-open` nhận 1, tâm mắt nam (±0,032; 1,628; 0,131).
+- Bước 7: `quan_lot` ẩn khi mặc hakama và `ao_lot` ẩn khi mặc keikogi trong cả `dien.mjs` lẫn `KiemSi.mac` (kiểm node: mặc hakama `quan_lot` false, cởi true). Ngón cái đã sửa ở bước 2 theo độ nghiêng chuôi, đo lại 31/12: nam 0,73 s trái/phải 3,4/3,4 cm, 0,95 s 2,7/3,4 cm; nữ 3,7/3,7 và 2,6/3,7 cm.
+- Còn nợ, chưa tự quyết: vải nách nhọn khi giơ tay cần chia lại trọng số/thêm xương phụ ở khâu dựng đồ; khuỷu gập 50–70 độ khi kiếm qua mặt do chuôi sát người — đưa chuôi ra trước 8–12 cm đổi tầm đòn và luật cảm giác trận, cần Neito duyệt trước khi sửa `Skeleton.cpp` rồi chạy lại bộ kiểm lõi; hakama seiza để sau cùng như mục 5.

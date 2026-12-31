@@ -53,7 +53,7 @@ export async function taiNguoi({ THREE, GLTFLoader, MeshoptDecoder, goc, nguoi, 
     const cat = troi.map((n, i) => /^(spine|clavicle|upperarm|pelvis|thigh)/.test(n)
       && !(the[i].z > co.z - .02 && the[i].y > co.y - .17 && Math.abs(the[i].x) < .075));
     const idx = than.geometry.index.array, giu = [];
-    for (let i = 0; i < idx.length; i += 3) if (!(cat[idx[i]] && cat[idx[i + 1]] && cat[idx[i + 2]])) giu.push(idx[i], idx[i + 1], idx[i + 2]);
+    for (let i = 0; i < idx.length; i += 3) if (cat[idx[i]] + cat[idx[i + 1]] + cat[idx[i + 2]] < 2) giu.push(idx[i], idx[i + 1], idx[i + 2]); // cắt cả tam giác biên >=2 đỉnh dưới áo, hết da lộ lấm tấm ở tay áo
     than.geometry = than.geometry.clone(); than.geometry.setIndex(giu);
     for (const n of ["quan_lot", "ao_lot"]) { const o = g.scene.getObjectByName(n); if (o) o.visible = false; } // lót trong hakama/áo, khỏi lộ qua vải
   }

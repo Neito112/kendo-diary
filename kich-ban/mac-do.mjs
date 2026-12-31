@@ -18,7 +18,7 @@ export function macDo({ THREE, d, do: g, mon, chatLieu = (m) => m }) {
     for (const o of tim.filter((o) => (o.parent.name === ten || o.name === ten))) {
       const q = o.geometry.clone(), P = new Float32Array(q.attributes.position.count * 3); o.skeleton.update(); // hình học nén theo số nguyên, giải ra mét
       for (let i = 0; i < P.length / 3; i++) { v.fromBufferAttribute(q.attributes.position, i); o.applyBoneTransform(i, v); v.applyMatrix4(o.matrixWorld).toArray(P, i * 3); }
-      q.setAttribute("position", new THREE.BufferAttribute(P, 3)); q.computeVertexNormals(); nhom.add(new THREE.Mesh(q, chatLieu(o.material)));
+      q.setAttribute("position", new THREE.BufferAttribute(P, 3)); q.computeVertexNormals(); nhom.add(new THREE.Mesh(q, ra[ten]?.[0]?.material ?? chatLieu(o.material))); // đồ rời dùng cùng chất liệu đã thay của món đang mặc, không đen đặc
     }
     d.nguoi3.add(nhom); for (const m of ra[ten] ?? []) m.visible = false;
     return (dat) => { nhom.position.fromArray(dat, 0); nhom.quaternion.fromArray(dat, 3); };
