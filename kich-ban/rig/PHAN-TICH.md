@@ -149,7 +149,7 @@ Repo công khai. Người, xương, da, đồ hiện có là MakeHuman CC0 hoặ
 
 ### 6c. Trạng thái bước 4–7 ngày 31/12/2026
 
-- Bước 4 đã mở `xem.html` bằng Chrome headless trên hexa, chụp 12 ảnh sáu cảnh, sửa đồ rời đen đặc, da lộ lấm tấm tay áo, tóc xuyên tenugui. Chi tiết và khác biệt cạnh mẫu: `kich-ban/rig/BUOC4-5.md`, ảnh `kich-ban/rig/anh-xem/`.
+- Bước 4 đã mở `xem.html` bằng Chrome headless trên hexa, chụp 12 ảnh sáu cảnh, sửa da lộ lấm tấm tay áo, tóc xuyên tenugui. Đồ rời đen đặc vai 2 FAIL 31/12 đã sửa gốc: normal GLB nén Int8 làm `computeVertexNormals()` ra 0 hết; thay normal Float32 + chất liệu theo mảnh/tên vật liệu + AO COLOR_0, chụp lại kote/men rời có sáng/nếp. Bước 5 `can-bang-kiem` shinai ngang đã sửa bằng `kiem_dung` dựng chuôi trên đầu ngón trỏ. Chi tiết: `kich-ban/rig/BUOC4-5.md`, ảnh `kich-ban/rig/anh-xem/contact-sua-buoc4-5.jpg`.
 - Bước 5 đợt đầu xong năm cảnh `can-bang-kiem`, `go-chuong`, `nhac-chan`, `vo-sam-seme`, `thua-1`, mỗi cảnh `cham-dien --so` in DAT và có ảnh hai mốc. Đồ rời ghế/cột/muỗi/thanh máu trùm chưa dựng trong `xem.html`.
 - Bước 6: `KiemSi.datMat(w, liec)` cùng dạng `dien.mjs`, 34 morph than_nguoi (mi 14, long_may 15, rang 1), hai mắt tách `mat_trai`/`mat_phai` liếc quanh tâm mắt và đi theo đầu trong `update`. Kiểm node nam/nữ: morph `mouth-open` nhận 1, tâm mắt nam (±0,032; 1,628; 0,131).
 - Bước 7: `quan_lot` ẩn khi mặc hakama và `ao_lot` ẩn khi mặc keikogi trong cả `dien.mjs` lẫn `KiemSi.mac` (kiểm node: mặc hakama `quan_lot` false, cởi true). Ngón cái đã sửa ở bước 2 theo độ nghiêng chuôi, đo lại 31/12: nam 0,73 s trái/phải 3,4/3,4 cm, 0,95 s 2,7/3,4 cm; nữ 3,7/3,7 và 2,6/3,7 cm.

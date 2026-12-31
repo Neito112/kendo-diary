@@ -21,3 +21,9 @@ Mỗi cảnh: (1) đứng hình trước chỗ buồn cười, (2) mắt đi tr�
 - `thua-1` (kết A, DAT): vào sảnh mặt mếu, diễn lại đòn thua tay không thật chậm, dừng chỗ sai gật gù, diễn lại thắng, tự giơ cờ rất nhỏ. (1) Dừng ở chỗ sai. (2) Mắt nhìn đòn trước đầu. (3) Cờ giơ rất nhỏ, không ăn mừng quá. (4) Hiểu. (5) Một người.
 
 Chưa chắc: nhịp hài năm cảnh chưa ai xem clip trọn, mới ảnh tĩnh hai mốc mỗi cảnh + máy chấm; đồ rời ghế/cột/muỗi/thanh trùm chưa dựng; shinai trong `xem.html` là ống vàng tạm.
+
+## Sửa hai FAIL vai 2 (31/12/2026, sau verdict bước 3–7)
+
+- Đồ rời đen đặc: gốc không phải màu mà normal. Hình học GLB nén normal Int8 chuẩn hoá; `mac-do.mjs` `roi()` gọi `computeVertexNormals()` ghi số thực vào thuộc tính Int8 nên bị cắt thành 0 hết (đo node: 100% normal độ dài 0 ở kote/men), mặt nào cũng không nhận sáng. Sửa: thay thuộc tính normal bằng Float32 trước khi tính lại, chất liệu theo từng mảnh của món. `xem.html` bỏ lớp ghi đè một màu phẳng cho cả món, chất liệu theo tên vật liệu gốc (nan_bac/son_do/da_cham/futon/lot/...) kèm `vertexColors` lấy AO xám COLOR_0 sẵn trong GLB. Ảnh chụp lại Chrome headless hexa: `ngui-kote-6_4.png` kote rời xanh chàm có nếp/sáng, `khong-co-gi-1-2_5.png` men rời thấy lót nâu, dây, son đỏ của do; ghép cạnh mẫu `contact-sua-buoc4-5.jpg`.
+- `can-bang-kiem` shinai nằm ngang: gốc cảnh dùng `kiem: "r"` (kiếm theo khung bàn tay nắm chuôi) nên thân kiếm ngang. Thêm tham số `kiem_dung: [nghiêng độ +x, nghiêng độ +y]` trong `may-dung.mjs`: đầu chuôi tỳ đầu ngón trỏ phải, thân dựng đứng, nghiêng theo mốc cảnh; cảnh đổi ngón trỏ chỉ lên, các ngón còn lại co, nghiêng kiếm đổi dấu từng mốc chạy theo, 8,4 s kiếm mất. Ảnh `can-bang-kiem-1_6.png`/`7_2.png`: shinai dựng đứng trên ngón, mũi trong khung.
+- Kiểm: `cham-dien --tat-ca` DAT 11/11, `kiem-dung` đạt, `do-tay` đạt, `kiem-dien` đạt, `kiem-thu` đạt 54 kịch bản. Chưa chạy: clip trọn nhịp hài, ctest (không build sẵn).
