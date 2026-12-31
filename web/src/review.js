@@ -5,7 +5,7 @@ import { hints } from "./keys.js";
 const $ = (s) => document.querySelector(s);
 const el = (tag, cls = "", text = "") => { const e = document.createElement(tag); e.className = cls; e.textContent = text; return e; };
 const num = (v, d = 1) => v.toFixed(d).replace(".", ",");
-const PLACE = ["", "trúng giữa men", "trúng cổ tay phải", "trúng cổ tay trái", "trúng dou bên phải", "trúng dou bên trái", "trúng họng"];
+const PLACE = ["", "trúng giữa men", "trúng cổ tay phải của đối thủ", "trúng cổ tay trái của đối thủ", "trúng dou bên phải của đối thủ", "trúng dou bên trái của đối thủ", "trúng họng"];
 const VIEWS = [0, 1, 2, 4], SLOW = 0.3, FRAME = 1 / 60;
 
 export class Review {
@@ -19,7 +19,7 @@ export class Review {
   five(m) {
     const has = (f) => (m.flags & f) !== 0, late = Math.round(Math.abs(m.foot) * 1000);
     return [
-      ["Đúng chỗ", has(FLAG.Place), PLACE[m.line]],
+      ["Đúng chỗ", has(FLAG.Place), m.line === 1 && m.side === 1 ? "trúng men bên phải của đối thủ" : m.line === 1 && m.side === 2 ? "trúng men bên trái của đối thủ" : PLACE[m.line]],
       ["Đúng phần kiếm", has(FLAG.Blade), `cách mũi kiếm ${Math.round(Math.max(0, 1 - m.bladeAt) * 88)} cm`],
       ["Đúng hướng lưỡi", has(FLAG.Hasuji), Math.abs(m.aim) < 0.5 ? "không lệch" : `lệch ${num(Math.abs(m.aim), 0)} độ`],
       ["Khí, kiếm, thân cùng lúc", has(FLAG.KiKenTai), late < 1 ? "chân dậm đúng lúc chạm" : `chân dậm ${m.foot > 0 ? "sau" : "trước"} kiếm ${late} ms`],

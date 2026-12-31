@@ -7,7 +7,7 @@
 | Đúp S | Lùi sâu | 08 |
 | Đúp S rồi W ngay | Lao lên nhanh. W trễ thì chỉ là bước nhỏ | 08 |
 | Giữ chuột trái | Vào seme, hiện vòng tròn. Trong vòng chuột chỉ đẩy mũi kiếm | 01, 02 |
-| Kéo ra khỏi vòng | Ra đòn: lên men, chéo trái kote, ngang trái dou trái, ngang phải dou phải, xuống tsuki. Đối thủ nitou thì chéo phải cũng là kote | 02, 03 |
+| Kéo ra khỏi vòng | Ra đòn: lên men, chéo trái kote, ngang trái dou, ngang phải gyaku-dou, xuống tsuki. Đối thủ nitou thì chéo phải cũng là kote | 02, 03 |
 | Phím hướng kèm đòn | Dậm chân đúng hướng, zanshin đi tiếp hướng đó | 09 |
 | Giữ A hoặc D khi đánh men | Bước chếch và chém chéo: A vào men phải của đối thủ, D vào men trái. Không có phím mới | men chéo |
 | Giữ seme lâu | Mũi kiếm chậm dần. Cạn thì đánh trễ thêm, chuột phải bị khóa tới khi hồi | 04, 06 |
@@ -24,8 +24,8 @@
 |---|---|---|
 | Men | Men-kaeshi-men | Men-kaeshi-dou |
 | Kote | Kote-kaeshi-kote | Kote-suriage-men |
-| Dou trái | Dou-uchiotoshi-men | Dou-kaeshi-men |
-| Dou phải | Hidari-dou-kaeshi-men, chưa có tài liệu | Hidari-dou-uchiotoshi-men, chưa có tài liệu |
+| Dou | Dou-uchiotoshi-men | Dou-kaeshi-men |
+| Gyaku-dou | Gyaku-dou-kaeshi-men, chưa có tài liệu | Gyaku-dou-uchiotoshi-men, chưa có tài liệu |
 | Tsuki | Tsuki-suriage-men, lách trái | Tsuki-suriage-men, lách phải |
 
 Nguồn của từng kỹ thuật: `dong-tac-kendo.md`. Những dòng ghi "chưa có tài liệu" cần người tập kendo xem lại.
