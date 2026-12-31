@@ -210,24 +210,24 @@ export class UI {
     this.vsBox.style.inset = "0";
     s.append(this.vsBox);
     const menu = new Menu([
-      { key: "minutes", name: "Thời gian", value: () => `${this.vs.minutes} phút`,
+      { key: "minutes", plainValue: true, name: "Thời gian", value: () => `${this.vs.minutes} phút`,
         change: (d) => { if (this.vs.mode !== "hang") this.vs.minutes = this.vs.minutes === 3 ? 5 : 3; } },
-      { key: "scoring", name: "Cách tính", value: () => "hai ippon" },
-      { key: "camera", name: "Góc máy", value: () => this.ctx.cameraSide() < 0 ? "chếch bên phải" : "chếch bên trái",
+      { key: "scoring", plainValue: true, name: "Cách tính", value: () => "hai ippon" },
+      { key: "camera", plainValue: true, name: "Góc máy", value: () => this.ctx.cameraSide() < 0 ? "chếch bên phải" : "chếch bên trái",
         change: () => this.ctx.flipCamera() },
-      { key: "win", name: "Nếu thắng", value: () => this.vs.mode === "hang"
+      { key: "win", plainValue: true, name: "Nếu thắng", value: () => this.vs.mode === "hang"
           ? `+${singlePoints({ won: true, shutout: false, mine: this.rank.index, opp: this.vs.rank })} điểm`
           : "không tính điểm" },
     ], { x: 519, y: 800, w: 860, gap: 0, size: 22 });
     // Hàng dưới nằm ngang bốn cột như bản vẽ: nhãn nhỏ trên, giá trị lớn dưới, cả hàng căn giữa.
     menu.box.style.flexDirection = "row";
     menu.box.style.gap = px(70);
-    menu.box.style.left = "50%";
-    menu.box.style.top = px(820);
+    menu.box.style.left = px(541);
+    menu.box.style.top = px(813);
     menu.box.style.width = "auto";
-    menu.box.style.transform = "translateX(-50%)";
+    menu.box.style.transform = "none";
     for (const e of menu.els) {
-      e.style.height = "auto"; e.style.padding = "0"; e.style.flex = "none";
+      e.style.height = "auto"; e.style.padding = "0"; e.style.flex = "none"; e.style.width = px(150);
       const line = e.querySelector(".man-line");
       line.style.flexDirection = "column";
       line.style.alignItems = "flex-start";
@@ -254,6 +254,7 @@ export class UI {
       : "chưa có";
     const side = (x, name, rankName, style, rows, right) => {
       const box = place(el("div"), x, 160, 520);
+      box.style.position = "absolute";
       if (right) box.style.textAlign = "right";
       box.append(el("div", "vs-name", name), el("div", "vs-rank", rankName), el("div", "vs-style", style));
       const list = el("div");
