@@ -577,11 +577,13 @@ function lobbyCamera(dt) {
   camera.fov = 50;
   camera.updateProjectionMatrix();
   camera.lookAt(l.x - sin * 2, 1.35 + Math.tan(l.camPitch) * 2, l.z - cos * 2);
-  if (ui.screen === "04") ui.paintDoors((x, y, z) => {
+  const project = (x, y, z) => {
     const v = new THREE.Vector3(x, y, z).project(camera);
     return { x: Math.max(70, Math.min(innerWidth - 190, (v.x * 0.5 + 0.5) * innerWidth)),
              y: Math.max(70, Math.min(innerHeight - 90, (-v.y * 0.5 + 0.5) * innerHeight)) };
-  });
+  };
+  if (ui.screen === "04") ui.paintDoors(project);
+  if (ui.screen === "03") ui.paintNear(project);
 }
 canvas.addEventListener("mousedown", (e) => {
   if (newUI && ui && (ui.screen === "03" || ui.screen === "04") && !manual) lock();
