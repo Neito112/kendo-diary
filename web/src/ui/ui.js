@@ -7,7 +7,7 @@ import { SAVE_KEY, fresh, parse } from "../save.js";
 import { rankOf, singlePoints } from "../progress.js";
 import { el, head, hintBar, Menu, place, px } from "./parts.js";
 import { lobbyActor, walkerPose } from "./walker.js";
-import { build14, paint14, key14, focus14, build15, paint15 } from "./dot2.js";
+import { build14, paint14, key14, focus14, build15, paint15, build16, paint16, key16, focus16, build17, paint17, key17, focus17 } from "./dot2.js";
 
 export const DOORS = [
   { go: "05", name: "Sân đấu", x: 0, z: 0 },
@@ -97,7 +97,8 @@ export class UI {
     for (const id of ["18", "19", "22", "24", "26", "27"]) this.buildRoom(id);
     build14(this);
     build15(this);
-    this.build16();
+    build16(this);
+    build17(this);
     this.build29();
   }
 
@@ -379,30 +380,6 @@ export class UI {
     s.append(hintBar([["Esc", "Về sảnh"]]));
   }
 
-  build16() {
-    const s = this.section("16");
-    s.append(head("Nhật ký của tôi", "日誌"));
-    s.append(place(el("p", "man-note", "Phòng này làm ở đợt sau."), 96, 240, 700));
-    this.movesBox = place(el("div"), 96, 320, 760);
-    s.append(this.movesBox);
-    s.append(hintBar([["F", "Mở đòn"], ["Esc", "Về sảnh"]]));
-    this.moveIndex = 0;
-    this.deleteArmed = null;
-  }
-
-  paint16() {
-    const moves = this.data.moves ?? [];
-    this.movesBox.replaceChildren(el("p", "man-group", moves.length ? "Đòn đã lưu" : "Chưa lưu đòn nào"));
-    moves.forEach((m, i) => {
-      const row = el("p", "man-note", m.title || "Đòn đã lưu");
-      row.style.color = i === this.moveIndex ? "var(--paper)" : "var(--paper-dim)";
-      row.style.fontSize = px(i === this.moveIndex ? 30 : 26);
-      row.onclick = () => { this.moveIndex = i; this.go("don", { id: m.id }); };
-      this.movesBox.append(row);
-    });
-    if (this.deleteArmed) this.movesBox.append(el("p", "man-note", "Bấm Delete lần nữa để xóa đòn này."));
-  }
-
   build29() {
     const s = this.section("29");
     s.append(head("Cài đặt", "設定"));
@@ -466,7 +443,13 @@ export class UI {
     }
     if (id === "14") { this.ctx.enterRoom("tap"); paint14(this); }
     if (id === "15") this.ctx.enterPractice(data);
-    if (id === "16") this.paint16();
+    if (id === "16") { this.ctx.enterRoom("dojo"); paint16(this); }
+    if (id === "17") {
+      this.lib.from = data.from ?? (prev === "17" ? this.lib.from : prev);
+      if (data.technique) focus17(this, data.technique);
+      this.ctx.enterLibrary(data);
+      paint17(this);
+    }
     if (id === "31") {
       this.courtPick.from = this.ctx.courts.id ?? this.data.settings.court ?? "san1";
       this.courtPick.dwell = 0;
@@ -486,6 +469,8 @@ export class UI {
 
   focus(key) {
     if (this.screen === "14") return focus14(this, key);
+    if (this.screen === "16") return focus16(this, key);
+    if (this.screen === "17") return focus17(this, key);
     const menu = this.menus[this.screen] ?? this.menus[this.screen + "q"];
     return menu?.focus(key) ?? false;
   }
@@ -503,7 +488,10 @@ export class UI {
   keyDown(e) {
     const id = this.screen;
     if (id === "tran" || id === "12" || id === "don") return false;
+    if (id === "16" && this.j16?.editing) return key16(this, e); // đang gõ ghi chú: phím tắt nghỉ
     if (["KeyQ", "KeyE"].includes(e.code)) return false;
+    if (id === "16") return key16(this, e);
+    if (id === "17") return key17(this, e);
     if (id === "03" || id === "04") return this.lobbyKey(e, true);
     if (e.code === "Escape" && !e.repeat) {
       if (id === "13") { if (!this.keysBox.hidden) { this.keysBox.hidden = true; this.menus["13"].box.hidden = false; } else this.ctx.resume(); return true; }
@@ -528,22 +516,6 @@ export class UI {
       const c = ready[Math.floor(Math.random() * ready.length)];
       if (c) this.menus["31"].focus(c.id);
       return true;
-    }
-    if (id === "16") {
-      const moves = this.data.moves ?? [];
-      if (e.code === "KeyW" || e.code === "ArrowUp") { this.moveIndex = Math.max(0, this.moveIndex - 1); this.paint16(); return true; }
-      if (e.code === "KeyS" || e.code === "ArrowDown") { this.moveIndex = Math.min(Math.max(0, moves.length - 1), this.moveIndex + 1); this.paint16(); return true; }
-      if ((e.code === "KeyF" || e.code === "Enter") && moves[this.moveIndex]) { this.go("don", { id: moves[this.moveIndex].id }); return true; }
-      if (e.code === "Delete" && moves[this.moveIndex]) {
-        const m = moves[this.moveIndex];
-        if (this.deleteArmed === m.id) {
-          this.data.moves = moves.filter((x) => x.id !== m.id);
-          this.deleteArmed = null;
-          this.persist();
-        } else this.deleteArmed = m.id;
-        this.paint16();
-        return true;
-      }
     }
     if (id === "14") return key14(this, e);
     const menu = this.menus[id];
@@ -578,6 +550,7 @@ export class UI {
 
   // ---------- Mỗi khung hình
   step(dt) {
+    if (this.screen === "17") this.ctx.libraryTick?.(dt);
     if (this.screen === "31") {
       const c = this.menus["31"].row?.court;
       this.courtFloor.textContent = c ? c.floor : "";

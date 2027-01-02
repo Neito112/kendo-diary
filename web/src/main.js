@@ -50,6 +50,7 @@ walker.group.visible = walker.trail.visible = false;
 let ui = null;
 let uiMatch = null; // trận mở từ giao diện mới: { mode, rank, rank2, court, opponent, minutes, recorded, style }
 let practice = null; // bài tập màn 15
+let library = null; // thư viện màn 17
 
 const quality = new Quality({
   renderer, store, calm: () => !running || !!after.review.on,
@@ -291,7 +292,14 @@ canvas.addEventListener("mousedown", (e) => {
   if (e.button === 2) core.key(KEY.Rmb, 1);
 });
 addEventListener("mouseup", (e) => { if (e.button === 0) core.key(KEY.Lmb, 0); if (e.button === 2) core.key(KEY.Rmb, 0); });
-addEventListener("mousemove", (e) => { if (playing() && !watching()) core.mouse(e.movementX / innerHeight, -e.movementY / innerHeight); });
+addEventListener("mousemove", (e) => {
+  if (newUI && ui?.screen === "17" && library && (e.buttons & 1)) {
+    library.yaw -= e.movementX * 0.005;
+    library.pitch = Math.max(0.02, Math.min(1.1, library.pitch + e.movementY * 0.004));
+    return;
+  }
+  if (playing() && !watching()) core.mouse(e.movementX / innerHeight, -e.movementY / innerHeight);
+});
 canvas.addEventListener("wheel", (e) => { e.preventDefault(); if (opt.first) return; opt.zoom = Math.min(1.45, Math.max(0.9, opt.zoom + Math.sign(e.deltaY) * 0.05)); saveOpt(); applyCam(); }, { passive: false });
 
 // Chữ trên phím vẽ bằng EB Garamond, nên chờ chữ tải xong rồi mới dựng phím.
@@ -741,7 +749,49 @@ async function enterPractice(data = {}) {
   dummy.group.visible = practice.post;
   paintPractice();
 }
-function libraryCamera(dt) { /* thư viện màn 17, mục 5 */ }
+// Thư viện kĩ thuật màn 17: hai người mẫu diễn demo của lõi, chậm 0,25x, lặp.
+function startDemo() {
+  if (!library) return;
+  if (library.demo >= 0) { library.length = core.demo(library.demo); library.t = 0; }
+  else { core.start(2, 0, 0, 1, 0); library.length = 0; library.t = 0; }
+  core.camera(opt.side, 1.15, 0, opt.fovFirst);
+  while (core.event()) { /* xả sự kiện demo */ }
+}
+async function enterLibrary(data = {}) {
+  running = false; paused = true; walker.group.visible = walker.trail.visible = false;
+  for (const f of figs) { f.group.visible = f.trail.visible = true; f.hist.length = 0; }
+  dummy.group.visible = false;
+  library = { id: null, demo: -1, t: 0, length: 0, yaw: 0.65, pitch: 0.3, dist: 5.4 };
+  await courts.use(quality.level.plain ? PLAIN.id : (ui.data.settings.court || "san1"));
+  if (library && library.id && library.demo === -1 && !library.length) startDemo();
+}
+function librarySelect(tech) {
+  if (!library || library.id === tech.id) return;
+  library.id = tech.id;
+  library.demo = tech.demo ? core.demos().indexOf(tech.demo) : -1;
+  startDemo();
+}
+function libraryTick(dt) {
+  if (!library || library.demo < 0) return;
+  library.t += dt * 0.25;
+  if (library.length && library.t >= library.length) startDemo();
+  while (core.event()) { /* xả sự kiện demo */ }
+}
+function libraryScrub(dir) {
+  if (!library || library.demo < 0) return;
+  library.t = Math.max(0, Math.min(library.length, library.t + dir / 60));
+  core.demo(library.demo);
+  for (let rem = library.t; rem > 0; rem -= 0.1) core.step(Math.min(0.1, rem));
+  while (core.event()) { /* xả sự kiện demo */ }
+}
+function libraryCamera(dt) {
+  const s = core.state();
+  const mx = (s.f[0].x + s.f[1].x) / 2, mz = (s.f[0].z + s.f[1].z) / 2;
+  const { yaw, pitch, dist } = library ?? { yaw: 0.65, pitch: 0.3, dist: 5.4 };
+  camera.position.set(mx + dist * Math.sin(yaw) * Math.cos(pitch), 1.1 + dist * Math.sin(pitch), mz + dist * Math.cos(yaw) * Math.cos(pitch));
+  camera.fov = 50; camera.updateProjectionMatrix();
+  camera.lookAt(mx, 1.0, mz);
+}
 function roomCamera(dt) {
   const id = ui.screen;
   if (id === "17") return libraryCamera(dt);
@@ -1002,6 +1052,10 @@ const uiCtx = {
     courts.use(quality.level.plain ? PLAIN.id : id);
   },
   enterPractice(data) { enterPractice(data); },
+  enterLibrary(data) { enterLibrary(data); },
+  librarySelect(tech) { librarySelect(tech); },
+  libraryScrub(dir) { libraryScrub(dir); },
+  libraryTick(dt) { libraryTick(dt); },
   exitPractice() {
     if (!practice) return;
     cleanupPractice();
