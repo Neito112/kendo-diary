@@ -7,7 +7,7 @@ import { SAVE_KEY, fresh, parse } from "../save.js";
 import { rankOf, singlePoints } from "../progress.js";
 import { el, head, hintBar, Menu, place, px } from "./parts.js";
 import { lobbyActor, walkerPose } from "./walker.js";
-import { build14, paint14, key14, focus14, build15, paint15, build16, paint16, key16, focus16, build17, paint17, key17, focus17 } from "./dot2.js";
+import { build14, paint14, key14, focus14, build15, paint15, build16, paint16, key16, focus16, build17, paint17, key17, focus17, build18, paint18, key18, focus18, bookTick } from "./dot2.js";
 
 export const DOORS = [
   { go: "05", name: "Sân đấu", x: 0, z: 0 },
@@ -94,11 +94,12 @@ export class UI {
     this.build06();
     this.build13();
     this.build31();
-    for (const id of ["18", "19", "22", "24", "26", "27"]) this.buildRoom(id);
+    for (const id of ["19", "22", "24", "26", "27"]) this.buildRoom(id);
     build14(this);
     build15(this);
     build16(this);
     build17(this);
+    build18(this);
     this.build29();
   }
 
@@ -444,6 +445,15 @@ export class UI {
     if (id === "14") { this.ctx.enterRoom("tap"); paint14(this); }
     if (id === "15") this.ctx.enterPractice(data);
     if (id === "16") { this.ctx.enterRoom("dojo"); paint16(this); }
+    if (id === "18") {
+      this.ctx.enterRoom("hoc");
+      this.b18.mode = data.mode ?? "book";
+      this.b18.video = null;
+      this.b18.page = Math.max(1, Math.min(29, data.page ?? this.data.book.page ?? 1));
+      this.b18.openedFor = 0;
+      this.data.book.page = this.b18.page;
+      paint18(this);
+    }
     if (id === "17") {
       this.lib.from = data.from ?? (prev === "17" ? this.lib.from : prev);
       if (data.technique) focus17(this, data.technique);
@@ -471,6 +481,7 @@ export class UI {
     if (this.screen === "14") return focus14(this, key);
     if (this.screen === "16") return focus16(this, key);
     if (this.screen === "17") return focus17(this, key);
+    if (this.screen === "18") return focus18(this, key);
     const menu = this.menus[this.screen] ?? this.menus[this.screen + "q"];
     return menu?.focus(key) ?? false;
   }
@@ -492,6 +503,7 @@ export class UI {
     if (["KeyQ", "KeyE"].includes(e.code)) return false;
     if (id === "16") return key16(this, e);
     if (id === "17") return key17(this, e);
+    if (id === "18") return key18(this, e);
     if (id === "03" || id === "04") return this.lobbyKey(e, true);
     if (e.code === "Escape" && !e.repeat) {
       if (id === "13") { if (!this.keysBox.hidden) { this.keysBox.hidden = true; this.menus["13"].box.hidden = false; } else this.ctx.resume(); return true; }
@@ -551,6 +563,7 @@ export class UI {
   // ---------- Mỗi khung hình
   step(dt) {
     if (this.screen === "17") this.ctx.libraryTick?.(dt);
+    if (this.screen === "18") bookTick(this, dt);
     if (this.screen === "31") {
       const c = this.menus["31"].row?.court;
       this.courtFloor.textContent = c ? c.floor : "";

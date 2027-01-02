@@ -196,6 +196,12 @@ export function paperSpread(s) {
   s.append(book);
   return { left, right };
 }
+// Thanh phím phải là con trực tiếp của section (.man>*{position:absolute}).
+export function setHints(ui, section, key, items) {
+  ui[key]?.remove();
+  ui[key] = hintBar(items);
+  section.append(ui[key]);
+}
 function dots(flags) {
   const d = el("span", "p15-dots");
   for (let i = 0; i < 5; i++) d.append(el("i", (flags >> i) & 1 ? "on" : ""));
@@ -218,8 +224,7 @@ export function build16(ui) {
     return t;
   });
   s.append(nav);
-  ui.j16hints = el("div");
-  s.append(ui.j16hints);
+  ui.j16section = s;
   ui.j16 = { page: 0, i: 0, editing: false, deleteArmed: null, month: 0, noteTimer: 0 };
 }
 function j16rows(ui) {
@@ -248,7 +253,7 @@ export function paint16(ui) {
     [["A D", "Trang"], ["F", "Mở trang"], ["Esc", "Về sảnh"]],
     [["A D", "Trang"], ["W S", "Tháng"], ["Esc", "Về sảnh"]],
   ][j.page];
-  ui.j16hints.replaceChildren(hintBar(hints));
+  setHints(ui, ui.j16section, "j16hints", hints);
 }
 function paperRow(name, sub, right, on, onclick) {
   const r = el("div", "paper-row" + (on ? " on" : ""));
@@ -531,5 +536,285 @@ export function key17(ui, e) {
   }
   if ((e.code === "KeyF" || e.code === "Enter") && !e.repeat) { ui.go("15", { technique: t.id }); return true; }
   if (e.code === "KeyB" && !e.repeat) { ui.go("18", { page: t.page }); return true; }
+  return false;
+}
+
+// ---------- Huy hiệu và danh hiệu học (luật ban-cu/study.js)
+export function syncBadges(ui) {
+  const st = ui.data.study;
+  const lvl = (v, a, b, c) => (v >= a ? 3 : v >= b ? 2 : v >= c ? 1 : 0);
+  const want = {
+    "study-sword": Math.max(lvl(st.diffPass.hard, 3, 2, 1) === 3 ? 3 : 0, lvl(st.diffPass.medium, 3, 2, 1) >= 2 ? 2 : 0, lvl(st.diffPass.easy, 3, 2, 1) >= 1 ? 1 : 0),
+    "study-mind": lvl(st.shinBest, 30, 20, 10),
+    "study-shinsa": lvl(Object.keys(st.passed).length, 11, 6, 3),
+    "study-keiko": lvl(st.practiceCorrect, 100, 50, 10),
+  };
+  ui.data.badges = (ui.data.badges ?? []).filter((b) => !/^study-(sword|mind|shinsa|keiko)\d$/.test(b));
+  for (const [k, v] of Object.entries(want)) if (v > 0) ui.data.badges.push(k + v);
+  st.shogo = st.shogo ?? {};
+  if (st.passed["5dan"]) {
+    st.shogo.renshi = true;
+    if (st.advStreak90 >= 3) st.shogo.kyoshi = true;
+    if (st.advStreak95 >= 5) st.shogo.hanshi = true;
+  }
+}
+
+// ---------- Màn 18: sách kĩ thuật 29 trang + luyện theo chương
+import QUESTIONS from "../data/questions.json";
+const BOOK_ALLOW = new Set(["p", "strong", "em", "h3", "h4", "ul", "ol", "li", "figure", "figcaption", "img", "table", "thead", "tbody", "tr", "th", "td", "br"]);
+function sanitizeBook(html) {
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  const build = (node) => {
+    if (node.nodeType === 3) return document.createTextNode(node.textContent);
+    if (node.nodeType !== 1) return null;
+    const tag = node.tagName.toLowerCase();
+    if (!BOOK_ALLOW.has(tag)) {
+      const frag = document.createDocumentFragment();
+      for (const c of node.childNodes) { const b = build(c); if (b) frag.append(b); }
+      return frag;
+    }
+    const e = document.createElement(tag);
+    if (tag === "img") {
+      const src = node.getAttribute("src") ?? "";
+      if (!src.startsWith("assets/book/")) return null;
+      e.setAttribute("src", src);
+      e.setAttribute("alt", node.getAttribute("alt") ?? "");
+      e.loading = "lazy";
+      return e;
+    }
+    for (const c of node.childNodes) { const b = build(c); if (b) e.append(b); }
+    return e;
+  };
+  const out = el("div", "book-content-inner");
+  for (const c of doc.body.childNodes) { const b = build(c); if (b) out.append(b); }
+  return out;
+}
+export function build18(ui) {
+  const s = ui.section("18", "man-plain");
+  const { left, right } = paperSpread(s);
+  ui.b18left = left; ui.b18right = right;
+  const nav = place(el("div", "book-nav"), 60, 143, 240);
+  nav.append(el("div", "book-nav-title", "Học và Thi"));
+  ui.b18tabs = [["Sách kĩ thuật", "book"], ["Phòng thi", "19"], ["Luyện theo chương", "chuong"]].map(([name, mode]) => {
+    const t = el("div", "book-nav-item", name);
+    t.onclick = () => { if (mode === "19") ui.go("19"); else { ui.b18.mode = mode; paint18(ui); } };
+    nav.append(t);
+    return t;
+  });
+  s.append(nav);
+  ui.b18section = s;
+  ui.b18 = { mode: "book", page: 1, openedFor: 0, video: null, videoI: 0, chapter: 1, qi: 0, picked: -1, answered: false };
+}
+function markRead(ui, n) {
+  const book = ui.data.book;
+  if (book.read.includes(n)) return false;
+  book.read.push(n);
+  const key = `book-${n}`;
+  if (!ui.data.study.rankAwarded[key]) {
+    ui.data.study.rankAwarded[key] = 1;
+    ui.data.points.total += 1;
+  }
+  ui.persist();
+  return true;
+}
+export function bookTick(ui, dt) {
+  const b = ui.b18;
+  if (!b || b.mode !== "book" || b.video) return;
+  b.openedFor += dt;
+  if (b.openedFor > 3 && markRead(ui, b.page)) paint18(ui, true);
+}
+function setPage(ui, n) {
+  const b = ui.b18;
+  n = Math.max(1, Math.min(29, n));
+  if (n === b.page) return;
+  if (n > b.page) markRead(ui, b.page); // lật sang trang kế là đã đọc trang này
+  b.page = n; b.openedFor = 0; b.video = null;
+  ui.data.book.page = n;
+  ui.persist();
+  paint18(ui);
+  ui.b18right.classList.remove("flip"); void ui.b18right.offsetWidth; ui.b18right.classList.add("flip");
+}
+export function paint18(ui, keepScroll = false) {
+  const b = ui.b18, L = ui.b18left, R = ui.b18right;
+  const scroll = keepScroll ? R.querySelector(".book-content")?.scrollTop ?? 0 : 0;
+  ui.b18tabs.forEach((t, i) => t.classList.toggle("on", (i === 0 && b.mode === "book") || (i === 2 && b.mode !== "book")));
+  if (b.mode === "book") paint18book(ui, L, R);
+  else paint18chapter(ui, L, R);
+  const c = R.querySelector(".book-content");
+  if (c) c.scrollTop = scroll;
+  const hints = b.video
+    ? [["F", "Mở YouTube"], ["Esc", "Đóng"]]
+    : b.mode === "book"
+      ? [["A", "Trang trước"], ["D", "Trang sau"], ["L", "Đánh dấu"], ["Esc", "Về sảnh"]]
+      : b.mode === "chuong"
+        ? [["W S", "Chọn chương"], ["F", "Luyện"], ["Esc", "Về sách"]]
+        : [["1-4", "Trả lời"], ["F", "Câu tiếp"], ["Esc", "Về chương"]];
+  setHints(ui, ui.b18section, "b18hints", hints);
+}
+function paint18book(ui, L, R) {
+  const b = ui.b18, book = ui.data.book, page = BOOK.pages[b.page - 1];
+  L.replaceChildren(el("h2", "paper-title", "Sách kĩ thuật"),
+    el("p", "book-read-count", `Đã đọc ${book.read.length} trên 29 trang`));
+  const toc = el("div", "book-toc");
+  const start = Math.max(1, Math.min(22, b.page - 3));
+  for (let n = start; n < start + 8; n++) {
+    const row = el("div", "book-toc-row" + (n === b.page ? " on" : ""));
+    row.append(el("span", "book-toc-n", String(n)), el("span", "book-toc-name", bookTitle(n)),
+      el("span", "book-toc-state", book.marks.includes(n) ? "đánh dấu" : book.read.includes(n) ? "đã đọc" : ""));
+    row.onclick = () => setPage(ui, n);
+    toc.append(row);
+  }
+  L.append(toc);
+  R.replaceChildren(el("p", "book-kicker", page.kicker), el("h2", "book-page-title", bookTitle(b.page)));
+  const content = el("div", "book-content");
+  content.append(sanitizeBook(page.html));
+  R.append(content);
+  const foot = el("div", "paper-foot-row right book-foot");
+  const tech = TECHNIQUES.find((t) => t.page === b.page);
+  if (tech) {
+    const f = el("span", "paper-foot-item");
+    f.append(el("kbd", "", "F"), el("span", "big", "Tập trang này"));
+    f.onclick = () => ui.go("15", { technique: tech.id });
+    foot.append(f);
+  }
+  if (page.video?.length) {
+    const v = el("span", "paper-foot-item");
+    v.append(el("kbd", "", "V"), el("span", "", "Xem video mẫu"));
+    v.onclick = () => { b.video = page.video; b.videoI = 0; paint18(ui); };
+    foot.append(v);
+  }
+  foot.append(el("span", "book-page-no", `Trang ${b.page} / 29`));
+  R.append(foot);
+  if (b.video) {
+    const v = b.video[b.videoI];
+    const panel = el("div", "book-video");
+    panel.append(el("p", "book-video-kicker", "Video mẫu trên YouTube"),
+      el("div", "book-video-title", v.title),
+      el("p", "paper-note", `Kênh ${v.channel}`),
+      el("p", "paper-text", v.shows));
+    if (b.video.length > 1) panel.append(el("p", "paper-note", `Video ${b.videoI + 1} trên ${b.video.length}, W S đổi video.`));
+    const open = el("div", "book-video-open", "Mở YouTube trong thẻ mới");
+    open.onclick = () => openVideo(ui);
+    panel.append(open, el("p", "paper-note", "F mở, Esc đóng. Chưa bấm thì chưa gọi mạng."));
+    R.append(panel);
+  }
+}
+function openVideo(ui) {
+  const v = ui.b18.video?.[ui.b18.videoI];
+  if (v) window.open(`https://www.youtube.com/watch?v=${v.id}`, "_blank", "noopener");
+}
+function paint18chapter(ui, L, R) {
+  const b = ui.b18;
+  L.replaceChildren(el("h2", "paper-title", "Luyện theo chương"),
+    el("p", "book-read-count", "Không tính giờ, trả lời xong hiện lời giải"));
+  const toc = el("div", "book-toc");
+  for (const ch of QUESTIONS.chapters) {
+    const count = QUESTIONS.questions.filter((q) => q.chapter === ch.n).length;
+    const row = el("div", "book-toc-row" + (ch.n === b.chapter ? " on" : ""));
+    row.append(el("span", "book-toc-n", String(ch.n)),
+      el("span", "book-toc-name", ch.title.replaceAll(" — ", ", ")),
+      el("span", "book-toc-state", `${count} câu`));
+    row.onclick = () => { b.chapter = ch.n; b.mode = "chuong"; paint18(ui); };
+    toc.append(row);
+  }
+  L.append(toc);
+  const qs = QUESTIONS.questions.filter((q) => q.chapter === b.chapter);
+  const ch = QUESTIONS.chapters[b.chapter - 1];
+  if (b.mode === "chuong") {
+    R.replaceChildren(el("p", "book-kicker", `Chương ${ch.n}`),
+      el("h2", "book-page-title", ch.title.replaceAll(" — ", ", ")),
+      el("p", "paper-text", `${qs.length} câu. Đúng lần đầu được 1 điểm học và 1 điểm hạng.`),
+      el("p", "paper-note", "F bắt đầu luyện."));
+    return;
+  }
+  const q = qs[b.qi % qs.length];
+  R.replaceChildren(el("p", "book-kicker", `Chương ${ch.n}, câu ${(b.qi % qs.length) + 1} trên ${qs.length}`),
+    el("div", "book-question", q.q));
+  const opts = el("div", "book-options");
+  q.options.forEach((o, i) => {
+    const row = el("div", "book-option" + (b.answered && i === q.answer ? " right" : b.answered && i === b.picked ? " wrong" : ""));
+    row.append(el("span", "book-option-n", String(i + 1)), el("span", "", o));
+    row.onclick = () => answerChapter(ui, i);
+    opts.append(row);
+  });
+  R.append(opts);
+  if (b.answered) {
+    R.append(el("p", "book-explain", `${b.picked === q.answer ? "Đúng." : "Chưa đúng."} ${q.explain}`));
+  }
+}
+function answerChapter(ui, i) {
+  const b = ui.b18;
+  if (b.mode !== "cau" || b.answered) return;
+  const qs = QUESTIONS.questions.filter((q) => q.chapter === b.chapter);
+  const q = qs[b.qi % qs.length], st = ui.data.study;
+  b.picked = i; b.answered = true;
+  if (i === q.answer) {
+    st.shinStreak += 1; st.shinBest = Math.max(st.shinBest, st.shinStreak);
+    if (!st.practiceAwarded[q.id]) {
+      st.practiceAwarded[q.id] = 1;
+      st.studyPoints += 1; st.practiceCorrect += 1;
+      const key = `practice-${q.id}`;
+      if (!st.rankAwarded[key]) { st.rankAwarded[key] = 1; ui.data.points.total += 1; }
+    }
+  } else st.shinStreak = 0;
+  syncBadges(ui);
+  ui.persist();
+  paint18(ui);
+}
+export function focus18(ui, key) {
+  const n = Number(String(key).replace("page-", ""));
+  if (n >= 1 && n <= 29) { ui.b18.mode = "book"; setPage(ui, n); return true; }
+  return false;
+}
+export function key18(ui, e) {
+  const b = ui.b18;
+  if (b.video) {
+    if (e.code === "Escape" && !e.repeat) { b.video = null; paint18(ui); return true; }
+    if (e.code === "KeyW" || e.code === "ArrowUp") { b.videoI = Math.max(0, b.videoI - 1); paint18(ui); return true; }
+    if (e.code === "KeyS" || e.code === "ArrowDown") { b.videoI = Math.min(b.video.length - 1, b.videoI + 1); paint18(ui); return true; }
+    if ((e.code === "KeyF" || e.code === "Enter") && !e.repeat) { openVideo(ui); return true; }
+    return true;
+  }
+  if (e.code === "Escape" && !e.repeat) {
+    if (b.mode === "cau") { b.mode = "chuong"; paint18(ui); }
+    else if (b.mode === "chuong") { b.mode = "book"; paint18(ui); }
+    else ui.go("03");
+    return true;
+  }
+  if (b.mode === "book") {
+    if (e.code === "KeyA" || e.code === "ArrowLeft") { setPage(ui, b.page - 1); return true; }
+    if (e.code === "KeyD" || e.code === "ArrowRight") { setPage(ui, b.page + 1); return true; }
+    if (e.code === "KeyW" || e.code === "ArrowUp") { ui.b18right.querySelector(".book-content")?.scrollBy(0, -120); return true; }
+    if (e.code === "KeyS" || e.code === "ArrowDown") { ui.b18right.querySelector(".book-content")?.scrollBy(0, 120); return true; }
+    if (e.code === "KeyL" && !e.repeat) {
+      const marks = ui.data.book.marks, i = marks.indexOf(b.page);
+      if (i >= 0) marks.splice(i, 1); else marks.push(b.page);
+      ui.persist(); paint18(ui, true); return true;
+    }
+    if (e.code === "KeyF" && !e.repeat) {
+      const tech = TECHNIQUES.find((t) => t.page === b.page);
+      if (tech) ui.go("15", { technique: tech.id });
+      return true;
+    }
+    if (e.code === "KeyV" && !e.repeat) {
+      const page = BOOK.pages[b.page - 1];
+      if (page.video?.length) { b.video = page.video; b.videoI = 0; paint18(ui); }
+      return true;
+    }
+    return false;
+  }
+  if (b.mode === "chuong") {
+    if (e.code === "KeyW" || e.code === "ArrowUp") { b.chapter = Math.max(1, b.chapter - 1); paint18(ui); return true; }
+    if (e.code === "KeyS" || e.code === "ArrowDown") { b.chapter = Math.min(9, b.chapter + 1); paint18(ui); return true; }
+    if ((e.code === "KeyF" || e.code === "Enter") && !e.repeat) { b.mode = "cau"; b.qi = 0; b.answered = false; b.picked = -1; paint18(ui); return true; }
+    return false;
+  }
+  // mode cau
+  const digit = ["Digit1", "Digit2", "Digit3", "Digit4"].indexOf(e.code);
+  if (digit >= 0 && !b.answered) { answerChapter(ui, digit); return true; }
+  if ((e.code === "KeyF" || e.code === "Enter" || e.code === "KeyD") && !e.repeat) {
+    if (!b.answered) return true;
+    b.qi += 1; b.answered = false; b.picked = -1; paint18(ui); return true;
+  }
   return false;
 }

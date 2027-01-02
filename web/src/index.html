@@ -323,6 +323,43 @@ body[data-man="15"] #top,body[data-man="15"] #who{display:none}
 .lib-v{font-size:calc(25*var(--u))}
 .lib-foot{position:absolute;left:0;top:calc(760*var(--u));white-space:nowrap;display:flex;align-items:baseline;gap:calc(12*var(--u));font-size:calc(24*var(--u))}
 .lib-foot kbd{font-family:inherit;font-size:calc(20*var(--u));border:1px solid #f3ead255;border-bottom-width:calc(3*var(--u));border-radius:calc(5*var(--u));padding:0 calc(9*var(--u))}
+/* Đợt 2: sách 18 */
+.book-read-count{font-size:calc(23*var(--u));color:#5d4c36;margin:calc(-6*var(--u)) 0 calc(10*var(--u))}
+.book-toc{margin-top:calc(6*var(--u))}
+.book-toc-row{display:flex;align-items:baseline;gap:calc(16*var(--u));height:calc(64*var(--u));padding:calc(14*var(--u)) calc(8*var(--u)) 0;cursor:pointer;border-radius:calc(6*var(--u))}
+.book-toc-row.on{background:#2a201814;box-shadow:inset 0 calc(-2*var(--u)) 0 #8a2f23}
+.book-toc-n{font-size:calc(25*var(--u));color:#8a6a35;width:calc(28*var(--u));flex:none;text-align:right}
+.book-toc-name{font-size:calc(28*var(--u));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.book-toc-state{margin-left:auto;font-size:calc(21*var(--u));color:#8a2f23;white-space:nowrap}
+.book-kicker{font-size:calc(22*var(--u));color:#8a2f23;margin:0 0 calc(4*var(--u))}
+.book-page-title{font-size:calc(48*var(--u));font-weight:500;line-height:1.12;margin:0 0 calc(16*var(--u))}
+.book-content{height:calc(600*var(--u));overflow-y:auto;padding-right:calc(14*var(--u));scrollbar-width:thin;mask-image:linear-gradient(180deg,#000 92%,transparent)}
+.book-content-inner{font-size:calc(26*var(--u));line-height:1.52}
+.book-content-inner p{margin:0 0 calc(16*var(--u))}
+.book-content-inner h3{font-size:calc(32*var(--u));margin:calc(22*var(--u)) 0 calc(10*var(--u));font-weight:500}
+.book-content-inner h4{font-size:calc(28*var(--u));margin:calc(18*var(--u)) 0 calc(8*var(--u));font-weight:500}
+.book-content-inner ul,.book-content-inner ol{margin:0 0 calc(16*var(--u));padding-left:calc(30*var(--u))}
+.book-content-inner li{margin-bottom:calc(6*var(--u))}
+.book-content-inner figure{margin:calc(14*var(--u)) 0}
+.book-content-inner img{max-width:100%;border-radius:calc(8*var(--u))}
+.book-content-inner figcaption{font-size:calc(21*var(--u));color:#5d4c36;text-align:center;margin-top:calc(6*var(--u))}
+.book-content-inner table{border-collapse:collapse;margin:0 0 calc(16*var(--u));font-size:calc(23*var(--u))}
+.book-content-inner th,.book-content-inner td{border:1px solid #2a201844;padding:calc(6*var(--u)) calc(10*var(--u));text-align:left}
+.book-foot{align-items:baseline}
+.book-page-no{margin-left:auto;font-size:calc(22*var(--u));color:#5d4c36}
+.paper-page.flip{animation:book-flip .25s ease}
+@keyframes book-flip{from{transform:perspective(1600px) rotateY(-4deg)}to{transform:none}}
+.book-video{position:absolute;left:calc(52*var(--u));right:calc(42*var(--u));top:calc(150*var(--u));background:#efe0bd;border:calc(2*var(--u)) solid #8a2f23;border-radius:calc(10*var(--u));padding:calc(30*var(--u));box-shadow:0 calc(16*var(--u)) calc(36*var(--u)) #0007}
+.book-video-kicker{font-size:calc(22*var(--u));color:#8a2f23;margin:0}
+.book-video-title{font-size:calc(34*var(--u));line-height:1.3;margin:calc(10*var(--u)) 0}
+.book-video-open{display:inline-block;font-size:calc(27*var(--u));border:calc(2*var(--u)) solid #8a2f23;border-radius:calc(8*var(--u));padding:calc(10*var(--u)) calc(22*var(--u));cursor:pointer;margin:calc(8*var(--u)) 0}
+.book-question{font-size:calc(36*var(--u));line-height:1.35;margin:calc(14*var(--u)) 0 calc(24*var(--u))}
+.book-options{display:flex;flex-direction:column;gap:calc(12*var(--u))}
+.book-option{display:flex;gap:calc(16*var(--u));align-items:baseline;font-size:calc(28*var(--u));padding:calc(12*var(--u)) calc(16*var(--u));border-radius:calc(8*var(--u));cursor:pointer;background:#2a20180d}
+.book-option.right{background:#3d5a2a33;box-shadow:inset 0 0 0 calc(2*var(--u)) #3d5a2a}
+.book-option.wrong{background:#8a2f2326;box-shadow:inset 0 0 0 calc(2*var(--u)) #8a2f23}
+.book-option-n{color:#8a6a35;font-size:calc(23*var(--u))}
+.book-explain{font-size:calc(26*var(--u));line-height:1.45;margin-top:calc(22*var(--u))}
 @media(max-width:640px){.modes{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
