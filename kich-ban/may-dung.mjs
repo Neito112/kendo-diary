@@ -24,7 +24,7 @@ export const MAC = {
   chan_l: [10, 1, 0], chan_r: [-10, 1, 0], chan_xoay_l: 9, chan_xoay_r: -9, got_l: 0, got_r: 0, gap_chan_l: 0, gap_chan_r: 0,
   tay_l: [28, -6, 84], tay_r: [-28, -6, 84], ngon_l: [.05, -.18, -1], ngon_r: [-.05, -.18, -1], cai_l: [-.25, -1, .1], cai_r: [.25, -1, .1], khuyu_l: [.55, .9, 0], khuyu_r: [-.55, .9, 0],
   tay_theo_nguc_l: 1, tay_theo_nguc_r: 1, nam_l: .32, nam_r: .32, ngoncai_l: .4, ngoncai_r: .4, tro_l: null, tro_r: null,
-  kiem: null, kiem_tay: [.3, -24, 104], kiem_huong: [0, -cos(21 * DO), sin(21 * DO)], kiem_cach: 25.5, kiem_khuyu: 0, kiem_theo_nguc: 0, kiem_dau: 1,
+  kiem: null, kiem_tay: [.3, -24, 104], kiem_huong: [0, -cos(21 * DO), sin(21 * DO)], kiem_cach: 25.5, kiem_khuyu: 0, kiem_theo_nguc: 0, kiem_dau: 1, kiem_dung: null, // [nghiêng độ sang +x, nghiêng độ sang +y]: chuôi shinai dựng trên đầu ngón trỏ phải, mũi lên trời
   ex: 0, ey: 0, x: 0, y: 0, huong: 0, cheo: 0, ko: [30, -20, 90], kd: [0, -.5, -.85], kh: [8.5, 7, 0],
 };
 /** Nét mặt dựng sẵn, ghép từ 34 đơn vị có trong tệp người. Tên không có left hay right thì chạy cả hai bên. */
@@ -157,6 +157,7 @@ export class Khung {
       this.tay(s, p, fd, td, pl); this.nam(s, g("nam_" + s), g("ngoncai_" + s), c["tro_" + s] ?? null);
       if (ik === s) { const H = mm(this.R["hand_" + s], this.khungTay(s)); this.kiem = [cong(cong(this.T["hand_" + s], nhan(layCot(H, 0), 7.6 * k)), nhan(mv(this.R["hand_" + s], this.long(s)), 2.9 * k)), dv(nhan(layCot(H, 1), g("kiem_dau")))]; }
     }
+    if (g("kiem_dung")) { const [tx, ty] = g("kiem_dung"), H = mm(this.R.hand_r, this.khungTay("r")), dauNgon = cong(this.T.hand_r, nhan(layCot(H, 0), 15 * k)), hd = dv([Math.tan(tx * DO), Math.tan(ty * DO), 1]); this.kiem = [cong(dauNgon, nhan(hd, 4.2)), hd]; } // đầu chuôi tỳ đúng đầu ngón trỏ, thân dựng đứng, nghiêng theo tham số cảnh
     this.giai(); return this;
   }
 }
