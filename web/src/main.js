@@ -11,6 +11,8 @@ import { Review } from "./review.js";
 import { celebration } from "./celebrate.js";
 import { UI } from "./ui/ui.js";
 import { singlePoints, rankOf } from "./progress.js";
+import { techniqueById } from "./data/techniques.js";
+import { drillName, techRecord } from "./ui/dot2.js";
 
 const $ = (s) => document.querySelector(s);
 $("#ban-dung").textContent = "Bản dựng " + (new URL(import.meta.url).searchParams.get("v") ?? "0123456789");
@@ -47,6 +49,7 @@ const walker = new Figure(scene, { clay: 0xa8a29a, flat: 0xe8e2d4, ribbon: 0xb32
 walker.group.visible = walker.trail.visible = false;
 let ui = null;
 let uiMatch = null; // trận mở từ giao diện mới: { mode, rank, rank2, court, opponent, minutes, recorded, style }
+let practice = null; // bài tập màn 15
 
 const quality = new Quality({
   renderer, store, calm: () => !running || !!after.review.on,
@@ -138,6 +141,9 @@ for (const e of document.querySelectorAll("input.goc-mo")) e.oninput = () => { o
 syncGoc();
 
 function start(m) {
+  if (practice && !practice.entering) cleanupPractice();
+  core.feed?.(0); core.record?.(0);
+  for (const f of figs) f.group.visible = f.trail.visible = true;
   look.burst = 0;
   mode = m;
   $("#moves").hidden = m !== "dongtac";
@@ -202,7 +208,7 @@ function releaseAll() { for (const k of Object.values(KEY)) core.key(k, 0); inpu
 function pause() {
   if (!running || paused) return;
   paused = true; releaseAll();
-  if (newUI && ui) { ui.pauseFrom = "tran"; ui.go("13"); }
+  if (newUI && ui) { ui.pauseFrom = practice ? "practice" : "tran"; ui.go("13"); }
   else { $("#pause").hidden = false; $("#pause-title").textContent = MODES[mode].name; }
   if (document.pointerLockElement) document.exitPointerLock();
 }
@@ -210,6 +216,12 @@ const watching = () => mode === "xem" || mode === "dongtac";
 function resume() {
   $("#pause").hidden = true;
   if (newUI && ui && ui.pauseFrom === "lobby") { ui.go("03"); return; }
+  if (newUI && ui && ui.pauseFrom === "practice" && practice) {
+    paused = false; ui.screen = "15"; document.body.dataset.man = "15";
+    for (const [k, sec] of Object.entries(ui.sections)) sec.hidden = k !== "15";
+    if (!manual) lock();
+    return;
+  }
   paused = false;
   if (newUI && ui) { ui.screen = "tran"; for (const sec of Object.values(ui.sections)) sec.hidden = true; }
   if (!watching() && !manual) lock();
@@ -223,8 +235,9 @@ function toMenu() {
 document.querySelectorAll("[data-mode]").forEach((b) => { b.onclick = () => start(b.dataset.mode); });
 $("#moves-quit").onclick = toMenu; $("#resume").onclick = resume; $("#again").onclick = () => start(mode); $("#quit").onclick = toMenu;
 
-document.addEventListener("pointerlockchange", () => { if (!document.pointerLockElement && running && !paused && !watching() && !hud.over) pause(); });
+document.addEventListener("pointerlockchange", () => { if (!document.pointerLockElement && running && !paused && !watching() && !hud.over && !practice?.summary) pause(); });
 addEventListener("blur", () => {
+  practice?.held.clear();
   if (ui) ui.keyUp({ code: "Tab" });
   if (!params.has("kiem") && running && !hud.over && mode !== "dongtac") pause();
 });
@@ -232,10 +245,18 @@ addEventListener("blur", () => {
 // ---------- Phím và chuột
 const playing = () => running && !paused;
 addEventListener("keydown", (e) => {
-  if (newUI && ui && !["tran", "12", "don"].includes(ui.screen)) {
+  if (newUI && ui && !["tran", "12", "don", "15"].includes(ui.screen)) {
     if (ui.keyDown(e)) e.preventDefault();
     return;
   }
+  if (practice?.replay) { endReplay(); e.preventDefault(); return; }
+  if (practice?.summary) {
+    e.preventDefault();
+    if ((e.code === "KeyF" || e.code === "Enter") && !e.repeat) enterPractice(practice.data);
+    else if (e.code === "Escape" && !e.repeat) ui.go("14");
+    return;
+  }
+  practice?.held.add(e.code);
   if (after.review.on) { if (after.review.key(e.code, e.repeat)) e.preventDefault(); return; }
   if (e.code === "Escape" && playing() && !watching()) { pause(); return; }
   if (after.busy()) { if (["KeyF", "Space", "Enter", "Escape"].includes(e.code)) { e.preventDefault(); if (!e.repeat) after.skip(); } return; }
@@ -254,11 +275,14 @@ addEventListener("keydown", (e) => {
   if (e.code === "KeyP") pause();
 });
 addEventListener("keyup", (e) => {
+  practice?.held.delete(e.code);
   if (ui && ui.keyUp(e)) e.preventDefault();
   if (KEY[e.code]) core.key(KEY[e.code], 0);
 });
 addEventListener("contextmenu", (e) => { if (e.target === canvas || playing()) e.preventDefault(); });
 canvas.addEventListener("mousedown", (e) => {
+  if (practice?.replay) { endReplay(); return; }
+  if (practice?.summary) return;
   if (after.busy()) { after.skip(); return; }
   if (!playing()) return;
   e.preventDefault();
@@ -365,6 +389,7 @@ function onEvent(e) {
     if (e.type === EV.StepSmall) sound.step();
     return;
   }
+  if (practice && running) { practiceEvent(e); return; }
   const mine = e.who === me && mode !== "xem";
   if (e.who === me) onInputEvent(e);
   if (uiMatch && mine) countStyle(e);
@@ -437,7 +462,7 @@ function drawHud(s, dt) {
   const picked = !choose && hud.pickT > 0 ? hud.pick : -1; // vừa chọn xong: phím đã chọn lún xuống, phím kia mờ đi
   hud.choice.classList.toggle("on", choose || picked >= 0);
   hud.choice.dataset.pick = picked;
-  inputs.box.hidden = !opt.keys;
+  inputs.box.hidden = practice ? !ui.data.practice.keys : !opt.keys;
   if (choose) {
     hud.pair = [core.counterIndex(p.guard, 0), core.counterIndex(p.guard, 1)];
     $("#cq").textContent = core.counterName(hud.pair[0]);
@@ -453,7 +478,7 @@ function drawHud(s, dt) {
 
   // Gợi ý khi tập đỡ: hướng đòn đang tới, sáng lên đúng lúc nên ấn.
   let cue = false;
-  if (mode === "do" && opt.hint && o.act === ACT.Strike && !o.resolved && o.actT > 0.08) {
+  if (mode === "do" && (practice ? ui.data.practice.cue : opt.hint) && o.act === ACT.Strike && !o.resolved && o.actT > 0.08) {
     const left = o.contact - o.actT, rise = 0.08 * (1 + 1.5 * (1 - p.sta / 100));
     const [x, y] = core.drag(o.line);
     hud.hint.style.transform = `rotate(${Math.atan2(-y, x) * 180 / Math.PI}deg)`;
@@ -465,6 +490,275 @@ function drawHud(s, dt) {
 
 // Card đồ họa bị nhả ra rồi nối lại (ngủ máy, đổi card): bóng nướng và phản chiếu đã mất, nên mở lại sân.
 canvas.addEventListener("webglcontextrestored", () => { courts.queue = courts.queue.then(() => courts.load(courts.id)); });
+
+// ---------- Phòng tập màn 15: cọc rơm, người máy nạp đòn, đếm lượt, một câu sửa một lỗi
+const dummy = (() => {
+  const group = new THREE.Group();
+  const straw = new THREE.MeshStandardMaterial({ color: 0xc9a86a, roughness: 0.95 });
+  const wood = new THREE.MeshStandardMaterial({ color: 0x6b4a2c, roughness: 0.85 });
+  const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; group.add(m); return m; };
+  add(new THREE.CylinderGeometry(0.055, 0.07, 1.62, 12), wood, 0, 0.81, -0.06); // cột, đầu cao 1,62 m
+  const head = add(new THREE.SphereGeometry(0.145, 20, 16), straw, 0, 1.48, 0); head.scale.set(1, 1.12, 1); // chỗ men
+  const bar = add(new THREE.CylinderGeometry(0.035, 0.035, 0.58, 10), straw, 0, 1.0, 0.02); bar.rotation.z = Math.PI / 2; // thanh ngang chỗ kote, cao 1,0 m
+  add(new THREE.CylinderGeometry(0.17, 0.20, 0.72, 16), straw, 0, 0.78, 0); // thân rơm chỗ dou
+  add(new THREE.CylinderGeometry(0.30, 0.36, 0.08, 16), wood, 0, 0.04, 0);
+  // Vài sợi rơm bay khi trúng
+  const N = 70, pos = new Float32Array(N * 3), vel = new Float32Array(N * 3);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  const points = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xe3c98d, size: 0.02 }));
+  points.frustumCulled = false; points.visible = false;
+  scene.add(points);
+  group.visible = false;
+  scene.add(group);
+  return { group, points, pos, vel, life: 0, wobble: 0, wobbleT: 0,
+    hit() {
+      this.wobble = 1; this.wobbleT = 0; this.life = 0.55; this.points.visible = true;
+      const p = this.group.position;
+      for (let i = 0; i < N; i++) {
+        pos.set([p.x, 1.1 + Math.random() * 0.5, p.z], i * 3);
+        vel.set([(Math.random() - 0.5) * 1.6, Math.random() * 1.4, (Math.random() - 0.5) * 1.6], i * 3);
+      }
+      geo.attributes.position.needsUpdate = true;
+    } };
+})();
+function dummyFrame(dt, s) {
+  if (!dummy.group.visible && dummy.life <= 0) return;
+  const [a, b] = s.f;
+  dummy.group.position.set(b.x, 0, b.z);
+  dummy.group.rotation.y = Math.atan2(a.x - b.x, a.z - b.z); // quay mặt về người chơi
+  if (dummy.wobble > 0) {
+    dummy.wobbleT += dt;
+    dummy.wobble = Math.max(0, 1 - dummy.wobbleT / 0.4); // rung tắt dần trong 0,4 giây
+    dummy.group.rotation.x = Math.sin(dummy.wobbleT * 42) * 0.07 * dummy.wobble;
+    dummy.group.rotation.z = Math.cos(dummy.wobbleT * 37) * 0.05 * dummy.wobble;
+  } else dummy.group.rotation.x = dummy.group.rotation.z = 0;
+  if (dummy.life > 0) {
+    dummy.life -= dt;
+    for (let i = 0; i < dummy.pos.length; i += 3) {
+      dummy.vel[i + 1] -= 3.2 * dt;
+      dummy.pos[i] += dummy.vel[i] * dt; dummy.pos[i + 1] = Math.max(0.01, dummy.pos[i + 1] + dummy.vel[i + 1] * dt); dummy.pos[i + 2] += dummy.vel[i + 2] * dt;
+    }
+    dummy.points.geometry.attributes.position.needsUpdate = true;
+    dummy.points.visible = dummy.life > 0;
+  }
+}
+const FOOT_TASKS = [
+  { name: "Bước nhỏ W", ok: (e, p) => e.type === EV.StepSmall && p.held.has("KeyW") },
+  { name: "Đúp A lách trái", ok: (e) => e.type === EV.Dodge && e.a === MOVE.Left },
+  { name: "Đúp D lách phải", ok: (e) => e.type === EV.Dodge && e.a === MOVE.Right },
+  { name: "Đúp S lùi sâu", ok: (e) => e.type === EV.Dodge && e.a === MOVE.Back },
+  { name: "Đúp S rồi W ngay", ok: null }, // hai nhịp, xử lí riêng
+];
+function practiceView() {
+  const p = practice;
+  const top = Object.entries(p.errors).sort((a, b) => b[1] - a[1])[0];
+  return { title: p.title, target: p.target, done: p.done, full: p.full, recent: p.recent,
+    sentence: p.sentence, sub: p.sub, sentenceT: p.sentenceT, summary: p.summary,
+    task: p.drill === "bophap" ? `Việc ${p.taskI + 1}/5: ${FOOT_TASKS[p.taskI].name} (${p.taskCount}/3)` : "",
+    topError: top ? top[0] : "" };
+}
+const paintPractice = () => ui?.paintPractice(practiceView());
+function practiceSay(sentence, sub = "") {
+  practice.sentence = sentence; practice.sub = sub; practice.sentenceT = 2.2;
+  paintPractice();
+}
+function finishRep({ flags, dat, sentence, word, result }) {
+  const p = practice;
+  p.done++; if (dat) p.full++;
+  const stored = dat ? 31 : flags === 31 ? 30 : flags;
+  p.recent.push({ flags: stored, word });
+  if (!dat) p.errors[sentence] = (p.errors[sentence] ?? 0) + 1;
+  if (p.tech) {
+    const rec = techRecord(ui, p.tech.id);
+    rec.tries = (rec.tries ?? 0) + 1;
+    rec.full = (rec.full ?? 0) + (dat ? 1 : 0);
+    rec.last = [...(rec.last ?? []), stored].slice(-20);
+    rec.at = new Date().toISOString();
+    ui.persist();
+  }
+  practiceSay(sentence, dat ? "đủ 5 điều kiện" : "");
+  if (p.done >= p.target) {
+    p.summary = true;
+    releaseAll();
+    if (document.pointerLockElement) document.exitPointerLock();
+    paintPractice();
+    return;
+  }
+  // Quay chậm một lượt khi đòn trúng mà thiếu điều kiện, góc máy 4, khoảng 1,5 giây.
+  if (ui.data.practice.slow && result === RESULT.Landed && !dat && (p.tech || p.drill === "tudo")) {
+    const m = core.reel().filter((x) => x.who === 0).at(-1);
+    if (m) {
+      p.replay = { t: 0, until: 0.55 };
+      figs[1].group.visible = figs[1].trail.visible = true;
+      dummy.group.visible = false;
+      core.reelOpen(m.i, 4, 0.95);
+    }
+  }
+}
+function stepReplay(dt) {
+  const p = practice;
+  p.replay.t += dt;
+  const rel = core.reelStep(dt, 1);
+  if (rel >= p.replay.until || p.replay.t > 1.6) endReplay();
+}
+function endReplay() {
+  if (!practice?.replay) return;
+  practice.replay = null;
+  core.reelClose();
+  figs[1].group.visible = figs[1].trail.visible = practice.feeder;
+  dummy.group.visible = practice.post;
+  for (const f of figs) f.hist.length = 0;
+}
+function judgeSentence(j, tech, sideWrong) {
+  const f = j.flags;
+  if (sideWrong) return [tech.side === 1 ? "Giữ A để vào men phải" : "Giữ D để vào men trái", "sai phía"];
+  if (!(f & FLAG.Place)) return j.result === RESULT.Whiff
+    ? ["Xa quá, tiến thêm nửa bước rồi đánh", "xa quá"]
+    : j.result === RESULT.Blocked || j.result === RESULT.Perfect
+      ? ["Đòn bị đỡ, đổi nhịp rồi đánh lại", "bị đỡ"]
+      : ["Chưa đúng chỗ, nhắm giữa mục tiêu rồi đánh", "lệch chỗ"];
+  if (!(f & FLAG.Blade)) return ["Đứng gần quá, đánh từ xa hơn để trúng bằng đầu kiếm", "gần quá"];
+  if (!(f & FLAG.Hasuji)) return ["Lưỡi kiếm lệch, để mũi kiếm về giữa rồi mới kéo", "lệch lưỡi"];
+  if (!(f & FLAG.KiKenTai)) return ["Chân chưa vào cùng kiếm, giữ phím hướng khi đánh", "chân chậm"];
+  if (!(f & FLAG.Zanshin)) return ["Giữ thế thêm nửa giây, đừng bấm chuột hay quay lại ngay", "thiếu zanshin"];
+  if (tech?.special === 1) return ["Đợi họ nhích rồi đánh trước, đừng đánh lúc họ đứng yên", "đánh sớm"];
+  if (tech?.special === 4) return ["Giữ S để vừa lùi vừa đánh", "chưa lùi"];
+  return ["Đủ năm điều kiện, giữ y như vậy", "đủ 5 điều kiện"];
+}
+function practiceJudge(j) {
+  const p = practice, tech = p.tech;
+  if (!tech) { // đánh tự do trên cọc
+    const dat = (j.flags & 31) === 31;
+    const [sentence, word] = judgeSentence(j, null, false);
+    finishRep({ flags: j.flags, dat, sentence, word, result: j.result });
+    return;
+  }
+  if (tech.id === "kote-men") {
+    if (j.line === 2) { p.pending = { flags: j.flags, result: j.result, at: p.time, hitAt: p.lastHitAt ?? p.time }; practiceSay("Kote rồi, men ngay"); return; }
+    if (j.line === 1 && p.pending) {
+      const gap = (p.lastStrikeAt ?? p.time) - p.pending.hitAt;
+      const flags = p.pending.flags & j.flags;
+      const dat = (flags & 31) === 31 && gap <= 0.8;
+      p.pending = null;
+      const [sentence, word] = dat ? ["Đủ năm điều kiện, giữ y như vậy", "đủ 5 điều kiện"]
+        : gap > 0.8 && (flags & 31) === 31 ? ["Men vào muộn, nối ngay sau kote", "nối muộn"]
+        : judgeSentence({ ...j, flags }, tech, false);
+      finishRep({ flags, dat, sentence, word, result: j.result });
+      return;
+    }
+    practiceSay(`Bài này là ${tech.name}`);
+    return;
+  }
+  const counterOk = tech.counter < 0 || j.technique === tech.counter + 1;
+  if (j.line !== tech.line || !counterOk) { practiceSay(`Bài này là ${tech.name}`); return; }
+  const sideWrong = tech.side !== 0 && j.side !== tech.side;
+  const specialOk = tech.special === 0 || j.special === tech.special;
+  const dat = (j.flags & 31) === 31 && specialOk && !sideWrong;
+  const [sentence, word] = dat ? ["Đủ năm điều kiện, giữ y như vậy", "đủ 5 điều kiện"] : judgeSentence(j, tech, sideWrong);
+  finishRep({ flags: j.flags, dat, sentence, word, result: j.result });
+}
+function practiceEvent(e) {
+  const p = practice;
+  if (e.type === EV.Strike || e.type === EV.CounterGo) sound.swish();
+  if (e.type === EV.Hit) { sound.hit((e.b & 15) === 15); if (e.who === 0) { p.lastHitAt = p.time; if (p.post) dummy.hit(); } }
+  if (e.type === EV.Perfect || e.type === EV.Clash) sound.clash(1);
+  if (e.type === EV.Stamp) sound.stamp();
+  if (e.type === EV.StepSmall) sound.step();
+  if (p.replay || p.summary) return;
+  if (e.who === 0 && e.type === EV.Strike) {
+    p.lastStrikeAt = p.time;
+    if (p.drill === "suburi") finishRep({ flags: 31, dat: true, sentence: "Đủ năm điều kiện, giữ y như vậy", word: "suburi", result: RESULT.Whiff });
+    return;
+  }
+  if (p.drill === "bophap" && e.who === 0) {
+    const task = FOOT_TASKS[p.taskI];
+    let ok = false;
+    if (p.taskI === 4) {
+      if (e.type === EV.Dodge && e.a === MOVE.Back) { p.taskStage = p.time; practiceSay("Lùi rồi, W ngay"); return; }
+      ok = p.taskStage != null && p.time - p.taskStage <= 0.7 &&
+        ((e.type === EV.StepSmall && p.held.has("KeyW")) || (e.type === EV.Dodge && e.a === MOVE.Fwd));
+      if (ok) p.taskStage = null;
+    } else ok = task.ok(e, p);
+    if (ok) {
+      p.done++; p.full++; p.taskCount++;
+      if (p.taskCount >= 3) { p.taskCount = 0; p.taskI = Math.min(4, p.taskI + 1); }
+      if (p.done >= p.target) { p.summary = true; releaseAll(); if (document.pointerLockElement) document.exitPointerLock(); }
+      practiceSay(p.summary ? "Xong bộ pháp" : `Được, ${task.name.toLowerCase()}`);
+      paintPractice();
+    } else if (e.type === EV.Dodge || e.type === EV.StepSmall) practiceSay(`Việc này là ${task.name.toLowerCase()}`);
+    return;
+  }
+  if (p.drill === "do" && e.who === 0) {
+    if (e.type === EV.Clash || e.type === EV.Perfect)
+      finishRep({ flags: 31, dat: true, sentence: "Đủ năm điều kiện, giữ y như vậy", word: "đỡ được", result: RESULT.Blocked });
+    else if (e.type === EV.GuardMiss)
+      finishRep({ flags: 0, dat: false, sentence: e.a === 1 ? "Đỡ muộn, kéo theo hướng đòn sớm hơn" : "Đỡ hụt, đợi kiếm họ tới gần hơn", word: "đỡ hụt", result: RESULT.Whiff });
+    return;
+  }
+  if (e.type === EV.Judge && e.who === 0 && p.drill !== "do" && p.drill !== "bophap" && p.drill !== "suburi")
+    practiceJudge(core.judge(0));
+}
+function practiceTick(dt, spd) {
+  const p = practice;
+  p.time += dt * spd;
+  if (p.sentenceT > 0 && (p.sentenceT -= dt) <= 0) paintPractice();
+  if (p.pending && p.time - p.pending.at > 3 && !p.summary) {
+    const flags = p.pending.flags;
+    p.pending = null;
+    finishRep({ flags, dat: false, sentence: "Thiếu đòn men nối tiếp, đánh men ngay sau kote", word: "thiếu men", result: RESULT.Whiff });
+  }
+}
+function cleanupPractice() {
+  practice = null;
+  dummy.group.visible = false; dummy.points.visible = false;
+  figs[1].group.visible = figs[1].trail.visible = true;
+  core.feed?.(0); core.record?.(0);
+}
+async function enterPractice(data = {}) {
+  const tech = data.technique ? techniqueById(data.technique) : null;
+  const drill = data.drill ?? null;
+  const feeder = drill === "do" || (tech && (tech.counter >= 0 || tech.special === 1));
+  const feed = !tech ? 0 : tech.counter >= 0
+    ? { men: 1, kote: 2, dou: 4, tsuki: 6 }[tech.id.split("-")[0]] ?? 0
+    : tech.special === 1 ? 1 : 0;
+  practice = { entering: true, data, tech, drill, feeder, post: !feeder && drill !== "bophap",
+    title: tech?.name ?? drillName(drill),
+    target: drill === "suburi" ? 100 : drill === "bophap" ? 15 : (ui.data.practice.reps || Infinity),
+    done: 0, full: 0, recent: [], sentence: "", sub: "", sentenceT: 0, summary: false, replay: null,
+    pending: null, errors: {}, time: 0, taskI: 0, taskCount: 0, taskStage: null, held: new Set(),
+    lastHitAt: -9, lastStrikeAt: -9 };
+  uiMatch = null;
+  opt.rank = opt.rank2 = ui.rank.index;
+  walker.group.visible = walker.trail.visible = false;
+  await courts.use(quality.level.plain ? PLAIN.id : (data.court ?? ui.data.settings.court ?? "san1"));
+  if (!practice) return;
+  start(feeder ? "do" : "danh");
+  practice.entering = false;
+  core.feed(feed); core.record(1);
+  if (tech?.special === 4) core.gap(1.2); // hiki bắt đầu ở cự ly 1,2 m
+  figs[1].group.visible = figs[1].trail.visible = feeder;
+  dummy.group.visible = practice.post;
+  paintPractice();
+}
+function libraryCamera(dt) { /* thư viện màn 17, mục 5 */ }
+function roomCamera(dt) {
+  const id = ui.screen;
+  if (id === "17") return libraryCamera(dt);
+  if (id === "16") { // bàn gỗ của dojo, nhìn xuống quyển sổ
+    camera.position.set(0, 2.3, 2.9); camera.fov = 50; camera.updateProjectionMatrix();
+    camera.lookAt(0, 0, -1.2);
+    return;
+  }
+  const may = courts.stage?.info?.may?.[0];
+  if (may) {
+    camera.position.fromArray(may.vi_tri); camera.fov = may.goc;
+    camera.updateProjectionMatrix(); camera.lookAt(...may.nhin);
+  } else {
+    camera.position.set(2, 1.9, 3.4); camera.fov = 58;
+    camera.updateProjectionMatrix(); camera.lookAt(-0.35, 1.05, -2.6);
+  }
+}
 
 // ---------- Vòng vẽ
 let lastT = performance.now(), told = 0;
@@ -485,9 +779,15 @@ function advance(dt, draw) {
   if (courts.loading) return; // đang mở sân thì mọi thứ đứng yên
   if (newUI && ui && ui.screen !== "tran") ui.step(dt);
   if (uiMatch && running && !paused && core.state().f[me].act === ACT.Seme) uiMatch.style.semeSeconds += dt;
-  if (!paused || !running) {
-    if (after.reel.on) after.reel.step(dt); else if (after.review.on) { /* màn xem lại tự cầm thời gian */ } else if (freeze > 0) freeze -= dt; else core.step(dt * (running && mode === "dongtac" ? moves.speed() : params.has("cham") ? +params.get("cham") : 1));
+  const spd = running && mode === "dongtac" ? moves.speed()
+    : practice && running ? ui.data.practice.speed
+    : ui?.screen === "17" ? 0.25
+    : params.has("cham") ? +params.get("cham") : 1;
+  if (practice?.replay && running && !paused) stepReplay(dt);
+  else if (!paused || !running) {
+    if (after.reel.on) after.reel.step(dt); else if (after.review.on) { /* màn xem lại tự cầm thời gian */ } else if (freeze > 0) freeze -= dt; else core.step(dt * spd);
   }
+  if (practice && running && !paused) practiceTick(dt, spd);
   for (let e; (e = core.event());) if (running) onEvent(e);
   if (!running && core.state().phase === PHASE.Over && (!newUI || ui?.screen === "01")) core.start(3, opt.rank, opt.rank2, (Math.random() * 1e9) | 0, 0);
   if (running && !paused) after.step(dt);
@@ -498,6 +798,9 @@ function advance(dt, draw) {
   camera.lookAt(...s.look);
   figs.forEach((f, i) => f.update(pose, i, s.f[i].act === ACT.Strike && s.f[i].actT > s.f[i].contact * 0.62, opt.first && i === me && running && !after.reel.on && !after.review.on, camera.position));
   if (newUI && ui && (ui.screen === "03" || ui.screen === "04")) lobbyCamera(dt);
+  if (newUI && ui && ["14", "16", "17", "18", "19", "20", "21"].includes(ui.screen)) roomCamera(dt);
+  if (after.show?.frame) after.show.frame(camera);
+  if (practice) dummyFrame(dt, s);
   courts.follow(s.f[0], s.f[1]);
   const show = running && mode === "dongtac";
   if (running && !show && !after.reel.on && !after.review.on) drawHud(s, dt);
@@ -639,12 +942,14 @@ const uiCtx = {
   flipCamera: () => { opt.side = -opt.side; saveOpt(); applyCam(); },
   backgroundDemo() {
     running = false; paused = true; walker.group.visible = walker.trail.visible = false;
+    for (const f of figs) f.group.visible = f.trail.visible = true;
     core.start(3, 7, 8, manual ? +(params.get("hat") ?? 46) : 11, 0);
     core.camera(opt.side, 1.15, 0, opt.fovFirst);
     for (const f of figs) f.hist.length = 0;
   },
   backgroundCourt(id) {
     running = false; paused = true; walker.group.visible = walker.trail.visible = false;
+    for (const f of figs) f.group.visible = f.trail.visible = true;
     core.start(2, 0, 0, 1, 0);
     core.camera(opt.side, 1.15, 0, opt.fovFirst);
     for (const f of figs) f.hist.length = 0;
@@ -652,6 +957,7 @@ const uiCtx = {
   },
   enterLobby() {
     running = false; paused = true;
+    for (const f of figs) f.group.visible = f.trail.visible = true;
     core.start(2, 0, 0, 1, 0);
     for (const f of figs) f.hist.length = 0;
     courts.use(quality.level.plain ? PLAIN.id : "sanh");
@@ -667,7 +973,7 @@ const uiCtx = {
   },
   matchInfo() {
     const s = core.state();
-    return { inMatch: running, mode: uiMatch?.mode ?? null, score: [s.f[0].ippon, s.f[1].ippon], clock: s.clock };
+    return { inMatch: running, mode: practice ? "tap" : uiMatch?.mode ?? null, score: [s.f[0].ippon, s.f[1].ippon], clock: s.clock };
   },
   resume, restart: () => { after.reset(); ui.go("tran", uiMatch); },
   abandon() {
@@ -686,6 +992,24 @@ const uiCtx = {
     start(mode === "xem" ? "xem" : "dau");
   },
   openDon(id) { openDon(id); },
+  enterRoom(id) {
+    running = false; paused = true; walker.group.visible = walker.trail.visible = false;
+    for (const f of figs) f.group.visible = f.trail.visible = false;
+    dummy.group.visible = false;
+    core.start(2, 0, 0, 1, 0);
+    core.camera(opt.side, 1.15, 0, opt.fovFirst);
+    for (const f of figs) f.hist.length = 0;
+    courts.use(quality.level.plain ? PLAIN.id : id);
+  },
+  enterPractice(data) { enterPractice(data); },
+  exitPractice() {
+    if (!practice) return;
+    cleanupPractice();
+    running = false; paused = true; releaseAll();
+    if (document.pointerLockElement) document.exitPointerLock();
+  },
+  abandonPractice() { ui.go("14"); },
+  practiceInfo() { return practice ? `${practice.title}, lượt ${practice.done}, đạt ${practice.full}` : ""; },
 };
 
 // Nền của màn hình chính là một trận hai máy đấu thật.

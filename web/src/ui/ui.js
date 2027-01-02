@@ -7,6 +7,7 @@ import { SAVE_KEY, fresh, parse } from "../save.js";
 import { rankOf, singlePoints } from "../progress.js";
 import { el, head, hintBar, Menu, place, px } from "./parts.js";
 import { lobbyActor, walkerPose } from "./walker.js";
+import { build14, paint14, key14, focus14, build15, paint15 } from "./dot2.js";
 
 export const DOORS = [
   { go: "05", name: "Sân đấu", x: 0, z: 0 },
@@ -93,7 +94,9 @@ export class UI {
     this.build06();
     this.build13();
     this.build31();
-    for (const id of ["14", "18", "19", "22", "24", "26", "27"]) this.buildRoom(id);
+    for (const id of ["18", "19", "22", "24", "26", "27"]) this.buildRoom(id);
+    build14(this);
+    build15(this);
     this.build16();
     this.build29();
   }
@@ -300,10 +303,12 @@ export class UI {
       { key: "settings", name: "Cài đặt", action: () => { this.back["29"] = "13"; this.go("29"); } },
       { key: "again", name: "Đánh lại từ đầu", subFn: () => this.ctx.matchInfo().mode === "hang" ? "Đấu hạng không đánh lại được" : "",
         action: () => { if (this.ctx.matchInfo().mode !== "hang") this.ctx.restart(); } },
-      { key: "quit", name: "Bỏ trận", subFn: () => this.ctx.matchInfo().mode === "hang"
+      { key: "quit", name: "Bỏ trận", subFn: () => this.pauseFrom !== "tran" ? "" : this.ctx.matchInfo().mode === "hang"
           ? `Tính là thua, trừ ${Math.abs(singlePoints({ won: false, shutout: false, mine: this.rank.index, opp: this.vs.rank }))} điểm${this.quitArmed ? ". Bấm F lần nữa để bỏ" : ""}`
           : "Về màn chọn kiểu đấu",
         action: () => {
+          if (this.pauseFrom === "practice") { this.ctx.abandonPractice(); return; }
+          if (this.pauseFrom === "lobby") { this.go("01"); return; }
           if (this.ctx.matchInfo().mode === "hang" && !this.quitArmed) { this.quitArmed = true; menu.paint(); return; }
           this.quitArmed = false;
           this.ctx.abandon();
@@ -425,7 +430,9 @@ export class UI {
     if (prev === "03" || prev === "04") {
       if (id !== "03" && id !== "04") this.ctx.leaveLobby();
     }
+    if (prev === "15" && id !== "15") this.ctx.exitPractice();
     this.screen = id;
+    document.body.dataset.man = id;
     for (const [k, s] of Object.entries(this.sections)) s.hidden = k !== id;
     if (id !== "12" && id !== "don") document.querySelector("#review").hidden = true;
     document.querySelector("#menu").hidden = true;
@@ -442,11 +449,23 @@ export class UI {
       this.keysBox.hidden = true;
       this.menus["13"].box.hidden = false;
       const info = this.ctx.matchInfo();
-      this.pauseSub.textContent = info.inMatch
+      this.pauseSub.textContent = this.pauseFrom === "practice" ? this.ctx.practiceInfo()
+        : info.inMatch
         ? `${info.score[0]}:${info.score[1]}, còn ${Math.floor(info.clock / 60)}:${String(Math.floor(info.clock % 60)).padStart(2, "0")}`
         : "";
-      this.menus["13"].paint();
+      const menu13 = this.menus["13"];
+      menu13.els.forEach((e, k) => {
+        const key = menu13.rows[k].key;
+        e.hidden = this.pauseFrom === "practice" ? !["resume", "settings", "quit"].includes(key)
+          : this.pauseFrom === "lobby" ? !["resume", "settings", "quit"].includes(key) : false;
+        if (key === "quit") e.querySelector(".man-name").textContent =
+          this.pauseFrom === "practice" ? "Thôi tập" : this.pauseFrom === "lobby" ? "Về màn mở đầu" : "Bỏ trận";
+      });
+      menu13.i = 0;
+      menu13.paint();
     }
+    if (id === "14") { this.ctx.enterRoom("tap"); paint14(this); }
+    if (id === "15") this.ctx.enterPractice(data);
     if (id === "16") this.paint16();
     if (id === "31") {
       this.courtPick.from = this.ctx.courts.id ?? this.data.settings.court ?? "san1";
@@ -466,9 +485,11 @@ export class UI {
   }
 
   focus(key) {
+    if (this.screen === "14") return focus14(this, key);
     const menu = this.menus[this.screen] ?? this.menus[this.screen + "q"];
     return menu?.focus(key) ?? false;
   }
+  paintPractice(st) { paint15(this, st); }
 
   get lobby() {
     const l = this.lobbyState;
@@ -524,6 +545,7 @@ export class UI {
         return true;
       }
     }
+    if (id === "14") return key14(this, e);
     const menu = this.menus[id];
     if (menu?.key(e)) return true;
     if (id === "01" && this.menus["01q"].key(e)) return true;

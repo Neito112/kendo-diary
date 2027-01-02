@@ -26,7 +26,8 @@ static bool gShowing = false;  // đang trình diễn từng động tác
 static Ai gAi[2];
 static Recorder gRec;
 static Player gPlay;
-static bool gReel = false;  // đang tua lại: hình và tiếng lấy từ gPlay thay vì trận thật
+static bool gReel = false;
+static bool gRecord = false;  // ghi lại cả khi tập, để quay chậm lượt hỏng (kd_record)
 static int gShot = 0;
 static const Match& Seen() { return gReel ? gPlay.m : gMatch; }
 static Camera gCam;
@@ -116,9 +117,13 @@ KD_EXPORT(kd_step)(float dt) -> void {
     gShow.pressed |= a.pressed;
     gShow.dx += a.dx;
     gShow.dy += a.dy;
-    if (!gMatch.practice) gRec.Before(gMatch);
+    const bool rec = !gMatch.practice || gRecord;
+    if (rec) gRec.Before(gMatch);
     gMatch.Tick(a, b);
-    if (!gMatch.practice) gRec.After(gMatch, a, b);
+    if (rec) gRec.After(gMatch, a, b);
+    // Ghi khi tập thì thỉnh thoảng bắt đầu lại lúc hai bên đang chudan, kẻo gói tua phình vô hạn.
+    if (gRecord && gMatch.practice && gMatch.f[0].act == Act::Kamae && gMatch.f[1].act == Act::Kamae &&
+        (gRec.Ticks() > 300 * 120 || gRec.Count() > 30)) gRec.Start();
     gIn = Input();
     for (int i = 0; i < 2; ++i)
       for (int k = 0; k < kJointCount; ++k) gPrev[i][k] = gNow[i][k];
@@ -337,3 +342,8 @@ KD_EXPORT(kd_counter_index)(int guard, int right) -> int { return CounterIndex(s
 KD_EXPORT(kd_rank_name)(int r) -> const char* { return RankName(r); }
 KD_EXPORT(kd_drag_x)(int l) -> float { return DragFromLine(static_cast<Line>(l), gMatch.tune.swapDou > 0.5f).x; }
 KD_EXPORT(kd_drag_y)(int l) -> float { return DragFromLine(static_cast<Line>(l), gMatch.tune.swapDou > 0.5f).y; }
+
+// Phòng tập: đặt đường kiếm người máy sẽ đánh (0 là trộn), cự ly bắt đầu, và ghi lại khi tập.
+KD_EXPORT(kd_feed)(int line) -> void { gAi[1].feed = static_cast<Line>(line); }
+KD_EXPORT(kd_gap)(float gap) -> void { gMatch.SetGap(gap); Snap(); }
+KD_EXPORT(kd_record)(int on) -> void { gRecord = on != 0; if (gRecord) gRec.Start(); }

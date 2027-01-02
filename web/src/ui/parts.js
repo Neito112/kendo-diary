@@ -76,7 +76,14 @@ export class Menu {
       if (sub && r.subFn) sub.textContent = r.subFn();
     });
   }
-  move(d) { this.focus((this.i + d + this.rows.length) % this.rows.length); }
+  move(d) {
+    let i = this.i;
+    for (let k = 0; k < this.rows.length; k++) {
+      i = (i + d + this.rows.length) % this.rows.length;
+      if (!this.els[i].hidden) break;
+    }
+    this.focus(i);
+  }
   confirm() { const r = this.row; if (r && !r.locked) r.action?.(); }
   change(d) { const r = this.row; if (r?.change && !r.locked) { r.change(d); this.paint(); } }
   // true khi đã dùng phím

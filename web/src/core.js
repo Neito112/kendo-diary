@@ -68,6 +68,7 @@ export async function loadCore(bytes) {
     reelSeek: x.kd_reel_seek,
     reelOpen: x.kd_reel_open, reelStep: x.kd_reel_step, reelClose: x.kd_reel_close,
     demo: x.kd_demo, demoTime: x.kd_demo_t,
+    feed: x.kd_feed, gap: x.kd_gap, record: x.kd_record,
     demos: () => Array.from({ length: x.kd_demo_count() }, (_, i) => ({ name: text(x.kd_demo_name(i)), note: text(x.kd_demo_note(i)) })),
     callName: (l) => text(x.kd_call_name(l)),
     lineName: (l) => text(x.kd_line_name(l)),

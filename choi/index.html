@@ -224,6 +224,39 @@ body.play.reel #reel{opacity:1}
 .vs-row{display:flex;gap:calc(14*var(--u));align-items:baseline;font-size:calc(24*var(--u))}
 .vs-row span:first-child{color:var(--faint);font-size:calc(22*var(--u))}
 #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .25s;z-index:8}
+
+/* Đợt 2: phòng tập */
+.man[data-man="14"]::before,.man[data-man="17"]::before{background:linear-gradient(90deg,#0e0b09d9,#0e0b0900 40%),linear-gradient(270deg,#0e0b09d9,#0e0b0900 34%),linear-gradient(0deg,#0e0b0999,#0e0b0900 24%)}
+.p14-list .man-row{height:calc(60*var(--u));padding-top:calc(10*var(--u))}
+.p14-list .man-row.on.has-sub{height:calc(98*var(--u))}
+.p14-list .man-name{font-size:calc(34*var(--u))}
+.p14-list .man-row.on .man-name{font-size:calc(38*var(--u))}
+.p14-settings{display:flex;flex-direction:column}
+.p14-set{display:flex;justify-content:space-between;align-items:baseline;height:calc(57*var(--u));padding:calc(12*var(--u)) 0 0;cursor:pointer;position:relative}
+.p14-set.on{background:linear-gradient(90deg,#efe6d321,#efe6d300)}
+.p14-set.on::after{content:"";position:absolute;left:0;right:0;bottom:calc(6*var(--u));height:max(2px,calc(3*var(--u)));background:linear-gradient(90deg,#efe6d3,#efe6d3 72%,transparent)}
+.p14-set-name{font-size:calc(24*var(--u));color:var(--paper-dim);white-space:nowrap}
+.p14-set.on .p14-set-name{color:var(--paper)}
+.p14-set-value{font-size:calc(27*var(--u));color:var(--paper-dim);white-space:nowrap}
+body[data-man="15"] #top,body[data-man="15"] #who{display:none}
+.man[data-man="15"]{pointer-events:none}
+.man[data-man="15"]::before{background:linear-gradient(180deg,#0e0b09b3,#0e0b0900 20%),linear-gradient(0deg,#0e0b0999,#0e0b0900 24%)}
+.p15-top{text-align:center}
+.p15-title{font-size:calc(34*var(--u));line-height:1.25;font-weight:500}
+.p15-count{font-size:calc(25*var(--u));color:var(--paper-dim)}
+.p15-task{font-size:calc(24*var(--u));color:var(--gold)}
+.p15-recent{display:flex;flex-direction:column;gap:calc(14*var(--u));align-items:flex-end}
+.p15-rep{display:flex;align-items:center;gap:calc(16*var(--u))}
+.p15-dots{display:flex;gap:calc(7*var(--u))}
+.p15-dots i{width:calc(13*var(--u));height:calc(13*var(--u));border-radius:50%;border:calc(2*var(--u)) solid var(--paper-dim)}
+.p15-dots i.on{background:var(--gold);border-color:var(--gold)}
+.p15-word{font-size:calc(22*var(--u));color:var(--paper-dim);min-width:calc(190*var(--u))}
+.p15-bottom{text-align:center}
+.p15-sentence{font-size:calc(36*var(--u));line-height:1.3}
+.p15-sub{font-size:calc(24*var(--u));color:var(--gold)}
+.p15-summary{text-align:center;background:radial-gradient(ellipse 80% 90% at 50% 50%,#0e0b09eb,#0e0b0900 78%);padding:calc(50*var(--u)) calc(30*var(--u))}
+.p15-sum-title{font-size:calc(48*var(--u));font-weight:500;margin-bottom:calc(16*var(--u))}
+.p15-summary .man-note{margin:calc(8*var(--u)) 0}
 @media(max-width:640px){.modes{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -309,7 +342,7 @@ body.play.reel #reel{opacity:1}
   <div class="hints" id="rv-hints"></div>
 </div>
 <script type="module">
-import("./game.js?v=4c5e8402eb").catch((e) => { const l = document.querySelector("#loading-text"); if (l) l.textContent = "Không mở được bản chơi thử: " + e.message; });
+import("./game.js?v=c957eaa1e6").catch((e) => { const l = document.querySelector("#loading-text"); if (l) l.textContent = "Không mở được bản chơi thử: " + e.message; });
 </script>
 </body>
 </html>
