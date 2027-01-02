@@ -114,7 +114,7 @@ Sau trận: `after.begin` chờ 1,9 giây, `reel` tua lại đòn hay, `celebrat
 7. **Phím còn giữ từ trong trận** lọt vào màn sau. Các màn sau trận bỏ qua phím bấm trong khoảng nửa giây đầu và bỏ mọi `e.repeat`.
 8. **Đừng đổi tên hay đổi chỗ các `id` trong phần HUD** của `index.html`: `main.js`, `inputs.js` và `e2e.mjs` đều gọi thẳng.
 9. **Mọi cỡ tính theo `--u`** (`100vh/1080`), không dùng `px` hay `vw` trần. Phần tử bên phải neo `right`, phần tử giữa neo từ `50%`.
-10. **Chữ Nhật:** `web/fonts/shippori-mincho-kana.woff2` chỉ có 225 chữ đang dùng. Chữ lạ sẽ hiện bằng phông khác. Cần thêm thì cắt lại bằng `pyftsubset` từ gói `@fontsource/shippori-mincho`.
+10. **Chữ Nhật:** `web/fonts/shippori-mincho-kana.woff2` chỉ có những chữ đang dùng. Chữ lạ sẽ hiện bằng phông khác. Cần thêm thì cắt lại bằng `pyftsubset` từ gói `@fontsource/shippori-mincho`.
 11. **Trận tập không được ghi.** `Recorder` chỉ chạy khi `gMatch.practice` là sai.
 12. **Trang đã đẩy vẫn chạy mã cũ** nếu thiếu `?v=`. `build.mjs` tự gắn, đừng bỏ.
 13. **Chrome trên GitHub vẽ bằng CPU**, mỗi khung mất vài phần mười giây. Bài kiểm chạy theo thời gian game, đừng thêm đoạn quay dài. `apt` ở đó đôi khi quá giờ: chạy lại việc hỏng, không phải lỗi của bạn.
