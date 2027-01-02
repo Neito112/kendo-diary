@@ -1,0 +1,18 @@
+
+> cham:donvi
+> node kiem/don-vi.mjs
+
+DAT  [1] save.js: bản mới tinh có đủ mọi nhánh của mẫu
+DAT  [1] save.js: đọc mẫu ra đúng như cũ, ghi rồi đọc lại không đổi
+DAT  [1] save.js: dữ liệu hỏng hay thiếu không làm sập
+DAT  [1] progress.js: hạng theo tổng điểm khớp ban-cu/points.js
+DAT  [1] progress.js: điểm một trận cá nhân và đấu đội khớp ban-cu/points.js
+DAT  [5] techniques.js: mỗi kĩ thuật trỏ đúng vào lõi
+DAT  [5] techniques.js: mức thuần thục tính từ 20 lượt gần nhất
+DAT  [L] lõi: lưu một đòn rồi nạp lại, tua ra đúng từng khung
+DAT  [6] book.json: đủ 29 trang, chữ y bản cũ, ảnh có thật
+DAT  [7] questions.json: đủ 70 câu, y bản cũ
+DAT  [7] exam.js: đề, số câu cần đúng, xếp câu
+DAT  [7] exam.js: đỗ thì ghi cấp, điểm và chỉ cộng điểm hạng một lần; dan chỉ thi Chủ nhật
+
+Đơn vị: 12 đạt, 0 hỏng

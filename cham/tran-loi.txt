@@ -1,0 +1,25 @@
+DAT  [goc] mặc định máy đứng bên trái người chơi, phía tay phải đối thủ
+DAT  [goc] sau vai: thấy kote phải đối thủ và đủ to: thấy 98% (cần 95), dài 31 điểm ảnh ở 720p (cần 28)
+DAT  [goc] sau vai: thấy trọn hai lưỡi kiếm: mình 99.0%, đối thủ 98.2% (cần 97,5)
+DAT  [goc] áp sát: máy nhấc lên để không bị che: mình 83% (80), đối thủ 95% (90), kote 89% (80)
+DAT  [goc] sau vai: đối thủ gần giữa khung, không ai bị cắt đầu: đối thủ ở 40%, mình ở 66% chiều ngang, cắt 0.3%
+DAT  [goc] bấm C sang phải vẫn thấy trọn hai kiếm: mình 99.3%, đối thủ 97.7%
+DAT  [goc] thứ nhất: kiếm mình không che kín kiếm và kote đối thủ: kote 67% (60), kiếm đối thủ 64% (55), men 88% (86)
+DAT  [goc] thứ nhất: lúc mình đánh vẫn thấy men đối thủ: 70% (cần 66)
+DAT  [goc] thứ nhất: đầu không nhún, máy không giật: mắt lên xuống 2.8 cm (4), dọc 26 độ/giây (36), ngang 200 (205)
+Góc máy: 9 đạt, 0 hỏng
+30 bai, 0 hong, 910247 phep kiem
+[ 12%] Building CXX object CMakeFiles/tran_ten.dir/tran_tests.cpp.o
+[ 25%] Building CXX object CMakeFiles/tran_ten.dir/home/runner/work/kendo-diary/kendo-diary/Source/KendoCore/Private/Ai.cpp.o
+[ 37%] Building CXX object CMakeFiles/tran_ten.dir/home/runner/work/kendo-diary/kendo-diary/Source/KendoCore/Private/Demo.cpp.o
+[ 50%] Building CXX object CMakeFiles/tran_ten.dir/home/runner/work/kendo-diary/kendo-diary/Source/KendoCore/Private/Match.cpp.o
+[ 62%] Building CXX object CMakeFiles/tran_ten.dir/home/runner/work/kendo-diary/kendo-diary/Source/KendoCore/Private/Replay.cpp.o
+[ 75%] Building CXX object CMakeFiles/tran_ten.dir/home/runner/work/kendo-diary/kendo-diary/Source/KendoCore/Private/Skeleton.cpp.o
+[ 87%] Building CXX object CMakeFiles/tran_ten.dir/home/runner/work/kendo-diary/kendo-diary/Source/KendoCore/Private/Tables.cpp.o
+[100%] Linking CXX executable tran_ten
+[100%] Built target tran_ten
+DAT  [ten] StrokeName ra đúng tên cho từng trường hợp
+DAT  [ten] tên phản đòn và danh sách động tác dùng cùng một cách gọi
+DAT  [ten] tên đi đúng với chỗ kiếm chạm thật
+DAT  [ten] debana, nuki, hiki chỉ gọi khi đúng tình huống: 139 đòn trúng, 4 debana, trong đó gọi muộn 0; dính vào phản đòn 0, hiki từ xa 0, hikibana 0
+Tên đòn: 4 đạt, 0 hỏng

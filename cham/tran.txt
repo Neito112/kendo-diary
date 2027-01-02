@@ -1,0 +1,16 @@
+
+> cham:tran
+> node kiem/tran.mjs
+
+DAT  [tran] mã cũ vẽ chuột đã bỏ hẳn, không giấu sau tùy chọn
+HONG [tran] vào trận: bốn phím nằm bên trái, mờ cố định, không cần bấm: Cannot read properties of null (reading 'data')
+HONG [tran] phím đang bấm chỉ sáng nhẹ, nhả ra về mờ ngay, phím khác không đổi: Cannot read properties of null (reading 'data')
+HONG [tran] giữ chuột trái, đánh, có ippon: phím vẫn mờ y như cũ, góc phải không hiện gì: Cannot read properties of null (reading 'data')
+HONG [tran] cạn sức: vòng seme và một dòng chữ báo khóa đỡ, không có hình chuột: Cannot read properties of null (reading 'data')
+HONG [tran] đỡ hoàn hảo: hiện Q và E, bốn phím vẫn còn: Cannot read properties of null (reading 'data')
+HONG [tran] tên hiện lúc kéo trùng với tên lúc chấm: Cannot read properties of null (reading 'data')
+HONG [tran] người chơi cũ mở lại: máy vẫn sang bên trái mới, các lựa chọn khác giữ nguyên: Cannot read properties of null (reading 'data')
+HONG [tran] góc nhìn thứ nhất: chọn ở menu, ở lúc tạm dừng, hoặc bấm V: Cannot read properties of null (reading 'data')
+HONG [tran] góc mở của góc nhìn thứ nhất chỉnh được từ 65 tới 90: Cannot read properties of null (reading 'data')
+HONG [tran] sau vai: chụp đối chiếu: Cannot read properties of null (reading 'data')
+Trận: 1 đạt, 10 hỏng

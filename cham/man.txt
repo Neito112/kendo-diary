@@ -1,0 +1,27 @@
+
+> cham:man
+> node kiem/man.mjs
+
+DAT  [0] bảng thử cũ ở ?ban=thu còn nguyên, có dòng ghi bản dựng
+DAT  [1] mở game ra màn mở đầu, chữ đúng chỗ
+HONG [1] mỗi lúc chỉ một màn, thanh phím tối đa năm mục, chữ nhỏ nhất 20 px: màn 01: đang hiện 01, 01
+DAT  [1] Esc giữa trận ra màn 13, bấm Tiếp tục thì trận chạy tiếp đúng chỗ dừng
+DAT  [1] đóng rồi mở lại vẫn còn dữ liệu
+DAT  [2] sảnh: chữ đúng chỗ, tên tự mờ, đi bằng WASD, không xuyên tường
+DAT  [2] giữ Tab hiện đủ tám lối vào, thả ra thì ẩn
+DAT  [2] phím số đi thẳng tới từng phòng, Esc về sảnh
+DAT  [2] sảnh thật: nạp đúng cảnh, đồ trong cảnh nằm đúng chỗ của lối vào
+DAT  [2] lại gần một chỗ thì hiện tên chỗ đó, F là vào
+DAT  [3] màn 05 và 06: chữ đúng chỗ, kiểu chưa mở thì không vào được
+DAT  [3] đấu hạng: trận thật chạy tới hết, điểm cộng đúng công thức, ghi vào bản lưu
+DAT  [3] chọn sân: danh sách lấy từ courts.js, đổi sân thì cảnh sau lưng đổi
+DAT  [4] màn 14: chữ đúng chỗ, chỉnh số lượt bằng A D và nhớ lại
+DAT  [4] màn 15: đánh men vào cọc, đếm lượt, hiện năm chấm, ghi vào kĩ thuật
+DAT  [5] màn 16 và 17: chữ đúng chỗ, ghi chú gõ được và còn lại sau khi mở lại
+DAT  [5] thư viện: L lưu kĩ thuật đang chọn, L lần nữa thì bỏ
+DAT  [L] xem lại trận: L lưu đòn, mở lại trang vẫn tua được đòn đó từ Nhật ký
+DAT  [6] màn 18: chữ đúng chỗ, D sang trang, đọc tới đâu nhớ tới đó, không gọi ra mạng
+DAT  [7] màn 19: chữ đúng chỗ, cấp chưa mở thì không vào được
+DAT  [7] thi hết 10 câu đúng: màn 20 rồi 21, lên cấp, cộng điểm hạng
+
+Màn hình: 20 đạt, 1 hỏng

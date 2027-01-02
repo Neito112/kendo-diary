@@ -1,0 +1,128 @@
+[
+ {
+  "item": "0",
+  "name": "bảng thử cũ ở ?ban=thu còn nguyên, có dòng ghi bản dựng",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "item": "1",
+  "name": "mở game ra màn mở đầu, chữ đúng chỗ",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "item": "1",
+  "name": "mỗi lúc chỉ một màn, thanh phím tối đa năm mục, chữ nhỏ nhất 20 px",
+  "ok": false,
+  "why": "màn 01: đang hiện 01, 01"
+ },
+ {
+  "item": "1",
+  "name": "Esc giữa trận ra màn 13, bấm Tiếp tục thì trận chạy tiếp đúng chỗ dừng",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "item": "1",
+  "name": "đóng rồi mở lại vẫn còn dữ liệu",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "item": "2",
+  "name": "sảnh: chữ đúng chỗ, tên tự mờ, đi bằng WASD, không xuyên tường",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "item": "2",
+  "name": "giữ Tab hiện đủ tám lối vào, thả ra thì ẩn",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "item": "2",
+  "name": "phím số đi thẳng tới từng phòng, Esc về sảnh",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "item": "2",
+  "name": "sảnh thật: nạp đúng cảnh, đồ trong cảnh nằm đúng chỗ của lối vào",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "item": "2",
+  "name": "lại gần một chỗ thì hiện tên chỗ đó, F là vào",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "item": "3",
+  "name": "màn 05 và 06: chữ đúng chỗ, kiểu chưa mở thì không vào được",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "item": "3",
+  "name": "đấu hạng: trận thật chạy tới hết, điểm cộng đúng công thức, ghi vào bản lưu",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "item": "3",
+  "name": "chọn sân: danh sách lấy từ courts.js, đổi sân thì cảnh sau lưng đổi",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "item": "4",
+  "name": "màn 14: chữ đúng chỗ, chỉnh số lượt bằng A D và nhớ lại",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "item": "4",
+  "name": "màn 15: đánh men vào cọc, đếm lượt, hiện năm chấm, ghi vào kĩ thuật",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "item": "5",
+  "name": "màn 16 và 17: chữ đúng chỗ, ghi chú gõ được và còn lại sau khi mở lại",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "item": "5",
+  "name": "thư viện: L lưu kĩ thuật đang chọn, L lần nữa thì bỏ",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "item": "L",
+  "name": "xem lại trận: L lưu đòn, mở lại trang vẫn tua được đòn đó từ Nhật ký",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "item": "6",
+  "name": "màn 18: chữ đúng chỗ, D sang trang, đọc tới đâu nhớ tới đó, không gọi ra mạng",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "item": "7",
+  "name": "màn 19: chữ đúng chỗ, cấp chưa mở thì không vào được",
+  "ok": true,
+  "why": ""
+ },
+ {
+  "item": "7",
+  "name": "thi hết 10 câu đúng: màn 20 rồi 21, lên cấp, cộng điểm hạng",
+  "ok": true,
+  "why": ""
+ }
+]
