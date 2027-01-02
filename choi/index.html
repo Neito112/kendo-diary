@@ -360,6 +360,61 @@ body[data-man="15"] #top,body[data-man="15"] #who{display:none}
 .book-option.wrong{background:#8a2f2326;box-shadow:inset 0 0 0 calc(2*var(--u)) #8a2f23}
 .book-option-n{color:#8a6a35;font-size:calc(23*var(--u))}
 .book-explain{font-size:calc(26*var(--u));line-height:1.45;margin-top:calc(22*var(--u))}
+/* Đợt 2: phòng thi 19/20/21 */
+.exam-cards{position:absolute;display:flex;gap:calc(20*var(--u))}
+.exam-card{width:calc(140*var(--u));height:calc(300*var(--u));flex:none;display:flex;flex-direction:column;align-items:center;background:linear-gradient(180deg,#4a3421,#33241a);border:calc(2*var(--u)) solid #6b4e2e;border-radius:calc(8*var(--u));cursor:pointer;box-shadow:0 calc(10*var(--u)) calc(24*var(--u)) #0008}
+.exam-card.on{border-color:var(--gold);background:linear-gradient(180deg,#5d4228,#3d2b1c);transform:translateY(calc(-8*var(--u)))}
+.exam-card.locked{opacity:.78}
+.exam-card-kanji{writing-mode:vertical-rl;font-size:calc(44*var(--u));line-height:1.05;height:calc(112*var(--u));margin-top:calc(16*var(--u));letter-spacing:calc(6*var(--u))}
+.exam-card-name{font-size:calc(25*var(--u));margin-top:calc(78*var(--u))}
+.exam-card-state{font-size:calc(22*var(--u));color:var(--gold);margin-top:calc(34*var(--u))}
+.exam-card.locked .exam-card-state{color:var(--paper-dim)}
+.exam-diff{position:absolute}
+.exam-diff-title{font-size:calc(26*var(--u));color:var(--gold);padding-top:calc(15*var(--u))}
+.exam-diff-row{display:flex;align-items:baseline;height:calc(50*var(--u));padding:calc(12*var(--u)) 0 0;cursor:pointer;border-radius:calc(6*var(--u))}
+.exam-diff-row.on{background:linear-gradient(90deg,#f3ead21f,#f3ead200);box-shadow:inset calc(3*var(--u)) 0 0 var(--gold)}
+.exam-diff-name{font-size:calc(30*var(--u));width:calc(150*var(--u));flex:none}
+.exam-diff-val{font-size:calc(24*var(--u));color:var(--paper-dim);width:calc(220*var(--u));flex:none}
+.exam-diff-pts{font-size:calc(24*var(--u));color:var(--gold)}
+.exam-panel{position:absolute;padding-top:calc(18*var(--u))}
+.exam-panel-title{font-size:calc(44*var(--u));font-weight:500;line-height:1.1}
+.exam-panel-desc{font-size:calc(26*var(--u));line-height:1.4;margin:calc(34*var(--u)) 0 0}
+.exam-panel-sub{font-size:calc(24*var(--u));color:var(--paper-dim);margin:calc(14*var(--u)) 0 0}
+.exam-enter{display:flex;align-items:baseline;gap:calc(14*var(--u));font-size:calc(34*var(--u));margin-top:calc(36*var(--u));cursor:pointer}
+.exam-enter.locked{opacity:.45}
+.exam-enter kbd{font-family:inherit;font-size:calc(22*var(--u));min-width:calc(38*var(--u));text-align:center;border:1px solid #f3ead255;border-bottom-width:calc(3*var(--u));border-radius:calc(5*var(--u));padding:calc(2*var(--u)) calc(9*var(--u))}
+.exam20{position:absolute;height:calc(920*var(--u))}
+.exam20-head{display:flex;justify-content:space-between;align-items:flex-start}
+.exam20-title{font-size:calc(34*var(--u));line-height:1.1}
+.exam20-clock{font-size:calc(48*var(--u));line-height:1.1;font-variant-numeric:tabular-nums}
+.exam20-clock.low{color:#e05a4a}
+.exam20-count{font-size:calc(25*var(--u));color:var(--paper-dim);margin:calc(14*var(--u)) 0 0}
+.exam20-segs{display:flex;gap:calc(6*var(--u));margin:calc(18*var(--u)) 0 0 calc(324*var(--u));width:calc(1080*var(--u))}
+.exam20-segs i{flex:1;height:calc(6*var(--u));background:#f3ead233;border-radius:calc(3*var(--u))}
+.exam20-segs i.done{background:#b08a4a}
+.exam20-segs i.now{background:var(--paper)}
+.exam20-q{font-size:calc(52*var(--u));line-height:1.3;margin:calc(56*var(--u)) 0 0 calc(324*var(--u));width:calc(1080*var(--u))}
+.exam20-options{margin:calc(18*var(--u)) 0 0 calc(324*var(--u));width:calc(1080*var(--u))}
+.exam20-option{display:flex;gap:calc(24*var(--u));align-items:baseline;height:calc(87*var(--u));padding:calc(20*var(--u)) calc(16*var(--u)) 0;cursor:pointer;border-radius:calc(8*var(--u));font-size:calc(33*var(--u))}
+.exam20-option.on{background:linear-gradient(90deg,#f3ead226,#f3ead200);box-shadow:inset calc(3*var(--u)) 0 0 var(--gold)}
+.exam20-option-n{font-size:calc(21*var(--u));color:var(--gold);width:calc(24*var(--u));flex:none}
+.exam20-foot{position:absolute;left:calc(324*var(--u));bottom:calc(120*var(--u));font-size:calc(23*var(--u));color:var(--paper-dim);margin:0}
+.exam-prompt{position:absolute;left:50%;top:calc(360*var(--u));transform:translateX(-50%);background:#171310ee;border:calc(2*var(--u)) solid var(--gold);border-radius:calc(12*var(--u));padding:calc(36*var(--u)) calc(48*var(--u));text-align:center}
+.exam-prompt-text{font-size:calc(36*var(--u));margin-bottom:calc(14*var(--u))}
+.exam21{position:absolute;text-align:center;padding-left:calc(274*var(--u))}
+.exam-stamp{position:absolute;left:calc(560*var(--u));top:calc(110*var(--u));writing-mode:vertical-rl;font-size:calc(80*var(--u));line-height:1.05;color:#c73e2e;border:calc(5*var(--u)) solid #c73e2e;border-radius:calc(10*var(--u));padding:calc(14*var(--u)) calc(10*var(--u));transform:rotate(-4deg);animation:exam-stamp .25s ease;text-shadow:none;background:#c73e2e14}
+@keyframes exam-stamp{from{transform:rotate(-4deg) scale(1.7);opacity:0}to{transform:rotate(-4deg) scale(1);opacity:1}}
+.exam21-title{font-size:calc(92*var(--u));font-weight:500;line-height:1.1;margin-top:calc(110*var(--u))}
+.exam21-title.small{font-size:calc(56*var(--u))}
+.exam21-sub{font-size:calc(30*var(--u));color:var(--paper-dim);margin:calc(18*var(--u)) 0 0}
+.exam21-blocks{display:flex;gap:calc(40*var(--u));justify-content:center;margin:calc(105*var(--u)) 0 0 calc(-274*var(--u));text-align:left}
+.exam21-block{width:calc(360*var(--u));border-top:calc(2*var(--u)) solid #f3ead244;padding-top:calc(16*var(--u))}
+.exam21-k{font-size:calc(24*var(--u));color:var(--gold)}
+.exam21-v{font-size:calc(38*var(--u));line-height:1.25;margin-top:calc(12*var(--u))}
+.exam21-bsub{font-size:calc(24*var(--u));color:var(--paper-dim);margin-top:calc(10*var(--u))}
+.exam21-review-line{font-size:calc(30*var(--u));margin:calc(16*var(--u)) 0 0 calc(324*var(--u));width:calc(1080*var(--u));text-align:left}
+.exam21-review-line.right{color:#a8c686}
+.exam21 .book-explain{margin-left:calc(324*var(--u));width:calc(1080*var(--u));text-align:left}
 @media(max-width:640px){.modes{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -445,7 +500,7 @@ body[data-man="15"] #top,body[data-man="15"] #who{display:none}
   <div class="hints" id="rv-hints"></div>
 </div>
 <script type="module">
-import("./game.js?v=8c6bba53ed").catch((e) => { const l = document.querySelector("#loading-text"); if (l) l.textContent = "Không mở được bản chơi thử: " + e.message; });
+import("./game.js?v=7468707d47").catch((e) => { const l = document.querySelector("#loading-text"); if (l) l.textContent = "Không mở được bản chơi thử: " + e.message; });
 </script>
 </body>
 </html>

@@ -984,7 +984,7 @@ function openDon(id) {
 }
 const courtScreen0 = courts.screen;
 const uiCtx = {
-  core, courts, quality, look, setLook,
+  core, courts, quality, look, setLook, kiem: manual,
   cameraSide: () => opt.side,
   first: () => opt.first, setFirst,
   fovFirst: () => opt.fovFirst,
