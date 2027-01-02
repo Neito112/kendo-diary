@@ -345,7 +345,7 @@ const after = {
   open(done) { this.reel.done = done; return this.reel.open(mode === "xem" ? ["Đỏ", "Trắng"] : ["Bạn", "Đối thủ"]); },
   celebrate() {
     const s = core.state();
-    this.show = celebration.play?.({ winner: this.winner, mine: mode !== "xem" && this.winner === me, score: [s.f[0].ippon, s.f[1].ippon], last: this.reel.shots.at(-1)?.m ?? null, scene, camera, figs, core }) ?? null;
+    this.show = celebration.play?.({ winner: this.winner, mine: mode !== "xem" && this.winner === me, watch: mode === "xem", score: [s.f[0].ippon, s.f[1].ippon], last: this.reel.shots.at(-1)?.m ?? null, scene, camera, figs, core }) ?? null;
     if (!this.show) this.panel();
   },
   skip() { if (this.reel.on) this.reel.skip(); else if (this.show) { this.show.skip?.(); this.show = null; this.panel(); } },
@@ -1080,4 +1080,4 @@ if (newUI) {
 if (manual) advance(0.02, true); else requestAnimationFrame(frame);
 $("#device-note").hidden = !(navigator.maxTouchPoints > 0 && !matchMedia("(any-pointer:fine)").matches);
 if (params.has("che-do") && MODES[params.get("che-do")]) start(params.get("che-do"));
-window.kendo = { core, courts, camera, ui, start, advance, moves, after, celebration, quality, look, setLook, fps: () => Math.round(quality.fps) };
+window.kendo = { core, courts, camera, scene, ui, start, advance, moves, after, celebration, quality, look, setLook, fps: () => Math.round(quality.fps) };

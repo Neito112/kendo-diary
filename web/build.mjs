@@ -33,6 +33,14 @@ await build({
 cpSync(join(here, "fonts"), join(out, "chu"), { recursive: true });
 // Ảnh sách: chép nguyên từ ban-cu, book.json trỏ assets/book/... tính từ choi/.
 cpSync(join(root, "ban-cu/assets/book"), join(out, "assets/book"), { recursive: true });
+// Gói ăn mừng khong-co-gi (mặc định tắt, ?an-mung=1 mới nạp): máy diễn và asset của nó.
+mkdirSync(join(out, "kich-ban/dong-tac"), { recursive: true });
+mkdirSync(join(out, "vat-pham/mo-hinh"), { recursive: true });
+for (const f of ["dien", "mac-do"]) cpSync(join(root, "kich-ban", f + ".mjs"), join(out, "kich-ban", f + ".js"));
+for (const f of ["nam-dien.glb", "khong-co-gi-1.nam.json", "khong-co-gi-2.nam.json", "khong-co-gi-3.nam.json"])
+  cpSync(join(root, "kich-ban/dong-tac", f), join(out, "kich-ban/dong-tac", f));
+for (const f of ["nam-nguoi.glb", "nam-do.glb"])
+  cpSync(join(root, "vat-pham/mo-hinh", f), join(out, "vat-pham/mo-hinh", f));
 // Gắn dấu phiên bản vào địa chỉ tệp để trình duyệt không ghép trang mới với mã cũ còn trong bộ đệm.
 const mark = createHash("sha256");
 for (const f of ["game.js", "kendo.wasm"]) mark.update(readFileSync(join(out, f)));
