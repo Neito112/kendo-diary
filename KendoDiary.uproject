@@ -4,7 +4,21 @@
 	"Category": "",
 	"Description": "Nhật ký Kendo / Kendo Diary",
 	"Modules": [
-		{ "Name": "KendoCore", "Type": "Runtime", "LoadingPhase": "Default" },
-		{ "Name": "KendoDiary", "Type": "Runtime", "LoadingPhase": "Default" }
+		{
+			"Name": "KendoCore",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		},
+		{
+			"Name": "KendoDiary",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{
+			"Name": "UnrealMCP",
+			"Enabled": true
+		}
 	]
 }
