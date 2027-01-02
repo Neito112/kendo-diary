@@ -1,0 +1,33 @@
+--- a/vat-pham/nguon/nhan-vat.js
++++ b/vat-pham/nguon/nhan-vat.js
+@@ -7,6 +7,7 @@
+ const J = Object.fromEntries(TEN.map((n, i) => [n, i]));
+ const SO_KHOP = TEN.length;
+ const CO = { nam: 1, nu: 1.04 }; // nữ cao 1,62 m phóng lên 1,68 m để với tới cùng một thanh kiếm
++const NGHIENG = [0.17, 0.67], QUAY = 0.6; // bàn tay so với chuôi: 80 tới 48 độ; xoay quanh chuôi tối đa 34 độ
+ const LUI = 0.06; // lõi đặt tay phải cách đầu chuôi 24 cm, chuôi thật cần 33 cm nên lùi kiếm lại một chút
+ const CHUOI = { thuong: 0.375, dobari: 0.370, koto: 0.365, hun_khoi: 0.375, carbon: 0.375 };
+ export const LOAI = ["shinai", "men", "do", "kote", "tare", "zekken", "keikogi", "hakama", "tenugui"];
+@@ -278,11 +279,19 @@
+         const p = luoi.clone().multiplyScalar(f0[1]).addScaledVector(benTrai, f0[2]);
+         const cang = g.clone().sub(v[J[El]]); cang.addScaledVector(h, -cang.dot(h)); if (cang.length() > 0.05) p.addScaledVector(cang.normalize(), 0.35);
+         p.normalize();
+-        const f = h.clone().multiplyScalar(f0[0]).addScaledVector(p, cs), Rh = xoayKhung(f, h, t.F0, t.F1);
+-        const co = g.clone().sub(t.lech.clone().applyQuaternion(Rh));
++        const f = h.clone().multiplyScalar(f0[0]).addScaledVector(p, cs); let Rh = xoayKhung(f, h, t.F0, t.F1);
++        let co = g.clone().sub(t.lech.clone().applyQuaternion(Rh));
+         const sh = v[J[s === "l" ? "ShL" : "ShR"]], mid = new V().addVectors(sh, v[J[s === "l" ? "HaL" : "HaR"]]).multiplyScalar(0.5);
+         const cuc = v[J[El]].clone().sub(mid).multiplyScalar(3).addScaledVector(trai, s === "l" ? -0.2 : 0.2).addScaledVector(Y, -0.9); // khuỷu xuôi xuống sát sườn
+-        const hut = this.chi("upperarm_" + s, "lowerarm_" + s, "hand_" + s, co, cuc); this.lech = Math.max(this.lech, hut); if (hut > 0.004) vuon[s]++; keo.addScaledVector(co.clone().sub(this.T["upperarm_" + s]).normalize(), hut * 0.75); this.co["hand_" + s] = Rh;
++        let hut = this.chi("upperarm_" + s, "lowerarm_" + s, "hand_" + s, co, cuc);
++        for (let k = 0; k < 3; k++) { // bàn tay thuận theo cẳng tay trong tầm một bàn tay nắm chuôi làm được
++          const A = this.T["upperarm_" + s], u0 = new V().subVectors(H["lowerarm_" + s].h, H["upperarm_" + s].h).applyQuaternion(this.co["upperarm_twist_01_" + s] ?? this.co["upperarm_" + s]);
++          const c = co.clone().sub(A).sub(u0).normalize(), doc = THREE.MathUtils.clamp(c.dot(h), NGHIENG[0], NGHIENG[1]);
++          const ngang = c.addScaledVector(h, -c.dot(h)), g1 = ngang.length() > 1e-3 ? Math.min(p.angleTo(ngang), QUAY * Math.min(1, ngang.length() / 0.3)) : 0;
++          const p1 = p.clone(); if (g1 > 1e-4) p1.applyAxisAngle(new V().crossVectors(p, ngang).normalize(), g1);
++          Rh = xoayKhung(h.clone().multiplyScalar(doc).addScaledVector(p1, Math.sqrt(1 - doc * doc)), h, t.F0, t.F1);
++          co = g.clone().sub(t.lech.clone().applyQuaternion(Rh)); hut = this.chi("upperarm_" + s, "lowerarm_" + s, "hand_" + s, co, cuc);
++        } this.lech = Math.max(this.lech, hut); if (hut > 0.004) vuon[s]++; keo.addScaledVector(co.clone().sub(this.T["upperarm_" + s]).normalize(), hut * 0.75); this.co["hand_" + s] = Rh;
+         for (const n in t.ngon) this.co[n] = Rh.clone().multiply(t.ngon[n]);
+       }
+       this.fk();
